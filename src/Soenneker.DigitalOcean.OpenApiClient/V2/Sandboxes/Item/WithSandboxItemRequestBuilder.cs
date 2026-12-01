@@ -5,8 +5,11 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.Models;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Pause;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Resume;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Snapshots;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -25,6 +28,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The exec property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.ExecRequestBuilder Exec
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.ExecRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The files property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.FilesRequestBuilder Files
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.FilesRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The pause property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Pause.PauseRequestBuilder Pause
         {
@@ -34,6 +47,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Resume.ResumeRequestBuilder Resume
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Resume.ResumeRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The snapshots property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Snapshots.SnapshotsRequestBuilder Snapshots
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Snapshots.SnapshotsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.WithSandboxItemRequestBuilder"/> and sets the default values.

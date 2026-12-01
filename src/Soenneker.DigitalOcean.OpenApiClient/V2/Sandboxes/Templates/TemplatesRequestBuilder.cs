@@ -80,7 +80,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Templates
         /// <summary>
         /// Create a team custom template by rebasing a customer OCI image onto anaccepted base template. Kicks an asynchronous build; poll get template /list template builds. CPU and memory are chosen at sandbox create via`size_slug`, not at build time. There is no fluent build-step DSL orDockerfile API.
         /// </summary>
-        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxesCreateTemplateSuccessResponse"/></returns>
+        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.TemplateCreatedResponse"/></returns>
         /// <param name="body">The body of a create-template request.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -94,11 +94,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Templates
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxesCreateTemplateSuccessResponse?> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.TemplateCreate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.TemplateCreatedResponse?> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.TemplateCreate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxesCreateTemplateSuccessResponse> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.TemplateCreate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.TemplateCreatedResponse> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.TemplateCreate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -114,7 +114,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Templates
                 { "500", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
                 { "XXX", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxesCreateTemplateSuccessResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxesCreateTemplateSuccessResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.TemplateCreatedResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.TemplateCreatedResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// List your team&apos;s custom templates. Global base templates are not included;pass them by name on sandbox create.

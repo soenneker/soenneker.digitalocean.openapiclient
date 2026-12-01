@@ -37017,6 +37017,825 @@
         ]
       }
     },
+    "/v2/insights/log-export/destinations": {
+      "get": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "List Log Export Destinations",
+        "description": "To list the log export destinations in your team, send a GET request to\n\u0060/v2/insights/log-export/destinations\u0060.\n\nResults are paginated with \u0060pagination.page\u0060 and \u0060pagination.per_page\u0060\n(default \u006020\u0060, maximum \u0060200\u0060) and can be sorted with \u0060pagination.sort\u0060\n(\u0060name\u0060, \u0060created_at\u0060, or \u0060updated_at\u0060) and \u0060pagination.sort_direction\u0060.\nOptionally filter by \u0060name\u0060 (substring match) and \u0060enabled\u0060.\n",
+        "operationId": "InsightsListLogExportDestinations",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_export_page"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_per_page"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_destinations_sort"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_sort_direction"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_destinations_name"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_enabled"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_list_destinations_response"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/destinations?pagination.per_page=50\u0026pagination.sort=created_at\u0026pagination.sort_direction=desc\u0022"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Create a Log Export Destination",
+        "description": "To create a log export destination, send a POST request to\n\u0060/v2/insights/log-export/destinations\u0060 with a \u0060name\u0060 and an \u0060endpoint\u0060. A\ndestination is an OTLP/HTTP endpoint that receives exported logs; add a\nlog export policy to choose which logs are sent to it.\n\nHeader values marked \u0060secret\u0060 are write-only. Subsequent reads never return\nsecret values; they report \u0060secret_configured\u0060 instead.\n\nDestination names and endpoints are unique within a team; reusing either\nreturns \u0060409\u0060. Reaching the team\u0027s destination limit returns \u0060429\u0060 with\nerror \u0060id\u0060 \u0060log_export_destination_limit_reached\u0060. Temporary header-\nencryption failures return \u0060503\u0060.\n\nThe response status is \u0060200\u0060 and the body contains the created destination.\n",
+        "operationId": "InsightsCreateLogExportDestination",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogExportDestinationCreateRequest"
+              },
+              "example": {
+                "name": "Production OTLP collector",
+                "endpoint": "https://otlp.example.com/otlp",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer example-token",
+                    "secret": true
+                  },
+                  {
+                    "name": "X-Scope-OrgID",
+                    "value": "tenant-1"
+                  }
+                ],
+                "enabled": true
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_destination_response"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "503": {
+            "description": "Header encryption is temporarily unavailable. Retry the request.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:create"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022name\u0022:\u0022Production OTLP collector\u0022,\u0022endpoint\u0022:\u0022https://otlp.example.com/otlp\u0022,\u0022headers\u0022:[{\u0022name\u0022:\u0022Authorization\u0022,\u0022value\u0022:\u0022Bearer example-token\u0022,\u0022secret\u0022:true},{\u0022name\u0022:\u0022X-Scope-OrgID\u0022,\u0022value\u0022:\u0022tenant-1\u0022}],\u0022enabled\u0022:true}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/destinations\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/insights/log-export/destinations/test": {
+      "post": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Test a Log Export Destination Configuration",
+        "description": "To send a test payload to a destination that has not been created yet, send\na POST request to \u0060/v2/insights/log-export/destinations/test\u0060 with a\n\u0060destination_config\u0060. The endpoint and headers are used for the test and are\nnot stored. The scope required is \u0060insights:update\u0060.\n\nThe endpoint must pass the same rules as the \u0060endpoint\u0060 of a create request,\nor the request returns \u0060400\u0060. A successful test does not guarantee that\ncreating the destination will succeed: the name is required, the team\u0027s\ndestination limit may be reached, and the endpoint must be unique among the\nteam\u0027s destinations.\n\nA failed delivery is reported in the response body (often without a\n\u0060success\u0060 key, with \u0060error\u0060 set); the HTTP status is still \u0060200\u0060. Treat a\nmissing \u0060success\u0060 as \u0060false\u0060. Tests are rate limited per team and return\n\u0060429\u0060 when the limit is reached.\n",
+        "operationId": "InsightsValidateLogExportDestinationConfig",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogExportDestinationTestRequest"
+              },
+              "example": {
+                "destination_config": {
+                  "endpoint": "https://otlp.example.com/otlp",
+                  "headers": [
+                    {
+                      "name": "Authorization",
+                      "value": "Bearer example-token",
+                      "secret": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_test_response"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022destination_config\u0022:{\u0022endpoint\u0022:\u0022https://otlp.example.com/otlp\u0022,\u0022headers\u0022:[{\u0022name\u0022:\u0022Authorization\u0022,\u0022value\u0022:\u0022Bearer example-token\u0022,\u0022secret\u0022:true}]}}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/destinations/test\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/insights/log-export/destinations/{uuid}": {
+      "get": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Retrieve a Log Export Destination",
+        "description": "To retrieve a log export destination, send a GET request to\n\u0060/v2/insights/log-export/destinations/{uuid}\u0060. Secret header values are never\nreturned.\n",
+        "operationId": "InsightsGetLogExportDestination",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "A unique identifier for a log export destination.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_destination_response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/destinations/7c9e6679-7425-40de-944b-e07fc1f90ae7\u0022"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Update a Log Export Destination",
+        "description": "To update a log export destination, send a PUT request to\n\u0060/v2/insights/log-export/destinations/{uuid}\u0060.\n\nOmitted \u0060name\u0060, \u0060endpoint\u0060, and \u0060enabled\u0060 keep their stored values.\n\n\u0060headers\u0060 always replaces the stored list. A null, omitted, or empty\n\u0060headers\u0060 value clears every header, including secrets. On every update that\nshould keep headers, send the full list again. To keep a secret header,\ninclude it with its \u0060name\u0060 and \u0060secret\u0060 set to \u0060true\u0060 and omit \u0060value\u0060.\n\nChanging the name or endpoint to one already used by another destination in\nyour team returns \u0060409\u0060. A concurrent header update may also return \u0060409\u0060\n(retry). Temporary header-encryption failures return \u0060503\u0060.\n",
+        "operationId": "InsightsUpdateLogExportDestination",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "A unique identifier for a log export destination.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogExportDestinationUpdateRequest"
+              },
+              "example": {
+                "name": "Production OTLP collector",
+                "enabled": true,
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "secret": true
+                  },
+                  {
+                    "name": "X-Scope-OrgID",
+                    "value": "tenant-2"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_destination_response"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "409": {
+            "$ref": "#/components/responses/conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "503": {
+            "description": "Header encryption is temporarily unavailable. Retry the request.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X PUT \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022name\u0022:\u0022Production OTLP collector\u0022,\u0022enabled\u0022:true,\u0022headers\u0022:[{\u0022name\u0022:\u0022Authorization\u0022,\u0022secret\u0022:true},{\u0022name\u0022:\u0022X-Scope-OrgID\u0022,\u0022value\u0022:\u0022tenant-2\u0022}]}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/destinations/7c9e6679-7425-40de-944b-e07fc1f90ae7\u0022"
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Delete a Log Export Destination",
+        "description": "To delete a log export destination, send a DELETE request to\n\u0060/v2/insights/log-export/destinations/{uuid}\u0060.\n\nA destination that is still referenced by a log export policy, enabled or\ndisabled, cannot be deleted and the request returns \u0060400\u0060. Delete the policies\nor point them at another destination first.\n\nA successful request returns \u0060200\u0060 with an empty JSON object as the body.\n",
+        "operationId": "InsightsDeleteLogExportDestination",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "A unique identifier for a log export destination.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_deleted_response"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:delete"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X DELETE \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/destinations/7c9e6679-7425-40de-944b-e07fc1f90ae7\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/insights/log-export/destinations/{uuid}/test": {
+      "post": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Test a Log Export Destination",
+        "description": "To send a test payload to an existing log export destination, send a POST\nrequest to \u0060/v2/insights/log-export/destinations/{uuid}/test\u0060. The test uses\nthe stored endpoint and headers, including secret headers, so it requires\nthe \u0060insights:update\u0060 scope.\n\nThe test never changes the destination\u0027s delivery status. A failed delivery\nis reported in the response body (often without a \u0060success\u0060 key, with\n\u0060error\u0060 set); the HTTP status is still \u0060200\u0060. Treat a missing \u0060success\u0060 as\n\u0060false\u0060. A stored endpoint that no longer passes egress validation returns\n\u0060400\u0060. Tests are rate limited per team and return \u0060429\u0060 when the limit is\nreached.\n",
+        "operationId": "InsightsValidateLogExportDestination",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "A unique identifier for a log export destination.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_test_response"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/destinations/7c9e6679-7425-40de-944b-e07fc1f90ae7/test\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/insights/log-export/policies": {
+      "get": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "List Log Export Policies",
+        "description": "To list the log export policies in your team, send a GET request to\n\u0060/v2/insights/log-export/policies\u0060.\n\nResults are paginated with \u0060pagination.page\u0060 and \u0060pagination.per_page\u0060\n(default \u006020\u0060, maximum \u0060200\u0060) and can be sorted with \u0060pagination.sort\u0060\n(\u0060name\u0060, \u0060region\u0060, \u0060created_at\u0060, or \u0060updated_at\u0060) and\n\u0060pagination.sort_direction\u0060. Optionally filter by \u0060name\u0060 (substring match),\n\u0060destination_uuid\u0060, \u0060region\u0060, and \u0060enabled\u0060.\n",
+        "operationId": "InsightsListLogExportPolicies",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_export_page"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_per_page"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_policies_sort"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_sort_direction"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_policies_name"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_policies_destination_uuid"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_policies_region"
+          },
+          {
+            "$ref": "#/components/parameters/log_export_enabled"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_list_policies_response"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/policies?region=nyc1\u0026enabled=true\u0022"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Create a Log Export Policy",
+        "description": "To create a log export policy, send a POST request to\n\u0060/v2/insights/log-export/policies\u0060 with a \u0060name\u0060, a \u0060destination_uuid\u0060, and a\n\u0060region\u0060. A policy selects your team\u0027s logs in one region and sends them to a\ndestination. When \u0060resource_urns\u0060 is empty, all of the team\u0027s logs in the\nregion are exported.\n\nPolicy names are unique within a team; reusing one returns \u0060409\u0060. An unknown\ndestination, or one owned by another team, returns \u0060404\u0060. Reaching the team\u0027s\npolicy limit returns \u0060429\u0060 with error \u0060id\u0060 \u0060log_export_policy_limit_reached\u0060.\nReaching the destination\u0027s per-destination policy limit returns \u0060429\u0060 with\nerror \u0060id\u0060 \u0060log_export_policies_per_destination_limit_reached\u0060.\n\nThe response status is \u0060200\u0060 and the body contains the created policy.\n",
+        "operationId": "InsightsCreateLogExportPolicy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogExportPolicyCreateRequest"
+              },
+              "example": {
+                "name": "Production Droplet logs",
+                "destination_uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                "region": "nyc1",
+                "resource_urns": [
+                  "do:droplet:12345"
+                ],
+                "enabled": true
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_policy_response"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "409": {
+            "$ref": "#/components/responses/conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:create"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022name\u0022:\u0022Production Droplet logs\u0022,\u0022destination_uuid\u0022:\u00227c9e6679-7425-40de-944b-e07fc1f90ae7\u0022,\u0022region\u0022:\u0022nyc1\u0022,\u0022resource_urns\u0022:[\u0022do:droplet:12345\u0022],\u0022enabled\u0022:true}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/policies\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/insights/log-export/policies/{uuid}": {
+      "get": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Retrieve a Log Export Policy",
+        "description": "To retrieve a log export policy, send a GET request to\n\u0060/v2/insights/log-export/policies/{uuid}\u0060.\n",
+        "operationId": "InsightsGetLogExportPolicy",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "A unique identifier for a log export policy.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_policy_response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/policies/3f2504e0-4f89-41d3-9a0c-0305e82c3301\u0022"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Update a Log Export Policy",
+        "description": "To update a log export policy, send a PUT request to\n\u0060/v2/insights/log-export/policies/{uuid}\u0060.\n\nOmitted \u0060name\u0060, \u0060destination_uuid\u0060, and \u0060enabled\u0060 keep their stored values.\nThe region cannot be changed. \u0060resource_urns\u0060 always replaces the stored list;\na null or empty value selects all of the team\u0027s logs in the policy\u0027s region.\n\nChanging the name to one already used by another policy in your team returns\n\u0060409\u0060. An unknown destination, or one owned by another team, returns \u0060404\u0060.\n",
+        "operationId": "InsightsUpdateLogExportPolicy",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "A unique identifier for a log export policy.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogExportPolicyUpdateRequest"
+              },
+              "example": {
+                "name": "Production Droplet logs",
+                "enabled": false,
+                "resource_urns": [
+                  "do:droplet:12345",
+                  "do:droplet:67890"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_policy_response"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "409": {
+            "$ref": "#/components/responses/conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X PUT \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022name\u0022:\u0022Production Droplet logs\u0022,\u0022enabled\u0022:false,\u0022resource_urns\u0022:[\u0022do:droplet:12345\u0022,\u0022do:droplet:67890\u0022]}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/policies/3f2504e0-4f89-41d3-9a0c-0305e82c3301\u0022"
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Delete a Log Export Policy",
+        "description": "To delete a log export policy, send a DELETE request to\n\u0060/v2/insights/log-export/policies/{uuid}\u0060.\n\nA successful request returns \u0060200\u0060 with an empty JSON object as the body.\n",
+        "operationId": "InsightsDeleteLogExportPolicy",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "A unique identifier for a log export policy.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/log_export_deleted_response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "insights:delete"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X DELETE \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/insights/log-export/policies/3f2504e0-4f89-41d3-9a0c-0305e82c3301\u0022"
+          }
+        ]
+      }
+    },
     "/v2/insights/notification-channels": {
       "get": {
         "tags": [
@@ -54671,86 +55490,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "The response is a JSON object with a \u0060sandbox\u0060 key holding the sandbox.",
-            "headers": {
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/ratelimit-limit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/ratelimit-remaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/ratelimit-reset"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SandboxesCreateSuccessResponse"
-                },
-                "examples": {
-                  "Running Sandbox": {
-                    "value": {
-                      "sandbox": {
-                        "sandbox_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a",
-                        "template": "base",
-                        "state": "SANDBOX_STATE_RUNNING",
-                        "size_slug": "s-1vcpu-2gb",
-                        "created_at": "2026-11-20T12:00:00Z"
-                      }
-                    }
-                  }
-                },
-                "x-client-original-success-schema": {
-                  "$ref": "#/components/schemas/SandboxResponse"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "The sandbox was created and is running. \u0060Location\u0060 is set to the new sandbox.",
-            "headers": {
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/ratelimit-limit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/ratelimit-remaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/ratelimit-reset"
-              },
-              "Location": {
-                "description": "The URL of the newly created sandbox.",
-                "schema": {
-                  "type": "string"
-                },
-                "example": "/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SandboxesCreateSuccessResponse"
-                },
-                "examples": {
-                  "Created Sandbox": {
-                    "value": {
-                      "sandbox": {
-                        "sandbox_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a",
-                        "template": "base",
-                        "state": "SANDBOX_STATE_RUNNING",
-                        "size_slug": "s-1vcpu-2gb",
-                        "created_at": "2026-11-20T12:00:00Z"
-                      }
-                    }
-                  }
-                },
-                "x-client-original-success-schema": {
-                  "$ref": "#/components/schemas/SandboxCreatedResponse"
-                }
-              }
-            }
+            "$ref": "#/components/responses/sandbox_created"
           },
           "400": {
             "description": "The body is not valid JSON, or it contains an unknown field.",
@@ -54819,6 +55560,48 @@
           },
           "default": {
             "$ref": "#/components/responses/unexpected_error"
+          },
+          "200": {
+            "description": "The sandbox was created and is running. \u0060Location\u0060 is set to the new sandbox.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              },
+              "Location": {
+                "description": "The URL of the newly created sandbox.",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxCreatedResponse"
+                },
+                "examples": {
+                  "Created Sandbox": {
+                    "value": {
+                      "sandbox": {
+                        "sandbox_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a",
+                        "template": "base",
+                        "state": "SANDBOX_STATE_RUNNING",
+                        "size_slug": "s-1vcpu-2gb",
+                        "created_at": "2026-11-20T12:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "x-client-success-response-status": "201"
           }
         },
         "security": [
@@ -54913,102 +55696,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "A successful response with a single template.",
-            "headers": {
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/ratelimit-limit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/ratelimit-remaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/ratelimit-reset"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SandboxesCreateTemplateSuccessResponse"
-                },
-                "examples": {
-                  "Template": {
-                    "value": {
-                      "template": {
-                        "template_id": "11111111-2222-4333-8444-555555555555",
-                        "name": "my-custom-template",
-                        "status": "TEMPLATE_STATUS_READY",
-                        "spec": {
-                          "base_template": "coding-base",
-                          "image": {
-                            "registry": "registry.digitalocean.com",
-                            "repository": "my-team/my-image",
-                            "tag": "v1"
-                          }
-                        },
-                        "created_at": "2026-11-20T12:00:00Z",
-                        "updated_at": "2026-11-20T12:05:00Z"
-                      }
-                    }
-                  }
-                },
-                "x-client-original-success-schema": {
-                  "$ref": "#/components/schemas/TemplateResponse"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "The template was accepted and a build was started. \u0060Location\u0060 may be set to the new template.",
-            "headers": {
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/ratelimit-limit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/ratelimit-remaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/ratelimit-reset"
-              },
-              "Location": {
-                "description": "The URL of the newly created template.",
-                "schema": {
-                  "type": "string"
-                },
-                "example": "/v2/sandboxes/templates/11111111-2222-4333-8444-555555555555"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SandboxesCreateTemplateSuccessResponse"
-                },
-                "examples": {
-                  "Created Template": {
-                    "value": {
-                      "template": {
-                        "template_id": "11111111-2222-4333-8444-555555555555",
-                        "name": "my-custom-template",
-                        "status": "TEMPLATE_STATUS_PENDING",
-                        "spec": {
-                          "base_template": "coding-base",
-                          "image": {
-                            "registry": "registry.digitalocean.com",
-                            "repository": "my-team/my-image",
-                            "tag": "v1"
-                          }
-                        },
-                        "created_at": "2026-11-20T12:00:00Z",
-                        "updated_at": "2026-11-20T12:00:00Z"
-                      }
-                    }
-                  }
-                },
-                "x-client-original-success-schema": {
-                  "$ref": "#/components/schemas/TemplateCreatedResponse"
-                }
-              }
-            }
+            "$ref": "#/components/responses/template_created"
           },
           "400": {
             "description": "The body is not valid JSON, or it contains an unknown field.",
@@ -55051,6 +55740,56 @@
           },
           "default": {
             "$ref": "#/components/responses/unexpected_error"
+          },
+          "200": {
+            "description": "The template was accepted and a build was started. \u0060Location\u0060 may be set to the new template.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              },
+              "Location": {
+                "description": "The URL of the newly created template.",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "/v2/sandboxes/templates/11111111-2222-4333-8444-555555555555"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateCreatedResponse"
+                },
+                "examples": {
+                  "Created Template": {
+                    "value": {
+                      "template": {
+                        "template_id": "11111111-2222-4333-8444-555555555555",
+                        "name": "my-custom-template",
+                        "status": "TEMPLATE_STATUS_PENDING",
+                        "spec": {
+                          "base_template": "coding-base",
+                          "image": {
+                            "registry": "registry.digitalocean.com",
+                            "repository": "my-team/my-image",
+                            "tag": "v1"
+                          }
+                        },
+                        "created_at": "2026-11-20T12:00:00Z",
+                        "updated_at": "2026-11-20T12:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "x-client-success-response-status": "201"
           }
         },
         "security": [
@@ -55414,6 +56153,200 @@
         ]
       }
     },
+    "/v2/sandboxes/snapshots": {
+      "get": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "List Snapshots",
+        "description": "List your team\u0027s snapshots, newest first. Pass \u0060sandbox_id\u0060 to list the\nsnapshots of one sandbox.\n",
+        "operationId": "SandboxesListSnapshots",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/filter_sandbox_id"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_page_size"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/all_snapshots"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "description": "The sandbox in \u0060sandbox_id\u0060 was not found for your team.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                },
+                "example": {
+                  "id": "not_found",
+                  "message": "Sandbox not found for your team.",
+                  "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/snapshots?page_size=50\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/snapshots/{snapshotId}": {
+      "get": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Retrieve a Snapshot",
+        "description": "Retrieve a snapshot by its ID. Use it to poll a snapshot until it is\n\u0060COMPLETE\u0060. The snapshot must belong to your team.\n",
+        "operationId": "SandboxesGetSnapshot",
+        "parameters": [
+          {
+            "name": "snapshotId",
+            "in": "path",
+            "description": "The ID of the snapshot.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "33333333-4444-4555-8666-777777777777"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/snapshot"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/snapshots/$SNAPSHOT_ID\u0022"
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Delete a Snapshot",
+        "description": "Delete a snapshot. Sandboxes already started from it are not affected.\n",
+        "operationId": "SandboxesDeleteSnapshot",
+        "parameters": [
+          {
+            "name": "snapshotId",
+            "in": "path",
+            "description": "The ID of the snapshot.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "33333333-4444-4555-8666-777777777777"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X DELETE \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/snapshots/$SNAPSHOT_ID\u0022"
+          }
+        ]
+      }
+    },
     "/v2/sandboxes/{sandboxId}": {
       "get": {
         "tags": [
@@ -55692,6 +56625,120 @@
           {
             "lang": "cURL",
             "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/resume\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/snapshots": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Create a Snapshot",
+        "description": "Start a snapshot of a ready or paused sandbox. The snapshot is created\nasynchronously: the response is \u0060202\u0060 with state \u0060CREATING\u0060. Poll retrieve\na snapshot until the state is \u0060COMPLETE\u0060 or \u0060FAILED\u0060. The sandbox must be\non a microVM cell. The snapshot captures the boot disk and memory, not the\nworkspace data disk.\n",
+        "operationId": "SandboxesCreateSnapshot",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnapshotCreate"
+              },
+              "examples": {
+                "Create Snapshot": {
+                  "value": {
+                    "name": "my-snapshot",
+                    "ttl": "168h"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/snapshot_accepted"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          },
+          "200": {
+            "description": "The snapshot was accepted and is being created. Its state is usually \u0060CREATING\u0060. Poll retrieve until \u0060COMPLETE\u0060 or \u0060FAILED\u0060.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotAcceptedResponse"
+                },
+                "examples": {
+                  "Accepted Snapshot": {
+                    "value": {
+                      "snapshot": {
+                        "snapshot_id": "33333333-4444-4555-8666-777777777777",
+                        "sandbox_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a",
+                        "name": "my-snapshot",
+                        "state": "SNAPSHOT_STATE_CREATING",
+                        "created_at": "2026-11-20T12:00:00Z",
+                        "ttl": "168h"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "x-client-success-response-status": "202"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022name\u0022:\u0022my-snapshot\u0022,\u0022ttl\u0022:\u0022168h\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/$SANDBOX_ID/snapshots\u0022"
           }
         ]
       }
@@ -56079,6 +57126,891 @@
           {
             "lang": "cURL",
             "source": "curl -X GET \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/commands/42/stream\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/exec": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Start a Sandbox Exec",
+        "description": "Start a command in a sandbox and stream output as Server-Sent Events. Set\n\u0060pty\u0060 to allocate a pseudo-terminal. When \u0060pty\u0060 or \u0060keep_stdin_open\u0060 is set,\nthe stream begins with event \u0060started\u0060 containing \u0060exec_id\u0060 for later\nresize and stdin writes.\n",
+        "operationId": "SandboxesCreateExec",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxExecStart"
+              },
+              "examples": {
+                "Start Bash": {
+                  "value": {
+                    "argv": [
+                      "bash",
+                      "-lc",
+                      "echo hello"
+                    ],
+                    "workdir": "/workspace"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/sandbox_exec_stream"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022argv\u0022:[\u0022bash\u0022,\u0022-lc\u0022,\u0022echo hello\u0022],\u0022workdir\u0022:\u0022/workspace\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/exec\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/exec/{execId}/resize": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Resize a Sandbox Exec PTY",
+        "description": "Change the window size of a PTY exec. \u0060rows\u0060 and \u0060cols\u0060 must be between 1\nand 1000. Returns \u0060409\u0060 when the exec is not a PTY.\n",
+        "operationId": "SandboxesPostExecResize",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          },
+          {
+            "name": "execId",
+            "in": "path",
+            "description": "The ID of the exec session returned by the start stream.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxExecResize"
+              },
+              "examples": {
+                "Resize": {
+                  "value": {
+                    "rows": 40,
+                    "cols": 120
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/sandbox_exec_resized"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022rows\u0022:40,\u0022cols\u0022:120}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/exec/01a0ef1a-d873-793d-ae6a-5dd6239be62a/resize\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/exec/{execId}/stdin": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Write Sandbox Exec Stdin",
+        "description": "Write stdin bytes to a running exec. \u0060offset\u0060 is the number of bytes the\nguest has already accepted. \u0060eof\u0060 closes stdin on a pipe exec; on a PTY it\nsends VEOF (\u00600x04\u0060).\n",
+        "operationId": "SandboxesPostExecStdin",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          },
+          {
+            "name": "execId",
+            "in": "path",
+            "description": "The ID of the exec session returned by the start stream.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxExecStdin"
+              },
+              "examples": {
+                "Write And Close": {
+                  "value": {
+                    "data": "aGVsbG8K",
+                    "offset": "0",
+                    "eof": true
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/sandbox_exec_stdin_written"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022data\u0022:\u0022aGVsbG8K\u0022,\u0022offset\u0022:\u00220\u0022,\u0022eof\u0022:true}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/exec/01a0ef1a-d873-793d-ae6a-5dd6239be62a/stdin\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/files/download": {
+      "get": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Download a File",
+        "description": "Stream a file from the sandbox, or a directory as a tar archive when\n\u0060as_archive\u0060 is set, up to 50 MiB. The \u0060path\u0060 query parameter is required.\n\nThe body is the payload followed by a 73-byte integrity footer: \u0060DOWSSHA1\u0060\n(8 bytes), the 64-character lowercase hex SHA-256 of the payload, and a\nnewline. Strip the footer before you save the payload. Concurrent direct\ntransfers are limited; over the limit the request answers \u0060503\u0060.\n",
+        "operationId": "SandboxesGetFilesDownload",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_file_path"
+          },
+          {
+            "$ref": "#/components/parameters/as_archive"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/file_content-2"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "413": {
+            "$ref": "#/components/responses/errors_payload_too_large-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "503": {
+            "$ref": "#/components/responses/errors_service_unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/download?path=/workspace/hello.txt\u0022 \\\n  -o hello.txt"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/files/exists": {
+      "get": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Check That a File Exists",
+        "description": "Check whether a file, directory, or symlink exists at a path in the sandbox.\nA missing path answers \u0060200\u0060 with \u0060exists\u0060 false; \u0060404\u0060 means the sandbox\nwas not found. A false \u0060exists\u0060 is omitted from the JSON body, so \u0060{}\u0060\nmeans the path does not exist.\n",
+        "operationId": "SandboxesGetFilesExists",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_file_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/file_exists"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/exists?path=/workspace/hello.txt\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/files/info": {
+      "get": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Retrieve File Information",
+        "description": "Retrieve the name, type, size, mode, owner, and modification time of a file,\ndirectory, or symlink in the sandbox. When the path is a symlink,\n\u0060symlink_target\u0060 is where it points. A missing path answers \u0060404\u0060; to test\nfor a path without an error, use the exists route.\n",
+        "operationId": "SandboxesGetFileInfo",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_file_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/file_info-2"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/info?path=/workspace/hello.txt\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/files/list": {
+      "get": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "List Files in a Directory",
+        "description": "List the files, directories, and symlinks in a directory of the sandbox.\n\u0060depth\u0060 sets how many levels to list: \u00601\u0060, the default, lists the\ndirectory\u0027s own entries; \u00602\u0060 also lists the entries of its subdirectories,\nand so on. Symlinks inside the directory are listed, not followed.\n",
+        "operationId": "SandboxesListFiles",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_file_path"
+          },
+          {
+            "$ref": "#/components/parameters/list_depth"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/file_list"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/list?path=/workspace\u0026depth=1\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/files/make-directory": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Create a Directory",
+        "description": "Create a directory in the sandbox, with any missing parent directories. When\nthe directory already exists, nothing changes: \u0060created\u0060 is false, and is\nomitted from the JSON body. \u0060entry\u0060 describes the directory in both cases.\n",
+        "operationId": "SandboxesPostFilesMakeDirectory",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileMakeDirectory"
+              },
+              "examples": {
+                "Make Directory": {
+                  "value": {
+                    "path": "/workspace/outdir"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/file_directory_created"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022path\u0022:\u0022/workspace/outdir\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/make-directory\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/files/move": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Move or Rename a File",
+        "description": "Move or rename a file, directory, or symlink in the sandbox. Both \u0060source\u0060\nand \u0060destination\u0060 must be inside the workspace. Missing parent directories\nof the destination are created, and a file already at the destination is\nreplaced. The response is the entry at its new path.\n",
+        "operationId": "SandboxesPostFilesMove",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileMove"
+              },
+              "examples": {
+                "Move File": {
+                  "value": {
+                    "source": "/workspace/old.txt",
+                    "destination": "/workspace/new.txt"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/file_moved"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022source\u0022:\u0022/workspace/old.txt\u0022,\u0022destination\u0022:\u0022/workspace/new.txt\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/move\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/files/remove": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Remove a File",
+        "description": "Remove a file from the sandbox, or a directory with everything in it.\nRemoving a path that does not exist succeeds and changes nothing.\n",
+        "operationId": "SandboxesPostFilesRemove",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileRemove"
+              },
+              "examples": {
+                "Remove File": {
+                  "value": {
+                    "path": "/workspace/old.txt"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/file_removed"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022path\u0022:\u0022/workspace/old.txt\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/remove\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/files/upload": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Upload a File",
+        "description": "Write the raw request body (\u0060Content-Type: application/octet-stream\u0060) to a\npath in the sandbox, up to 50 MiB.\n\nQuery parameters: \u0060path\u0060 (required) is where to write the file; with\n\u0060is_archive\u0060, the directory to extract into. \u0060is_archive\u0060 means the body is\na tar archive to extract at \u0060path\u0060.\n\nThe optional \u0060X-Content-Sha256\u0060 request header carries the lowercase hex\nSHA-256 of the body; the sandbox checks it after the write. Concurrent\ndirect transfers are limited; over the limit the request answers \u0060503\u0060.\n",
+        "operationId": "SandboxesPostFilesUpload",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_file_path"
+          },
+          {
+            "$ref": "#/components/parameters/is_archive"
+          },
+          {
+            "$ref": "#/components/parameters/x_content_sha256"
+          }
+        ],
+        "requestBody": {
+          "description": "The raw file content, or a tar archive when \u0060is_archive\u0060 is true.",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxesPostFilesUploadOctetStreamRequestRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/file_uploaded"
+          },
+          "400": {
+            "$ref": "#/components/responses/errors_bad_request-2"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "$ref": "#/components/responses/errors_conflict-2"
+          },
+          "413": {
+            "$ref": "#/components/responses/errors_payload_too_large-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "503": {
+            "$ref": "#/components/responses/errors_service_unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/octet-stream\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  --data-binary @hello.txt \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload?path=/workspace/hello.txt\u0022"
           }
         ]
       }
@@ -94963,6 +96895,621 @@
         },
         "description": "Request body for creating or updating a dashboard."
       },
+      "LogExportDestinationHeader": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 256,
+            "type": "string",
+            "description": "The header name.",
+            "readOnly": true,
+            "example": "Authorization"
+          },
+          "value": {
+            "type": "string",
+            "description": "The header value. Returned only when \u0060secret\u0060 is \u0060false\u0060; omitted for secret headers.",
+            "readOnly": true,
+            "example": "tenant-1"
+          },
+          "secret": {
+            "type": "boolean",
+            "description": "Whether the header was stored as a secret. The gateway may omit \u0060false\u0060; treat a missing value as \u0060false\u0060.",
+            "readOnly": true,
+            "example": true
+          },
+          "secret_configured": {
+            "type": "boolean",
+            "description": "\u0060true\u0060 when \u0060secret\u0060 is \u0060true\u0060 and a value is stored. Absent or \u0060false\u0060 when \u0060secret\u0060 is \u0060false\u0060 or no secret is stored. The gateway may omit \u0060false\u0060; treat a missing value as \u0060false\u0060.",
+            "readOnly": true,
+            "example": true
+          }
+        },
+        "description": "A header stored on a log export destination, as returned by the API."
+      },
+      "LogExportDeliveryStatus": {
+        "enum": [
+          "DELIVERY_STATUS_UNSPECIFIED",
+          "DELIVERY_STATUS_ACTIVE",
+          "DELIVERY_STATUS_ERROR",
+          "DELIVERY_STATUS_PENDING",
+          "DELIVERY_STATUS_STALE",
+          "DELIVERY_STATUS_DISABLED"
+        ],
+        "type": "string",
+        "description": "The delivery state of a log export destination.\n\n* \u0060DELIVERY_STATUS_ACTIVE\u0060: The last delivery succeeded.\n* \u0060DELIVERY_STATUS_ERROR\u0060: Delivery is failing; see \u0060error\u0060 for the reason.\n  It stays until a delivery in the region succeeds.\n* \u0060DELIVERY_STATUS_PENDING\u0060: No delivery has been attempted in this region\n  yet. It stays pending until the first delivery.\n* \u0060DELIVERY_STATUS_STALE\u0060: The region has not reported for the destination\n  recently, so its last reported state is no longer shown.\n* \u0060DELIVERY_STATUS_DISABLED\u0060: The destination is disabled, or no region has\n  an enabled policy for it. Only returned as the overall destination status,\n  never for a single region.\n* \u0060DELIVERY_STATUS_UNSPECIFIED\u0060: The status is not set.\n",
+        "example": "DELIVERY_STATUS_ACTIVE",
+        "x-ms-enum": {
+          "name": "LogExportDeliveryStatus",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "DELIVERY_STATUS_UNSPECIFIED",
+              "name": "DeliveryStatusUnspecified"
+            },
+            {
+              "value": "DELIVERY_STATUS_ACTIVE",
+              "name": "DeliveryStatusActive"
+            },
+            {
+              "value": "DELIVERY_STATUS_ERROR",
+              "name": "DeliveryStatusError"
+            },
+            {
+              "value": "DELIVERY_STATUS_PENDING",
+              "name": "DeliveryStatusPending"
+            },
+            {
+              "value": "DELIVERY_STATUS_STALE",
+              "name": "DeliveryStatusStale"
+            },
+            {
+              "value": "DELIVERY_STATUS_DISABLED",
+              "name": "DeliveryStatusDisabled"
+            }
+          ]
+        }
+      },
+      "LogExportErrorCode": {
+        "enum": [
+          "ERROR_CODE_UNSPECIFIED",
+          "ERROR_CODE_AUTHENTICATION_FAILED",
+          "ERROR_CODE_FORBIDDEN",
+          "ERROR_CODE_TIMEOUT",
+          "ERROR_CODE_DESTINATION_ERROR",
+          "ERROR_CODE_TLS_ERROR",
+          "ERROR_CODE_DNS_ERROR",
+          "ERROR_CODE_CONNECTION_FAILED"
+        ],
+        "type": "string",
+        "description": "Classifies a delivery or test failure.\n\n* \u0060ERROR_CODE_AUTHENTICATION_FAILED\u0060: The destination returned \u0060401\u0060.\n* \u0060ERROR_CODE_FORBIDDEN\u0060: The destination returned \u0060403\u0060.\n* \u0060ERROR_CODE_TIMEOUT\u0060: The destination did not respond in time.\n* \u0060ERROR_CODE_DESTINATION_ERROR\u0060: The destination returned another error\n  response.\n* \u0060ERROR_CODE_TLS_ERROR\u0060: The TLS handshake with the destination failed.\n* \u0060ERROR_CODE_DNS_ERROR\u0060: The destination hostname did not resolve.\n* \u0060ERROR_CODE_CONNECTION_FAILED\u0060: A connection to the destination could not\n  be established.\n* \u0060ERROR_CODE_UNSPECIFIED\u0060: The error code is not set.\n",
+        "example": "ERROR_CODE_AUTHENTICATION_FAILED",
+        "x-ms-enum": {
+          "name": "LogExportErrorCode",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "ERROR_CODE_UNSPECIFIED",
+              "name": "ErrorCodeUnspecified"
+            },
+            {
+              "value": "ERROR_CODE_AUTHENTICATION_FAILED",
+              "name": "ErrorCodeAuthenticationFailed"
+            },
+            {
+              "value": "ERROR_CODE_FORBIDDEN",
+              "name": "ErrorCodeForbidden"
+            },
+            {
+              "value": "ERROR_CODE_TIMEOUT",
+              "name": "ErrorCodeTimeout"
+            },
+            {
+              "value": "ERROR_CODE_DESTINATION_ERROR",
+              "name": "ErrorCodeDestinationError"
+            },
+            {
+              "value": "ERROR_CODE_TLS_ERROR",
+              "name": "ErrorCodeTlsError"
+            },
+            {
+              "value": "ERROR_CODE_DNS_ERROR",
+              "name": "ErrorCodeDnsError"
+            },
+            {
+              "value": "ERROR_CODE_CONNECTION_FAILED",
+              "name": "ErrorCodeConnectionFailed"
+            }
+          ]
+        }
+      },
+      "LogExportDeliveryError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/LogExportErrorCode"
+          },
+          "http_status": {
+            "type": "integer",
+            "description": "The HTTP status the destination returned. Absent or \u00600\u0060 when no response arrived. The gateway may omit \u00600\u0060.",
+            "format": "int32",
+            "example": 401
+          },
+          "message": {
+            "type": "string",
+            "description": "A fixed message for the error code. The destination\u0027s response body is never exposed.",
+            "example": "The destination rejected the credentials."
+          }
+        },
+        "description": "Describes why delivery to a log export destination failed."
+      },
+      "LogExportRegionStatus": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "maxLength": 32,
+            "type": "string",
+            "description": "The region slug.",
+            "example": "nyc1"
+          },
+          "delivery_status": {
+            "$ref": "#/components/schemas/LogExportDeliveryStatus"
+          },
+          "error": {
+            "$ref": "#/components/schemas/LogExportDeliveryError"
+          },
+          "last_success_at": {
+            "type": "string",
+            "description": "The time of the last successful delivery, at 1-minute resolution.",
+            "format": "date-time",
+            "example": "2026-11-20T10:15:00Z"
+          },
+          "last_report_at": {
+            "type": "string",
+            "description": "The time the region last reported for the destination. The region reports while it exports to the destination, even with no logs to send.",
+            "format": "date-time",
+            "example": "2026-11-20T10:16:00Z"
+          }
+        },
+        "description": "The delivery status of a log export destination in one region."
+      },
+      "LogExportDestination": {
+        "required": [
+          "name",
+          "endpoint"
+        ],
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "A unique identifier for the destination.",
+            "format": "uuid",
+            "readOnly": true,
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          },
+          "name": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The destination\u0027s display name, unique within the team.",
+            "example": "Production OTLP collector"
+          },
+          "endpoint": {
+            "maxLength": 2048,
+            "type": "string",
+            "description": "The HTTPS OTLP/HTTP base URL. It is stored and returned in plaintext, so do not put credentials in it; use headers instead.",
+            "example": "https://otlp.example.com/otlp"
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogExportDestinationHeader"
+            },
+            "description": "The headers sent with each export request. Secret values are never returned. When header decryption fails, the API returns an empty list without an error; treat that as unavailable, not as deliberately empty.",
+            "readOnly": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether logs are sent to this destination. The gateway may omit \u0060false\u0060; treat a missing value as \u0060false\u0060.",
+            "example": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/LogExportDestinationStatusComposed"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The time the destination was created.",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2026-11-20T09:30:00Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The time the destination was last updated.",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2026-11-20T09:30:00Z"
+          }
+        },
+        "description": "A log export destination: an OTLP/HTTP endpoint that receives exported logs."
+      },
+      "LogExportPagination": {
+        "required": [
+          "page",
+          "per_page"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "The current page number.",
+            "example": 1
+          },
+          "pages": {
+            "type": "integer",
+            "description": "The total number of pages. Omitted when there are no results.",
+            "example": 3
+          },
+          "per_page": {
+            "type": "integer",
+            "description": "The number of items per page.",
+            "example": 20
+          },
+          "total": {
+            "type": "integer",
+            "description": "The total number of items across all pages. Omitted when there are no results.",
+            "example": 42
+          }
+        },
+        "description": "Page-based pagination metadata for a log export list."
+      },
+      "LogExportListDestinationsResponse": {
+        "required": [
+          "pagination"
+        ],
+        "type": "object",
+        "properties": {
+          "destinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogExportDestination"
+            },
+            "description": "The requested page of destinations. Omitted when the page is empty."
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/LogExportPagination"
+          }
+        },
+        "description": "Response body for listing log export destinations."
+      },
+      "LogExportHeaderWrite": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 256,
+            "type": "string",
+            "description": "The header name, such as \u0060Authorization\u0060 or \u0060X-Scope-OrgID\u0060.",
+            "example": "Authorization"
+          },
+          "value": {
+            "maxLength": 8192,
+            "type": "string",
+            "description": "The header value.\n\nFor a non-secret header, the value is stored and returned in plaintext.\nOn update, an omitted or empty value stores an empty string.\n\nFor a secret header, a non-empty value replaces the stored secret. On\nupdate, an empty value keeps the existing secret with the same name, so\na header list read from the API can be edited and sent back without\nlosing credentials. An empty value is rejected on create, or on update\nwhen the header name is new. The value \u0060********\u0060 is always rejected.\n",
+            "example": "Bearer example-token"
+          },
+          "secret": {
+            "type": "boolean",
+            "description": "When \u0060true\u0060, the value is a credential and is never returned; reads report only \u0060secret_configured\u0060. Setting \u0060secret\u0060 to \u0060false\u0060 for a header that was previously secret replaces the stored secret with the provided value.",
+            "default": false,
+            "example": true
+          },
+          "secret_configured": {
+            "type": "boolean",
+            "description": "Accepted and ignored on write, so a header list returned by the API can be sent back unchanged.",
+            "example": true
+          }
+        },
+        "description": "A header to send with each export request, used when creating, updating, or\ntesting a destination.\n\nNames and values must not contain CR or LF, and names must be unique within\na request, compared case-insensitively. Names must be valid HTTP tokens;\nreserved names such as \u0060Content-Type\u0060, \u0060Host\u0060, and \u0060Connection\u0060 are\nrejected. A request may include at most 20 headers, and the JSON encoding\nof the headers, as stored, may not exceed 32768 bytes.\n"
+      },
+      "LogExportDestinationCreateRequest": {
+        "required": [
+          "name",
+          "endpoint"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string",
+            "description": "The destination\u0027s display name, unique within the team.",
+            "example": "Production OTLP collector"
+          },
+          "endpoint": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string",
+            "description": "The HTTPS OTLP/HTTP base URL. The exporter appends \u0060/v1/logs\u0060, so the\nURL must not include it. The scheme must be \u0060https\u0060, the URL must not\ncarry a user name or password, and the host must not be localhost, a\ncluster-internal or DigitalOcean name, or a private, loopback,\nlink-local, or otherwise reserved IP address. Do not put credentials or\ntokens in the URL; it is stored and returned in plaintext. Use headers\ninstead.\n",
+            "example": "https://otlp.example.com/otlp"
+          },
+          "headers": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogExportHeaderWrite"
+            },
+            "description": "The headers to send with each export request."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether logs are sent to this destination.",
+            "default": true,
+            "example": true
+          }
+        },
+        "description": "The request body for creating a log export destination."
+      },
+      "LogExportDestinationConfig": {
+        "required": [
+          "endpoint"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The destination\u0027s display name. Ignored by the test.",
+            "example": "Production OTLP collector"
+          },
+          "endpoint": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string",
+            "description": "The HTTPS OTLP/HTTP endpoint URL to test. It is not stored. It is validated by the same rules as the \u0060endpoint\u0060 of a create request.",
+            "example": "https://otlp.example.com/otlp"
+          },
+          "headers": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogExportHeaderWrite"
+            },
+            "description": "The headers to send with the test request. They are not stored."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Ignored by the test.",
+            "example": true
+          }
+        },
+        "description": "A destination configuration to test before the destination is created.\nOnly \u0060endpoint\u0060 and \u0060headers\u0060 are used to send the test payload; \u0060name\u0060 and\n\u0060enabled\u0060 are accepted for parity with a destination and have no effect.\n"
+      },
+      "LogExportDestinationTestRequest": {
+        "required": [
+          "destination_config"
+        ],
+        "type": "object",
+        "properties": {
+          "destination_config": {
+            "$ref": "#/components/schemas/LogExportDestinationConfig"
+          }
+        },
+        "description": "The request body for testing a destination configuration that has not been created."
+      },
+      "LogExportTestResult": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the destination accepted the test payload. Absent means \u0060false\u0060.",
+            "example": true
+          },
+          "error": {
+            "$ref": "#/components/schemas/LogExportDeliveryError"
+          }
+        },
+        "description": "The result of sending a test payload to a destination.\n\nThe gateway omits false and zero values. When the test fails, \u0060success\u0060 is\ntypically absent and \u0060error\u0060 is set; treat a missing \u0060success\u0060 as \u0060false\u0060.\n"
+      },
+      "LogExportDestinationUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The new display name, unique within the team.",
+            "example": "Production OTLP collector"
+          },
+          "endpoint": {
+            "maxLength": 2048,
+            "type": "string",
+            "description": "The HTTPS OTLP/HTTP base URL. The exporter appends \u0060/v1/logs\u0060, so the\nURL must not include it. The scheme must be \u0060https\u0060, the URL must not\ncarry a user name or password, and the host must not be localhost, a\ncluster-internal or DigitalOcean name, or a private, loopback,\nlink-local, or otherwise reserved IP address. Do not put credentials or\ntokens in the URL; it is stored and returned in plaintext. Use headers\ninstead.\n",
+            "example": "https://otlp.example.com/otlp"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "The new enabled state.",
+            "example": true
+          },
+          "headers": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogExportHeaderWrite"
+            },
+            "description": "Replaces all headers. A null, omitted, or empty value clears the list (including secrets). For a secret header you intend to keep, omit \u0060value\u0060."
+          }
+        },
+        "description": "The request body for updating a log export destination. Omitted \u0060name\u0060,\n\u0060endpoint\u0060, and \u0060enabled\u0060 keep their stored values.\n\n\u0060headers\u0060 always replaces the stored list. A null, omitted, or empty\n\u0060headers\u0060 value clears every header, including secrets that cannot be\nrecovered from a later read. On every update that should keep headers,\nsend the full list again; for each secret, include \u0060name\u0060 and\n\u0060secret: true\u0060 and omit \u0060value\u0060 to keep the stored credential.\n"
+      },
+      "LogExportPolicy": {
+        "required": [
+          "name",
+          "destination_uuid",
+          "region"
+        ],
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "A unique identifier for the policy.",
+            "format": "uuid",
+            "readOnly": true,
+            "example": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+          },
+          "name": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The policy\u0027s display name, unique within the team.",
+            "example": "Production Droplet logs"
+          },
+          "destination_uuid": {
+            "type": "string",
+            "description": "The unique identifier of a destination in your team.",
+            "format": "uuid",
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          },
+          "resource_urns": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The resource URNs whose logs are exported. Empty selects all logs of the team in the region.",
+            "example": [
+              "do:droplet:12345"
+            ]
+          },
+          "region": {
+            "maxLength": 32,
+            "type": "string",
+            "description": "The region whose logs are exported. It cannot be changed after creation.",
+            "example": "nyc1"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether logs are exported by this policy. The gateway may omit \u0060false\u0060; treat a missing value as \u0060false\u0060.",
+            "example": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The time the policy was created.",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2026-11-20T09:45:00Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The time the policy was last updated.",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2026-11-20T09:45:00Z"
+          }
+        },
+        "description": "A log export policy. A policy selects a team\u0027s logs in one region and sends them to a destination. A policy has no status of its own; see the status of its destination."
+      },
+      "LogExportListPoliciesResponse": {
+        "required": [
+          "pagination"
+        ],
+        "type": "object",
+        "properties": {
+          "policies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogExportPolicy"
+            },
+            "description": "The requested page of policies. Omitted when the page is empty."
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/LogExportPagination"
+          }
+        },
+        "description": "Response body for listing log export policies."
+      },
+      "LogExportPolicyCreateRequest": {
+        "required": [
+          "name",
+          "destination_uuid",
+          "region"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string",
+            "description": "The policy\u0027s display name, unique within the team.",
+            "example": "Production Droplet logs"
+          },
+          "destination_uuid": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The unique identifier of a destination in your team.",
+            "format": "uuid",
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          },
+          "resource_urns": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The resource URNs whose logs are exported. Empty selects all logs of the team in the region.",
+            "example": [
+              "do:droplet:12345"
+            ]
+          },
+          "region": {
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string",
+            "description": "The region whose logs are exported. It cannot be changed later.",
+            "example": "nyc1"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether logs are exported by this policy.",
+            "default": true,
+            "example": true
+          }
+        },
+        "description": "The request body for creating a log export policy."
+      },
+      "LogExportPolicyUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "The new display name, unique within the team.",
+            "example": "Production Droplet logs"
+          },
+          "destination_uuid": {
+            "type": "string",
+            "description": "The unique identifier of a new destination in your team.",
+            "format": "uuid",
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "The new enabled state.",
+            "example": true
+          },
+          "resource_urns": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Replaces all resource URNs. A null or empty value selects all logs of the team in the policy\u0027s region.",
+            "example": [
+              "do:droplet:12345"
+            ]
+          }
+        },
+        "description": "The request body for updating a log export policy. Omitted \u0060name\u0060,\n\u0060destination_uuid\u0060, and \u0060enabled\u0060 keep their stored values. The region\ncannot be changed. \u0060resource_urns\u0060 always replaces the stored list; a null\nor empty value selects all logs of the team in the policy\u0027s region.\n"
+      },
       "EmailNotificationConfig": {
         "required": [
           "to"
@@ -102062,6 +104609,119 @@
         },
         "description": "One rebase of a customer image onto a base template."
       },
+      "SnapshotState": {
+        "enum": [
+          "SNAPSHOT_STATE_UNSPECIFIED",
+          "SNAPSHOT_STATE_CREATING",
+          "SNAPSHOT_STATE_UPLOADING",
+          "SNAPSHOT_STATE_COMPLETE",
+          "SNAPSHOT_STATE_FAILED"
+        ],
+        "type": "string",
+        "description": "Where a snapshot is in its life.\n\n- \u0060SNAPSHOT_STATE_CREATING\u0060: The capture is in progress.\n- \u0060SNAPSHOT_STATE_UPLOADING\u0060: The capture finished and the artifacts are uploading to storage.\n- \u0060SNAPSHOT_STATE_COMPLETE\u0060: The snapshot is ready. You can start sandboxes from it.\n- \u0060SNAPSHOT_STATE_FAILED\u0060: The snapshot failed. See \u0060error_message\u0060.",
+        "example": "SNAPSHOT_STATE_COMPLETE",
+        "x-ms-enum": {
+          "name": "SnapshotState",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "SNAPSHOT_STATE_UNSPECIFIED",
+              "name": "SnapshotStateUnspecified"
+            },
+            {
+              "value": "SNAPSHOT_STATE_CREATING",
+              "name": "SnapshotStateCreating"
+            },
+            {
+              "value": "SNAPSHOT_STATE_UPLOADING",
+              "name": "SnapshotStateUploading"
+            },
+            {
+              "value": "SNAPSHOT_STATE_COMPLETE",
+              "name": "SnapshotStateComplete"
+            },
+            {
+              "value": "SNAPSHOT_STATE_FAILED",
+              "name": "SnapshotStateFailed"
+            }
+          ]
+        }
+      },
+      "Snapshot": {
+        "required": [
+          "snapshot_id",
+          "sandbox_id",
+          "state",
+          "created_at"
+        ],
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "description": "The ID of the snapshot.",
+            "readOnly": true,
+            "example": "33333333-4444-4555-8666-777777777777"
+          },
+          "sandbox_id": {
+            "type": "string",
+            "description": "The ID of the sandbox the snapshot was taken from.",
+            "readOnly": true,
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name given when the snapshot was created, if any.",
+            "readOnly": true,
+            "example": "my-snapshot"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SnapshotState"
+          },
+          "size_bytes": {
+            "type": "string",
+            "description": "The size of the snapshot in bytes. Set when the snapshot is \u0060COMPLETE\u0060.",
+            "readOnly": true,
+            "example": "1073741824",
+            "x-client-original-format": "uint64"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The time the snapshot was created, in ISO 8601 format.",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2026-11-20T12:00:00Z"
+          },
+          "error_message": {
+            "type": "string",
+            "description": "Why the snapshot failed. Set when the state is \u0060FAILED\u0060.",
+            "readOnly": true,
+            "example": ""
+          },
+          "ttl": {
+            "type": "string",
+            "description": "How long the snapshot is kept. Unset when the platform default applies.",
+            "readOnly": true,
+            "example": "168h"
+          }
+        },
+        "description": "A snapshot of a sandbox."
+      },
+      "SnapshotCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "An optional name for the snapshot. 1 to 63 characters: lowercase letters, digits and hyphens.",
+            "example": "my-snapshot"
+          },
+          "ttl": {
+            "type": "string",
+            "description": "How long to keep the snapshot. When unset, the platform default applies.",
+            "example": "168h"
+          }
+        },
+        "description": "The body of a create-snapshot request."
+      },
       "SandboxCommand": {
         "required": [
           "pid",
@@ -102277,6 +104937,308 @@
           }
         },
         "description": "A streaming transport error from the gateway."
+      },
+      "SandboxExecStart": {
+        "type": "object",
+        "properties": {
+          "argv": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "\u0060argv[0]\u0060 is the executable. Empty \u0060argv\u0060 is allowed only when \u0060pty\u0060 is set (guest default shell, typically \u0060/bin/bash -l\u0060).",
+            "example": [
+              "bash",
+              "-lc",
+              "echo hello"
+            ]
+          },
+          "workdir": {
+            "type": "string",
+            "description": "Working directory for the exec.",
+            "example": "/workspace"
+          },
+          "env_vars": {
+            "$ref": "#/components/schemas/SandboxExecStartEnvVarsProperty"
+          },
+          "timeout_seconds": {
+            "type": "string",
+            "description": "Zero means the service default stream timeout. Encoded as a string per protobuf JSON.",
+            "example": "0",
+            "x-client-original-format": "int64"
+          },
+          "keep_stdin_open": {
+            "type": "boolean",
+            "description": "When true, stdin stays open for later stdin writes after the start stream half-closes.",
+            "example": false
+          },
+          "pty": {
+            "$ref": "#/components/schemas/SandboxExecStartPty"
+          },
+          "stdin": {
+            "type": "string",
+            "description": "Optional first stdin chunk sent with the start frame (base64 over HTTP).",
+            "format": "byte",
+            "example": ""
+          }
+        },
+        "description": "The body of a start-sandbox-exec request."
+      },
+      "SandboxExecStarted": {
+        "type": "object",
+        "properties": {
+          "exec_id": {
+            "type": "string",
+            "description": "The ID of the started exec session.",
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        }
+      },
+      "SandboxExecExit": {
+        "type": "object",
+        "properties": {
+          "exit_code": {
+            "type": "integer",
+            "description": "Process exit code.",
+            "format": "int32",
+            "example": 0
+          },
+          "duration_ms": {
+            "type": "string",
+            "description": "How long the process ran, in milliseconds. Encoded as a string per protobuf JSON.",
+            "example": "120",
+            "x-client-original-format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "description": "Exit status string from the guest.",
+            "example": "exited"
+          },
+          "error": {
+            "type": "string",
+            "description": "Error message when the process did not exit cleanly.",
+            "example": ""
+          }
+        }
+      },
+      "SandboxExecEvent": {
+        "type": "object",
+        "properties": {
+          "started": {
+            "$ref": "#/components/schemas/SandboxExecStarted"
+          },
+          "stdout": {
+            "type": "string",
+            "description": "Base64-encoded stdout chunk.",
+            "format": "byte",
+            "example": "aGVsbG8K"
+          },
+          "stderr": {
+            "type": "string",
+            "description": "Base64-encoded stderr chunk.",
+            "format": "byte",
+            "example": ""
+          },
+          "exit": {
+            "$ref": "#/components/schemas/SandboxExecExit"
+          },
+          "keepalive": {
+            "$ref": "#/components/schemas/SandboxExecEventKeepalive"
+          }
+        },
+        "description": "One event on the exec start stream. Exactly one of the fields is set per event."
+      },
+      "SandboxExecResize": {
+        "required": [
+          "rows",
+          "cols"
+        ],
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "integer",
+            "description": "Terminal rows. Must be between 1 and 1000.",
+            "format": "int64",
+            "example": 40
+          },
+          "cols": {
+            "type": "integer",
+            "description": "Terminal columns. Must be between 1 and 1000.",
+            "format": "int64",
+            "example": 120
+          }
+        },
+        "description": "The body of a resize-sandbox-exec request."
+      },
+      "SandboxExecStdin": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "Base64-encoded stdin bytes.",
+            "format": "byte",
+            "example": "aGVsbG8K"
+          },
+          "offset": {
+            "type": "string",
+            "description": "Bytes the guest has already accepted. Zero is a valid first write. Encoded as a string per protobuf JSON.",
+            "example": "0",
+            "x-client-original-format": "int64"
+          },
+          "eof": {
+            "type": "boolean",
+            "description": "When true, close stdin on a pipe exec; on a PTY send VEOF (\u00600x04\u0060).",
+            "example": false
+          }
+        },
+        "description": "The body of a write-sandbox-exec-stdin request."
+      },
+      "FileEntryType": {
+        "enum": [
+          "FILE_ENTRY_TYPE_UNSPECIFIED",
+          "FILE_ENTRY_TYPE_FILE",
+          "FILE_ENTRY_TYPE_DIRECTORY",
+          "FILE_ENTRY_TYPE_SYMLINK"
+        ],
+        "type": "string",
+        "description": "The type of a file system entry.",
+        "example": "FILE_ENTRY_TYPE_FILE",
+        "x-ms-enum": {
+          "name": "FileEntryType",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "FILE_ENTRY_TYPE_UNSPECIFIED",
+              "name": "FileEntryTypeUnspecified"
+            },
+            {
+              "value": "FILE_ENTRY_TYPE_FILE",
+              "name": "FileEntryTypeFile"
+            },
+            {
+              "value": "FILE_ENTRY_TYPE_DIRECTORY",
+              "name": "FileEntryTypeDirectory"
+            },
+            {
+              "value": "FILE_ENTRY_TYPE_SYMLINK",
+              "name": "FileEntryTypeSymlink"
+            }
+          ]
+        }
+      },
+      "FileEntry": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The base name of the entry.",
+            "readOnly": true,
+            "example": "hello.txt"
+          },
+          "type": {
+            "$ref": "#/components/schemas/FileEntryType"
+          },
+          "path": {
+            "type": "string",
+            "description": "The absolute path of the entry in the sandbox.",
+            "readOnly": true,
+            "example": "/workspace/hello.txt"
+          },
+          "size": {
+            "type": "string",
+            "description": "The size in bytes. Encoded as a string per protobuf JSON.",
+            "readOnly": true,
+            "example": "12",
+            "x-client-original-format": "int64"
+          },
+          "mode": {
+            "type": "integer",
+            "description": "The Unix file mode bits, for example \u0060420\u0060 (\u00600644\u0060).",
+            "format": "int64",
+            "readOnly": true,
+            "example": 420
+          },
+          "permissions": {
+            "type": "string",
+            "description": "The permissions in \u0060ls\u0060 form, for example \u0060-rw-r--r--\u0060.",
+            "readOnly": true,
+            "example": "-rw-r--r--"
+          },
+          "owner": {
+            "type": "string",
+            "description": "The user that owns the entry.",
+            "readOnly": true,
+            "example": "user"
+          },
+          "group": {
+            "type": "string",
+            "description": "The group that owns the entry.",
+            "readOnly": true,
+            "example": "user"
+          },
+          "modified_time": {
+            "type": "string",
+            "description": "When the entry was last modified.",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2026-03-25T12:00:00Z"
+          },
+          "symlink_target": {
+            "type": "string",
+            "description": "Symlink only. The path the symlink points to. Empty unless \u0060type\u0060 is \u0060FILE_ENTRY_TYPE_SYMLINK\u0060.",
+            "readOnly": true,
+            "example": ""
+          }
+        },
+        "description": "A file, directory, or symlink in a sandbox workspace."
+      },
+      "FileMakeDirectory": {
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The directory to create.",
+            "example": "/workspace/outdir"
+          }
+        },
+        "description": "The body of a make-directory request."
+      },
+      "FileMove": {
+        "required": [
+          "source",
+          "destination"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The file, directory, or symlink to move.",
+            "example": "/workspace/old.txt"
+          },
+          "destination": {
+            "type": "string",
+            "description": "The new path.",
+            "example": "/workspace/new.txt"
+          }
+        },
+        "description": "The body of a move-file request."
+      },
+      "FileRemove": {
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The file or directory to remove.",
+            "example": "/workspace/old.txt"
+          }
+        },
+        "description": "The body of a remove-file request."
       },
       "Scan": {
         "type": "object",
@@ -120040,6 +123002,32 @@
         "type": "object",
         "additionalProperties": false
       },
+      "LogExportDestinationResponseResponse": {
+        "required": [
+          "destination"
+        ],
+        "type": "object",
+        "properties": {
+          "destination": {
+            "$ref": "#/components/schemas/LogExportDestination"
+          }
+        }
+      },
+      "LogExportDeletedResponseResponse": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "LogExportPolicyResponseResponse": {
+        "required": [
+          "policy"
+        ],
+        "type": "object",
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/LogExportPolicy"
+          }
+        }
+      },
       "ListNotificationChannelsResponseResponse": {
         "required": [
           "notification_channels",
@@ -121786,14 +124774,6 @@
           }
         }
       },
-      "SandboxResponse": {
-        "type": "object",
-        "properties": {
-          "sandbox": {
-            "$ref": "#/components/schemas/Sandbox"
-          }
-        }
-      },
       "SandboxCreatedResponse": {
         "type": "object",
         "properties": {
@@ -121818,7 +124798,7 @@
           }
         }
       },
-      "TemplateResponse": {
+      "TemplateCreatedResponse": {
         "type": "object",
         "properties": {
           "template": {
@@ -121826,7 +124806,7 @@
           }
         }
       },
-      "TemplateCreatedResponse": {
+      "TemplateResponse": {
         "type": "object",
         "properties": {
           "template": {
@@ -121855,6 +124835,46 @@
         "properties": {
           "build": {
             "$ref": "#/components/schemas/TemplateBuild"
+          }
+        }
+      },
+      "AllSnapshotsResponse": {
+        "type": "object",
+        "properties": {
+          "snapshots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Snapshot"
+            }
+          },
+          "next_page_token": {
+            "type": "string",
+            "description": "Pass this as \u0060page_token\u0060 to get the next page. Empty on the last page.",
+            "example": ""
+          }
+        }
+      },
+      "SnapshotResponse": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/Snapshot"
+          }
+        }
+      },
+      "SandboxResponse": {
+        "type": "object",
+        "properties": {
+          "sandbox": {
+            "$ref": "#/components/schemas/Sandbox"
+          }
+        }
+      },
+      "SnapshotAcceptedResponse": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/Snapshot"
           }
         }
       },
@@ -121887,6 +124907,94 @@
           },
           "error": {
             "$ref": "#/components/schemas/StreamError"
+          }
+        }
+      },
+      "SandboxExecStreamResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/SandboxExecEvent"
+          },
+          "error": {
+            "$ref": "#/components/schemas/StreamError"
+          }
+        }
+      },
+      "SandboxExecStdinWrittenResponse": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "string",
+            "description": "Bytes the guest has accepted after this write. Encoded as a string per protobuf JSON.",
+            "example": "6",
+            "x-client-original-format": "int64"
+          }
+        }
+      },
+      "FileExistsResponse": {
+        "type": "object",
+        "properties": {
+          "exists": {
+            "type": "boolean",
+            "description": "True when a file, directory, or symlink exists at \u0060path\u0060. Omitted when false.",
+            "example": true
+          }
+        }
+      },
+      "FileInfo2Response": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/FileEntry"
+          }
+        }
+      },
+      "FileListResponse": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileEntry"
+            }
+          }
+        }
+      },
+      "FileDirectoryCreatedResponse": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "boolean",
+            "description": "False when the directory already existed. Omitted when false.",
+            "example": true
+          },
+          "entry": {
+            "$ref": "#/components/schemas/FileEntry"
+          }
+        }
+      },
+      "FileMovedResponse": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/FileEntry"
+          }
+        }
+      },
+      "FileUploadedResponse": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The absolute path the file was written to.",
+            "example": "/workspace/hello.txt"
+          },
+          "bytes_written": {
+            "type": "string",
+            "description": "The number of bytes written. Encoded as a string per protobuf JSON.",
+            "example": "12",
+            "x-client-original-format": "int64"
           }
         }
       },
@@ -127428,6 +130536,22 @@
           }
         }
       },
+      "LogExportDestinationStatusComposed": {
+        "type": "object",
+        "properties": {
+          "delivery_status": {
+            "$ref": "#/components/schemas/LogExportDeliveryStatus"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogExportRegionStatus"
+            },
+            "description": "The status in each region with an enabled policy for the destination. Empty when the overall \u0060delivery_status\u0060 is \u0060DELIVERY_STATUS_DISABLED\u0060."
+          }
+        },
+        "readOnly": true
+      },
       "SlackNotificationConfigResponseWebhookUrlStatus": {
         "required": [
           "configured"
@@ -127726,6 +130850,29 @@
           }
         },
         "readOnly": true
+      },
+      "SandboxExecStartPty": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "integer",
+            "description": "Terminal rows. Defaults to 24.",
+            "format": "int64",
+            "example": 24
+          },
+          "cols": {
+            "type": "integer",
+            "description": "Terminal columns. Defaults to 80.",
+            "format": "int64",
+            "example": 80
+          },
+          "term": {
+            "type": "string",
+            "description": "Terminal type. Defaults to \u0060xterm-256color\u0060.",
+            "example": "xterm-256color"
+          }
+        },
+        "description": "When set, allocate a PTY. Optional fields default to 24x80 and \u0060xterm-256color\u0060."
       },
       "TagsResources": {
         "type": "object",
@@ -135121,6 +138268,10 @@
         "type": "string",
         "format": "binary"
       },
+      "SandboxesPostFilesUploadOctetStreamRequestRequestBody": {
+        "type": "string",
+        "format": "binary"
+      },
       "GenaiDeleteEvaluationDataset200Response": {
         "type": "object",
         "description": "Response for a delete evaluation dataset request."
@@ -135170,6 +138321,16 @@
         "type": "object"
       },
       "SandboxCommandStdinWrittenResponseContent": {
+        "type": "object"
+      },
+      "SandboxExecResizedResponseContent": {
+        "type": "object"
+      },
+      "FileContent2ResponseOctetStreamContent": {
+        "type": "string",
+        "format": "binary"
+      },
+      "FileRemovedResponseContent": {
         "type": "object"
       },
       "DataPlaneSearchToolsResponseOutput": {
@@ -136435,6 +139596,20 @@
       "SandboxCommandEventKeepalive": {
         "type": "object",
         "description": "An empty keepalive event on the attach stream."
+      },
+      "SandboxExecStartEnvVarsProperty": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Environment variables for the exec.",
+        "example": {
+          "MY_KEY": "my-value"
+        }
+      },
+      "SandboxExecEventKeepalive": {
+        "type": "object",
+        "description": "An empty keepalive event on the exec stream."
       },
       "SettingsTierCoverageProperty": {
         "type": "object",
@@ -148343,6 +151518,84 @@
           ]
         }
       },
+      "LogExportDestinationsSort": {
+        "enum": [
+          "name",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "string",
+        "x-ms-enum": {
+          "name": "LogExportDestinationsSort",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "name",
+              "name": "Name"
+            },
+            {
+              "value": "created_at",
+              "name": "CreatedAt"
+            },
+            {
+              "value": "updated_at",
+              "name": "UpdatedAt"
+            }
+          ]
+        }
+      },
+      "LogExportSortDirection": {
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "type": "string",
+        "x-ms-enum": {
+          "name": "LogExportSortDirection",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "asc",
+              "name": "Asc"
+            },
+            {
+              "value": "desc",
+              "name": "Desc"
+            }
+          ]
+        }
+      },
+      "LogExportPoliciesSort": {
+        "enum": [
+          "name",
+          "region",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "string",
+        "x-ms-enum": {
+          "name": "LogExportPoliciesSort",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "name",
+              "name": "Name"
+            },
+            {
+              "value": "region",
+              "name": "Region"
+            },
+            {
+              "value": "created_at",
+              "name": "CreatedAt"
+            },
+            {
+              "value": "updated_at",
+              "name": "UpdatedAt"
+            }
+          ]
+        }
+      },
       "ResourcesSort": {
         "enum": [
           "resource_urn",
@@ -150858,26 +154111,6 @@
         "x-client-original-error-schema": {
           "$ref": "#/components/schemas/TracesBadGatewayResponsePlainContent"
         }
-      },
-      "SandboxesCreateSuccessResponse": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/SandboxResponse"
-          },
-          {
-            "$ref": "#/components/schemas/SandboxCreatedResponse"
-          }
-        ]
-      },
-      "SandboxesCreateTemplateSuccessResponse": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/TemplateResponse"
-          },
-          {
-            "$ref": "#/components/schemas/TemplateCreatedResponse"
-          }
-        ]
       },
       "TracesFilterConditionOneOf1BranchVariant": {
         "allOf": [
@@ -158940,6 +162173,258 @@
           }
         }
       },
+      "log_export_list_destinations_response": {
+        "description": "A paginated list of log export destinations.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LogExportListDestinationsResponse"
+            },
+            "example": {
+              "destinations": [
+                {
+                  "uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "name": "Production OTLP collector",
+                  "endpoint": "https://otlp.example.com/otlp",
+                  "headers": [
+                    {
+                      "name": "Authorization",
+                      "secret": true,
+                      "secret_configured": true
+                    },
+                    {
+                      "name": "X-Scope-OrgID",
+                      "value": "tenant-1"
+                    }
+                  ],
+                  "enabled": true,
+                  "status": {
+                    "delivery_status": "DELIVERY_STATUS_ACTIVE",
+                    "regions": [
+                      {
+                        "region": "nyc1",
+                        "delivery_status": "DELIVERY_STATUS_ACTIVE",
+                        "last_success_at": "2026-11-20T10:15:00Z",
+                        "last_report_at": "2026-11-20T10:16:00Z"
+                      }
+                    ]
+                  },
+                  "created_at": "2026-11-20T09:30:00Z",
+                  "updated_at": "2026-11-20T09:30:00Z"
+                }
+              ],
+              "pagination": {
+                "page": 1,
+                "pages": 1,
+                "per_page": 20,
+                "total": 1
+              }
+            }
+          }
+        }
+      },
+      "log_export_destination_response": {
+        "description": "A single log export destination.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LogExportDestinationResponseResponse"
+            },
+            "example": {
+              "destination": {
+                "uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                "name": "Production OTLP collector",
+                "endpoint": "https://otlp.example.com/otlp",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "secret": true,
+                    "secret_configured": true
+                  },
+                  {
+                    "name": "X-Scope-OrgID",
+                    "value": "tenant-1"
+                  }
+                ],
+                "enabled": true,
+                "status": {
+                  "delivery_status": "DELIVERY_STATUS_ACTIVE",
+                  "regions": [
+                    {
+                      "region": "nyc1",
+                      "delivery_status": "DELIVERY_STATUS_ACTIVE",
+                      "last_success_at": "2026-11-20T10:15:00Z",
+                      "last_report_at": "2026-11-20T10:16:00Z"
+                    }
+                  ]
+                },
+                "created_at": "2026-11-20T09:30:00Z",
+                "updated_at": "2026-11-20T09:30:00Z"
+              }
+            }
+          }
+        }
+      },
+      "log_export_test_response": {
+        "description": "The result of the test. A failed delivery is reported in the body (often without a \u0060success\u0060 key, with \u0060error\u0060 set), not with an HTTP error status. Treat a missing \u0060success\u0060 as \u0060false\u0060.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LogExportTestResult"
+            },
+            "examples": {
+              "success": {
+                "summary": "The destination accepted the test payload",
+                "value": {
+                  "success": true
+                }
+              },
+              "failure": {
+                "summary": "The destination rejected the test payload",
+                "value": {
+                  "error": {
+                    "code": "ERROR_CODE_AUTHENTICATION_FAILED",
+                    "http_status": 401,
+                    "message": "The destination rejected the credentials."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "log_export_deleted_response": {
+        "description": "The resource was deleted. The body is an empty JSON object.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LogExportDeletedResponseResponse"
+            }
+          }
+        }
+      },
+      "log_export_list_policies_response": {
+        "description": "A paginated list of log export policies.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LogExportListPoliciesResponse"
+            },
+            "example": {
+              "policies": [
+                {
+                  "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+                  "name": "Production Droplet logs",
+                  "destination_uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "resource_urns": [
+                    "do:droplet:12345"
+                  ],
+                  "region": "nyc1",
+                  "enabled": true,
+                  "created_at": "2026-11-20T09:45:00Z",
+                  "updated_at": "2026-11-20T09:45:00Z"
+                }
+              ],
+              "pagination": {
+                "page": 1,
+                "pages": 1,
+                "per_page": 20,
+                "total": 1
+              }
+            }
+          }
+        }
+      },
+      "log_export_policy_response": {
+        "description": "A single log export policy.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LogExportPolicyResponseResponse"
+            },
+            "example": {
+              "policy": {
+                "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+                "name": "Production Droplet logs",
+                "destination_uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                "resource_urns": [
+                  "do:droplet:12345"
+                ],
+                "region": "nyc1",
+                "enabled": true,
+                "created_at": "2026-11-20T09:45:00Z",
+                "updated_at": "2026-11-20T09:45:00Z"
+              }
+            }
+          }
+        }
+      },
       "list_notification_channels_response": {
         "description": "A list of notification channels.",
         "headers": {
@@ -163655,40 +167140,6 @@
           }
         }
       },
-      "sandbox": {
-        "description": "The response is a JSON object with a \u0060sandbox\u0060 key holding the sandbox.",
-        "headers": {
-          "ratelimit-limit": {
-            "$ref": "#/components/headers/ratelimit-limit"
-          },
-          "ratelimit-remaining": {
-            "$ref": "#/components/headers/ratelimit-remaining"
-          },
-          "ratelimit-reset": {
-            "$ref": "#/components/headers/ratelimit-reset"
-          }
-        },
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/SandboxResponse"
-            },
-            "examples": {
-              "Running Sandbox": {
-                "value": {
-                  "sandbox": {
-                    "sandbox_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a",
-                    "template": "base",
-                    "state": "SANDBOX_STATE_RUNNING",
-                    "size_slug": "s-1vcpu-2gb",
-                    "created_at": "2026-11-20T12:00:00Z"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
       "sandbox_created": {
         "description": "The sandbox was created and is running. \u0060Location\u0060 is set to the new sandbox.",
         "headers": {
@@ -163853,48 +167304,6 @@
           }
         }
       },
-      "template": {
-        "description": "A successful response with a single template.",
-        "headers": {
-          "ratelimit-limit": {
-            "$ref": "#/components/headers/ratelimit-limit"
-          },
-          "ratelimit-remaining": {
-            "$ref": "#/components/headers/ratelimit-remaining"
-          },
-          "ratelimit-reset": {
-            "$ref": "#/components/headers/ratelimit-reset"
-          }
-        },
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/TemplateResponse"
-            },
-            "examples": {
-              "Template": {
-                "value": {
-                  "template": {
-                    "template_id": "11111111-2222-4333-8444-555555555555",
-                    "name": "my-custom-template",
-                    "status": "TEMPLATE_STATUS_READY",
-                    "spec": {
-                      "base_template": "coding-base",
-                      "image": {
-                        "registry": "registry.digitalocean.com",
-                        "repository": "my-team/my-image",
-                        "tag": "v1"
-                      }
-                    },
-                    "created_at": "2026-11-20T12:00:00Z",
-                    "updated_at": "2026-11-20T12:05:00Z"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
       "template_created": {
         "description": "The template was accepted and a build was started. \u0060Location\u0060 may be set to the new template.",
         "headers": {
@@ -163937,6 +167346,48 @@
                     },
                     "created_at": "2026-11-20T12:00:00Z",
                     "updated_at": "2026-11-20T12:00:00Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "template": {
+        "description": "A successful response with a single template.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TemplateResponse"
+            },
+            "examples": {
+              "Template": {
+                "value": {
+                  "template": {
+                    "template_id": "11111111-2222-4333-8444-555555555555",
+                    "name": "my-custom-template",
+                    "status": "TEMPLATE_STATUS_READY",
+                    "spec": {
+                      "base_template": "coding-base",
+                      "image": {
+                        "registry": "registry.digitalocean.com",
+                        "repository": "my-team/my-image",
+                        "tag": "v1"
+                      }
+                    },
+                    "created_at": "2026-11-20T12:00:00Z",
+                    "updated_at": "2026-11-20T12:05:00Z"
                   }
                 }
               }
@@ -164080,6 +167531,150 @@
           }
         }
       },
+      "all_snapshots": {
+        "description": "The response is a JSON object with a \u0060snapshots\u0060 array and an optional \u0060next_page_token\u0060 for cursor pagination.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AllSnapshotsResponse"
+            },
+            "examples": {
+              "Snapshots Page": {
+                "value": {
+                  "snapshots": [
+                    {
+                      "snapshot_id": "33333333-4444-4555-8666-777777777777",
+                      "sandbox_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a",
+                      "name": "my-snapshot",
+                      "state": "SNAPSHOT_STATE_COMPLETE",
+                      "size_bytes": "1073741824",
+                      "created_at": "2026-11-20T12:00:00Z",
+                      "ttl": "168h"
+                    }
+                  ],
+                  "next_page_token": ""
+                }
+              }
+            }
+          }
+        }
+      },
+      "snapshot": {
+        "description": "A successful response with a single snapshot.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SnapshotResponse"
+            },
+            "examples": {
+              "Snapshot": {
+                "value": {
+                  "snapshot": {
+                    "snapshot_id": "33333333-4444-4555-8666-777777777777",
+                    "sandbox_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a",
+                    "name": "my-snapshot",
+                    "state": "SNAPSHOT_STATE_COMPLETE",
+                    "size_bytes": "1073741824",
+                    "created_at": "2026-11-20T12:00:00Z",
+                    "ttl": "168h"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "sandbox": {
+        "description": "The response is a JSON object with a \u0060sandbox\u0060 key holding the sandbox.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SandboxResponse"
+            },
+            "examples": {
+              "Running Sandbox": {
+                "value": {
+                  "sandbox": {
+                    "sandbox_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a",
+                    "template": "base",
+                    "state": "SANDBOX_STATE_RUNNING",
+                    "size_slug": "s-1vcpu-2gb",
+                    "created_at": "2026-11-20T12:00:00Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "snapshot_accepted": {
+        "description": "The snapshot was accepted and is being created. Its state is usually \u0060CREATING\u0060. Poll retrieve until \u0060COMPLETE\u0060 or \u0060FAILED\u0060.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SnapshotAcceptedResponse"
+            },
+            "examples": {
+              "Accepted Snapshot": {
+                "value": {
+                  "snapshot": {
+                    "snapshot_id": "33333333-4444-4555-8666-777777777777",
+                    "sandbox_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a",
+                    "name": "my-snapshot",
+                    "state": "SNAPSHOT_STATE_CREATING",
+                    "created_at": "2026-11-20T12:00:00Z",
+                    "ttl": "168h"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "all_sandbox_commands": {
         "description": "The response is a JSON object with a \u0060commands\u0060 array of running commands.",
         "headers": {
@@ -164201,6 +167796,417 @@
                   "result": {
                     "stdout": "aGVsbG8K"
                   }
+                }
+              }
+            }
+          }
+        }
+      },
+      "sandbox_exec_stream": {
+        "description": "A streaming response of exec events. Each chunk is a JSON object with either \u0060result\u0060 (an exec event) or \u0060error\u0060 (a stream transport error), matching the grpc-gateway stream envelope.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SandboxExecStreamResponse"
+            },
+            "examples": {
+              "Started Event": {
+                "value": {
+                  "result": {
+                    "started": {
+                      "exec_id": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+                    }
+                  }
+                }
+              },
+              "Stdout Event": {
+                "value": {
+                  "result": {
+                    "stdout": "aGVsbG8K"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "sandbox_exec_resized": {
+        "description": "The PTY was resized.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SandboxExecResizedResponseContent"
+            }
+          }
+        }
+      },
+      "sandbox_exec_stdin_written": {
+        "description": "Stdin bytes were accepted.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SandboxExecStdinWrittenResponse"
+            },
+            "examples": {
+              "Stdin Written": {
+                "value": {
+                  "offset": "6"
+                }
+              }
+            }
+          }
+        }
+      },
+      "file_content-2": {
+        "description": "The raw payload (\u0060application/octet-stream\u0060), followed by a 73-byte integrity footer: \u0060DOWSSHA1\u0060 (8 bytes), the 64-character lowercase hex SHA-256 of the payload, and a newline. Strip the footer before you save the payload. Headers: \u0060X-Workspace-Is-Archive\u0060 is \u0060\u0022true\u0022\u0060 when the payload is a tar archive. \u0060X-Workspace-Size-Bytes\u0060 is the payload size in bytes as a progress hint; it is not \u0060Content-Length\u0060 and does not count the footer.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          },
+          "X-Workspace-Is-Archive": {
+            "description": "\u0060\u0022true\u0022\u0060 when the payload is a tar archive.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "false"
+          },
+          "X-Workspace-Size-Bytes": {
+            "description": "Payload size in bytes as a progress hint (excludes the footer).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        },
+        "content": {
+          "application/octet-stream": {
+            "schema": {
+              "$ref": "#/components/schemas/FileContent2ResponseOctetStreamContent"
+            }
+          }
+        }
+      },
+      "errors_payload_too_large-2": {
+        "description": "The request body is larger than 50 MiB.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error2"
+            },
+            "example": {
+              "id": "payload_too_large",
+              "message": "The body is larger than 50 MiB.",
+              "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+            }
+          }
+        }
+      },
+      "errors_service_unavailable": {
+        "description": "Too many transfers are in progress. Retry later.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error2"
+            },
+            "example": {
+              "id": "service_unavailable",
+              "message": "Too many transfers are in progress. Retry later.",
+              "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+            }
+          }
+        }
+      },
+      "file_exists": {
+        "description": "Whether the path exists. A missing path answers \u0060200\u0060 with \u0060exists\u0060 false (omitted from the JSON body, so \u0060{}\u0060 means the path does not exist). \u0060404\u0060 means the sandbox was not found.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FileExistsResponse"
+            },
+            "examples": {
+              "Exists": {
+                "value": {
+                  "exists": true
+                }
+              },
+              "Missing": {
+                "value": {}
+              }
+            }
+          }
+        }
+      },
+      "file_info-2": {
+        "description": "File, directory, or symlink metadata at the requested path.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FileInfo2Response"
+            },
+            "examples": {
+              "File Info": {
+                "value": {
+                  "entry": {
+                    "name": "hello.txt",
+                    "type": "FILE_ENTRY_TYPE_FILE",
+                    "path": "/workspace/hello.txt",
+                    "size": "12",
+                    "mode": 420,
+                    "permissions": "-rw-r--r--",
+                    "owner": "user",
+                    "group": "user",
+                    "modified_time": "2026-03-25T12:00:00Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "file_list": {
+        "description": "The entries under the requested directory.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FileListResponse"
+            },
+            "examples": {
+              "Directory Listing": {
+                "value": {
+                  "entries": [
+                    {
+                      "name": "hello.txt",
+                      "type": "FILE_ENTRY_TYPE_FILE",
+                      "path": "/workspace/hello.txt",
+                      "size": "12",
+                      "mode": 420,
+                      "permissions": "-rw-r--r--",
+                      "owner": "user",
+                      "group": "user",
+                      "modified_time": "2026-03-25T12:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "file_directory_created": {
+        "description": "The directory at \u0060path\u0060, whether it was created or already existed. \u0060created\u0060 is false (and omitted) when the directory already existed.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FileDirectoryCreatedResponse"
+            },
+            "examples": {
+              "Created": {
+                "value": {
+                  "created": true,
+                  "entry": {
+                    "name": "outdir",
+                    "type": "FILE_ENTRY_TYPE_DIRECTORY",
+                    "path": "/workspace/outdir",
+                    "size": "0",
+                    "mode": 493,
+                    "permissions": "drwxr-xr-x",
+                    "owner": "user",
+                    "group": "user",
+                    "modified_time": "2026-03-25T12:00:00Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "file_moved": {
+        "description": "The entry at its new path.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FileMovedResponse"
+            },
+            "examples": {
+              "Moved": {
+                "value": {
+                  "entry": {
+                    "name": "new.txt",
+                    "type": "FILE_ENTRY_TYPE_FILE",
+                    "path": "/workspace/new.txt",
+                    "size": "12",
+                    "mode": 420,
+                    "permissions": "-rw-r--r--",
+                    "owner": "user",
+                    "group": "user",
+                    "modified_time": "2026-03-25T12:00:00Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "file_removed": {
+        "description": "The path was removed, or it did not exist.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FileRemovedResponseContent"
+            }
+          }
+        }
+      },
+      "file_uploaded": {
+        "description": "The file was written.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FileUploadedResponse"
+            },
+            "examples": {
+              "Uploaded": {
+                "value": {
+                  "path": "/workspace/hello.txt",
+                  "bytes_written": "12"
                 }
               }
             }
@@ -167166,6 +171172,124 @@
         },
         "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
       },
+      "log_export_page": {
+        "name": "pagination.page",
+        "in": "query",
+        "description": "Which \u0027page\u0027 of paginated results to return.",
+        "schema": {
+          "minimum": 1,
+          "type": "integer",
+          "default": 1
+        },
+        "example": 1
+      },
+      "log_export_per_page": {
+        "name": "pagination.per_page",
+        "in": "query",
+        "description": "Number of items returned per page.",
+        "schema": {
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer",
+          "default": 20
+        },
+        "example": 20
+      },
+      "log_export_destinations_sort": {
+        "name": "pagination.sort",
+        "in": "query",
+        "description": "Field to sort by. Matched case-insensitively. Any other value is rejected with \u0060400\u0060.",
+        "schema": {
+          "$ref": "#/components/schemas/LogExportDestinationsSort"
+        },
+        "example": "created_at"
+      },
+      "log_export_sort_direction": {
+        "name": "pagination.sort_direction",
+        "in": "query",
+        "description": "Sort direction.",
+        "schema": {
+          "$ref": "#/components/schemas/LogExportSortDirection"
+        },
+        "example": "desc"
+      },
+      "log_export_destinations_name": {
+        "name": "name",
+        "in": "query",
+        "description": "Only return destinations whose name contains this value.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "production"
+      },
+      "log_export_enabled": {
+        "name": "enabled",
+        "in": "query",
+        "description": "Only return items with this enabled state.",
+        "schema": {
+          "type": "boolean"
+        },
+        "example": true
+      },
+      "log_export_destination_uuid": {
+        "name": "uuid",
+        "in": "path",
+        "description": "A unique identifier for a log export destination.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      },
+      "log_export_policies_sort": {
+        "name": "pagination.sort",
+        "in": "query",
+        "description": "Field to sort by. Matched case-insensitively. Any other value is rejected with \u0060400\u0060.",
+        "schema": {
+          "$ref": "#/components/schemas/LogExportPoliciesSort"
+        },
+        "example": "created_at"
+      },
+      "log_export_policies_name": {
+        "name": "name",
+        "in": "query",
+        "description": "Only return policies whose name contains this value.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "production"
+      },
+      "log_export_policies_destination_uuid": {
+        "name": "destination_uuid",
+        "in": "query",
+        "description": "Only return policies that send to this destination.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      },
+      "log_export_policies_region": {
+        "name": "region",
+        "in": "query",
+        "description": "Only return policies for this region.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "nyc1"
+      },
+      "log_export_policy_uuid": {
+        "name": "uuid",
+        "in": "path",
+        "description": "A unique identifier for a log export policy.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+      },
       "notification_channel_id": {
         "name": "id",
         "in": "path",
@@ -168303,6 +172427,25 @@
         },
         "example": "22222222-3333-4444-8555-666666666666"
       },
+      "filter_sandbox_id": {
+        "name": "sandbox_id",
+        "in": "query",
+        "description": "Return only the snapshots of this sandbox. When unset, return every snapshot of your team.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+      },
+      "snapshot_id": {
+        "name": "snapshot_id",
+        "in": "path",
+        "description": "The ID of the snapshot.",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "33333333-4444-4555-8666-777777777777"
+      },
       "sandbox_id": {
         "name": "sandbox_id",
         "in": "path",
@@ -168323,6 +172466,63 @@
           "format": "int64"
         },
         "example": 42
+      },
+      "exec_id": {
+        "name": "exec_id",
+        "in": "path",
+        "description": "The ID of the exec session returned by the start stream.",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+      },
+      "parameters_file_path": {
+        "name": "path",
+        "in": "query",
+        "description": "A file or directory path inside the sandbox workspace. Relative paths are resolved from the workspace root.",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "/workspace/hello.txt"
+      },
+      "as_archive": {
+        "name": "as_archive",
+        "in": "query",
+        "description": "When true, send the path as a tar archive. Required to download a directory.",
+        "schema": {
+          "type": "boolean"
+        },
+        "example": false
+      },
+      "list_depth": {
+        "name": "depth",
+        "in": "query",
+        "description": "How many levels to list. \u00600\u0060 or \u00601\u0060 lists the directory\u0027s own entries; \u00602\u0060 also lists the entries of its subdirectories, and so on.",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "example": 1
+      },
+      "is_archive": {
+        "name": "is_archive",
+        "in": "query",
+        "description": "When true, the request body is a tar archive to extract at \u0060path\u0060.",
+        "schema": {
+          "type": "boolean"
+        },
+        "example": false
+      },
+      "x_content_sha256": {
+        "name": "X-Content-Sha256",
+        "in": "header",
+        "description": "Lowercase hex SHA-256 of the upload body. The sandbox checks it after the write.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "scan_id": {
         "name": "scan_id",
@@ -168521,7 +172721,7 @@
         },
         "example": "droplet"
       },
-      "snapshot_id": {
+      "parameters_snapshot_id": {
         "name": "snapshot_id",
         "in": "path",
         "description": "Either the ID of an existing snapshot. This will be an integer for a Droplet snapshot or a string for a volume snapshot.",
@@ -177234,7 +181434,7 @@
     },
     {
       "name": "Sandboxes",
-      "description": "Sandboxes are isolated microVMs that run your code. By sending requests\nto the \u0060/v2/sandboxes\u0060 endpoints, you can create, list, retrieve, pause,\nresume, and delete sandboxes; start, list, signal, write stdin to, and\nattach to commands inside a sandbox; and create, list, update, and delete\nteam custom templates and poll their builds."
+      "description": "Sandboxes are isolated microVMs that run your code. By sending requests\nto the \u0060/v2/sandboxes\u0060 endpoints, you can create, list, retrieve, pause,\nresume, and delete sandboxes; start, list, signal, write stdin to, and\nattach to commands inside a sandbox; start exec sessions with streaming\noutput, resize, and stdin; upload, download, list, and manage files;\ncreate, list, update, and delete team custom templates and poll their\nbuilds; and create, list, retrieve, and delete sandbox snapshots."
     },
     {
       "name": "Security",
@@ -179187,6 +183387,22 @@
         }
       }
     },
+    "LogExportDestinationStatus": {
+      "type": "object",
+      "properties": {
+        "delivery_status": {
+          "$ref": "#/components/schemas/LogExportDeliveryStatus"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/LogExportRegionStatus"
+          },
+          "description": "The status in each region with an enabled policy for the destination. Empty when the overall \u0060delivery_status\u0060 is \u0060DELIVERY_STATUS_DISABLED\u0060."
+        }
+      },
+      "description": "The delivery status of a log export destination across regions."
+    },
     "SecretStatus": {
       "required": [
         "configured"
@@ -179710,6 +183926,33 @@
     "SandboxCommandKeepalive": {
       "type": "object",
       "description": "An empty keepalive event on the attach stream."
+    },
+    "SandboxExecPty": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "description": "Terminal rows. Defaults to 24.",
+          "format": "int64",
+          "example": 24
+        },
+        "cols": {
+          "type": "integer",
+          "description": "Terminal columns. Defaults to 80.",
+          "format": "int64",
+          "example": 80
+        },
+        "term": {
+          "type": "string",
+          "description": "Terminal type. Defaults to \u0060xterm-256color\u0060.",
+          "example": "xterm-256color"
+        }
+      },
+      "description": "PTY options for a start-sandbox-exec request. Presence turns the PTY on; omitted fields default to 24x80 and \u0060xterm-256color\u0060."
+    },
+    "SandboxExecKeepalive": {
+      "type": "object",
+      "description": "An empty keepalive event on the exec stream."
     },
     "TagsMetadata": {
       "type": "object",
@@ -180473,6 +184716,16 @@
       "type": "object"
     },
     "SandboxCommandStdinWrittenResponse": {
+      "type": "object"
+    },
+    "SandboxExecResizedResponse": {
+      "type": "object"
+    },
+    "FileContent2ResponseOctetStream": {
+      "type": "string",
+      "format": "binary"
+    },
+    "FileRemovedResponse": {
       "type": "object"
     },
     "ProviderCredentialCreateOneOf1": {
@@ -183059,6 +187312,16 @@
         "MY_KEY": "my-value"
       }
     },
+    "SandboxExecStartEnvVars": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Environment variables for the exec.",
+      "example": {
+        "MY_KEY": "my-value"
+      }
+    },
     "SettingsTierCoverage": {
       "type": "object",
       "additionalProperties": {
@@ -183695,6 +187958,10 @@
       "type": "object"
     },
     "MicrovmsUploadFileOctetStreamRequest": {
+      "type": "string",
+      "format": "binary"
+    },
+    "SandboxesPostFilesUploadOctetStreamRequest": {
       "type": "string",
       "format": "binary"
     },

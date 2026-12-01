@@ -1862,8 +1862,10 @@ tags:
       Sandboxes are isolated microVMs that run your code. By sending requests
       to the `/v2/sandboxes` endpoints, you can create, list, retrieve, pause,
       resume, and delete sandboxes; start, list, signal, write stdin to, and
-      attach to commands inside a sandbox; and create, list, update, and delete
-      team custom templates and poll their builds.
+      attach to commands inside a sandbox; start exec sessions with streaming
+      output, resize, and stdin; upload, download, list, and manage files;
+      create, list, update, and delete team custom templates and poll their
+      builds; and create, list, retrieve, and delete sandbox snapshots.
   - name: Security
     description: >-
       Security endpoints for CSPM scans, scan findings, settings, and Secrets
@@ -34046,6 +34048,714 @@ paths:
       security:
         - bearer_auth:
             - insights:delete
+  /v2/insights/log-export/destinations:
+    get:
+      operationId: insights_list_logExportDestinations
+      summary: List Log Export Destinations
+      description: |
+        To list the log export destinations in your team, send a GET request to
+        `/v2/insights/log-export/destinations`.
+
+        Results are paginated with `pagination.page` and `pagination.per_page`
+        (default `20`, maximum `200`) and can be sorted with `pagination.sort`
+        (`name`, `created_at`, or `updated_at`) and `pagination.sort_direction`.
+        Optionally filter by `name` (substring match) and `enabled`.
+      tags:
+        - Insights
+      parameters:
+        - $ref: '#/components/parameters/log_export_page'
+        - $ref: '#/components/parameters/log_export_per_page'
+        - $ref: '#/components/parameters/log_export_destinations_sort'
+        - $ref: '#/components/parameters/log_export_sort_direction'
+        - $ref: '#/components/parameters/log_export_destinations_name'
+        - $ref: '#/components/parameters/log_export_enabled'
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_list_destinations_response'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/insights/log-export/destinations?pagination.per_page=50&pagination.sort=created_at&pagination.sort_direction=desc"
+      security:
+        - bearer_auth:
+            - insights:read
+    post:
+      operationId: insights_create_logExportDestination
+      summary: Create a Log Export Destination
+      description: >
+        To create a log export destination, send a POST request to
+
+        `/v2/insights/log-export/destinations` with a `name` and an `endpoint`.
+        A
+
+        destination is an OTLP/HTTP endpoint that receives exported logs; add a
+
+        log export policy to choose which logs are sent to it.
+
+
+        Header values marked `secret` are write-only. Subsequent reads never
+        return
+
+        secret values; they report `secret_configured` instead.
+
+
+        Destination names and endpoints are unique within a team; reusing either
+
+        returns `409`. Reaching the team's destination limit returns `429` with
+
+        error `id` `log_export_destination_limit_reached`. Temporary header-
+
+        encryption failures return `503`.
+
+
+        The response status is `200` and the body contains the created
+        destination.
+      tags:
+        - Insights
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/log_export_destination_create_request'
+            example:
+              name: Production OTLP collector
+              endpoint: https://otlp.example.com/otlp
+              headers:
+                - name: Authorization
+                  value: Bearer example-token
+                  secret: true
+                - name: X-Scope-OrgID
+                  value: tenant-1
+              enabled: true
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_destination_response'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '503':
+          description: Header encryption is temporarily unavailable. Retry the request.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"name":"Production OTLP collector","endpoint":"https://otlp.example.com/otlp","headers":[{"name":"Authorization","value":"Bearer example-token","secret":true},{"name":"X-Scope-OrgID","value":"tenant-1"}],"enabled":true}' \
+              "https://api.digitalocean.com/v2/insights/log-export/destinations"
+      security:
+        - bearer_auth:
+            - insights:create
+  /v2/insights/log-export/destinations/test:
+    post:
+      operationId: insights_validate_logExportDestinationConfig
+      summary: Test a Log Export Destination Configuration
+      description: >
+        To send a test payload to a destination that has not been created yet,
+        send
+
+        a POST request to `/v2/insights/log-export/destinations/test` with a
+
+        `destination_config`. The endpoint and headers are used for the test and
+        are
+
+        not stored. The scope required is `insights:update`.
+
+
+        The endpoint must pass the same rules as the `endpoint` of a create
+        request,
+
+        or the request returns `400`. A successful test does not guarantee that
+
+        creating the destination will succeed: the name is required, the team's
+
+        destination limit may be reached, and the endpoint must be unique among
+        the
+
+        team's destinations.
+
+
+        A failed delivery is reported in the response body (often without a
+
+        `success` key, with `error` set); the HTTP status is still `200`. Treat
+        a
+
+        missing `success` as `false`. Tests are rate limited per team and return
+
+        `429` when the limit is reached.
+      tags:
+        - Insights
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/log_export_destination_test_request'
+            example:
+              destination_config:
+                endpoint: https://otlp.example.com/otlp
+                headers:
+                  - name: Authorization
+                    value: Bearer example-token
+                    secret: true
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_test_response'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"destination_config":{"endpoint":"https://otlp.example.com/otlp","headers":[{"name":"Authorization","value":"Bearer example-token","secret":true}]}}' \
+              "https://api.digitalocean.com/v2/insights/log-export/destinations/test"
+      security:
+        - bearer_auth:
+            - insights:update
+  /v2/insights/log-export/destinations/{uuid}:
+    get:
+      operationId: insights_get_logExportDestination
+      summary: Retrieve a Log Export Destination
+      description: >
+        To retrieve a log export destination, send a GET request to
+
+        `/v2/insights/log-export/destinations/{uuid}`. Secret header values are
+        never
+
+        returned.
+      tags:
+        - Insights
+      parameters:
+        - $ref: '#/components/parameters/log_export_destination_uuid'
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_destination_response'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/insights/log-export/destinations/7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      security:
+        - bearer_auth:
+            - insights:read
+    put:
+      operationId: insights_update_logExportDestination
+      summary: Update a Log Export Destination
+      description: >
+        To update a log export destination, send a PUT request to
+
+        `/v2/insights/log-export/destinations/{uuid}`.
+
+
+        Omitted `name`, `endpoint`, and `enabled` keep their stored values.
+
+
+        `headers` always replaces the stored list. A null, omitted, or empty
+
+        `headers` value clears every header, including secrets. On every update
+        that
+
+        should keep headers, send the full list again. To keep a secret header,
+
+        include it with its `name` and `secret` set to `true` and omit `value`.
+
+
+        Changing the name or endpoint to one already used by another destination
+        in
+
+        your team returns `409`. A concurrent header update may also return
+        `409`
+
+        (retry). Temporary header-encryption failures return `503`.
+      tags:
+        - Insights
+      parameters:
+        - $ref: '#/components/parameters/log_export_destination_uuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/log_export_destination_update_request'
+            example:
+              name: Production OTLP collector
+              enabled: true
+              headers:
+                - name: Authorization
+                  secret: true
+                - name: X-Scope-OrgID
+                  value: tenant-2
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_destination_response'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '503':
+          description: Header encryption is temporarily unavailable. Retry the request.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X PUT \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"name":"Production OTLP collector","enabled":true,"headers":[{"name":"Authorization","secret":true},{"name":"X-Scope-OrgID","value":"tenant-2"}]}' \
+              "https://api.digitalocean.com/v2/insights/log-export/destinations/7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      security:
+        - bearer_auth:
+            - insights:update
+    delete:
+      operationId: insights_delete_logExportDestination
+      summary: Delete a Log Export Destination
+      description: >
+        To delete a log export destination, send a DELETE request to
+
+        `/v2/insights/log-export/destinations/{uuid}`.
+
+
+        A destination that is still referenced by a log export policy, enabled
+        or
+
+        disabled, cannot be deleted and the request returns `400`. Delete the
+        policies
+
+        or point them at another destination first.
+
+
+        A successful request returns `200` with an empty JSON object as the
+        body.
+      tags:
+        - Insights
+      parameters:
+        - $ref: '#/components/parameters/log_export_destination_uuid'
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_deleted_response'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X DELETE \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/insights/log-export/destinations/7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      security:
+        - bearer_auth:
+            - insights:delete
+  /v2/insights/log-export/destinations/{uuid}/test:
+    post:
+      operationId: insights_validate_logExportDestination
+      summary: Test a Log Export Destination
+      description: >
+        To send a test payload to an existing log export destination, send a
+        POST
+
+        request to `/v2/insights/log-export/destinations/{uuid}/test`. The test
+        uses
+
+        the stored endpoint and headers, including secret headers, so it
+        requires
+
+        the `insights:update` scope.
+
+
+        The test never changes the destination's delivery status. A failed
+        delivery
+
+        is reported in the response body (often without a `success` key, with
+
+        `error` set); the HTTP status is still `200`. Treat a missing `success`
+        as
+
+        `false`. A stored endpoint that no longer passes egress validation
+        returns
+
+        `400`. Tests are rate limited per team and return `429` when the limit
+        is
+
+        reached.
+      tags:
+        - Insights
+      parameters:
+        - $ref: '#/components/parameters/log_export_destination_uuid'
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_test_response'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/insights/log-export/destinations/7c9e6679-7425-40de-944b-e07fc1f90ae7/test"
+      security:
+        - bearer_auth:
+            - insights:update
+  /v2/insights/log-export/policies:
+    get:
+      operationId: insights_list_logExportPolicies
+      summary: List Log Export Policies
+      description: >
+        To list the log export policies in your team, send a GET request to
+
+        `/v2/insights/log-export/policies`.
+
+
+        Results are paginated with `pagination.page` and `pagination.per_page`
+
+        (default `20`, maximum `200`) and can be sorted with `pagination.sort`
+
+        (`name`, `region`, `created_at`, or `updated_at`) and
+
+        `pagination.sort_direction`. Optionally filter by `name` (substring
+        match),
+
+        `destination_uuid`, `region`, and `enabled`.
+      tags:
+        - Insights
+      parameters:
+        - $ref: '#/components/parameters/log_export_page'
+        - $ref: '#/components/parameters/log_export_per_page'
+        - $ref: '#/components/parameters/log_export_policies_sort'
+        - $ref: '#/components/parameters/log_export_sort_direction'
+        - $ref: '#/components/parameters/log_export_policies_name'
+        - $ref: '#/components/parameters/log_export_policies_destination_uuid'
+        - $ref: '#/components/parameters/log_export_policies_region'
+        - $ref: '#/components/parameters/log_export_enabled'
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_list_policies_response'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/insights/log-export/policies?region=nyc1&enabled=true"
+      security:
+        - bearer_auth:
+            - insights:read
+    post:
+      operationId: insights_create_logExportPolicy
+      summary: Create a Log Export Policy
+      description: >
+        To create a log export policy, send a POST request to
+
+        `/v2/insights/log-export/policies` with a `name`, a `destination_uuid`,
+        and a
+
+        `region`. A policy selects your team's logs in one region and sends them
+        to a
+
+        destination. When `resource_urns` is empty, all of the team's logs in
+        the
+
+        region are exported.
+
+
+        Policy names are unique within a team; reusing one returns `409`. An
+        unknown
+
+        destination, or one owned by another team, returns `404`. Reaching the
+        team's
+
+        policy limit returns `429` with error `id`
+        `log_export_policy_limit_reached`.
+
+        Reaching the destination's per-destination policy limit returns `429`
+        with
+
+        error `id` `log_export_policies_per_destination_limit_reached`.
+
+
+        The response status is `200` and the body contains the created policy.
+      tags:
+        - Insights
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/log_export_policy_create_request'
+            example:
+              name: Production Droplet logs
+              destination_uuid: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+              region: nyc1
+              resource_urns:
+                - do:droplet:12345
+              enabled: true
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_policy_response'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"name":"Production Droplet logs","destination_uuid":"7c9e6679-7425-40de-944b-e07fc1f90ae7","region":"nyc1","resource_urns":["do:droplet:12345"],"enabled":true}' \
+              "https://api.digitalocean.com/v2/insights/log-export/policies"
+      security:
+        - bearer_auth:
+            - insights:create
+  /v2/insights/log-export/policies/{uuid}:
+    get:
+      operationId: insights_get_logExportPolicy
+      summary: Retrieve a Log Export Policy
+      description: |
+        To retrieve a log export policy, send a GET request to
+        `/v2/insights/log-export/policies/{uuid}`.
+      tags:
+        - Insights
+      parameters:
+        - $ref: '#/components/parameters/log_export_policy_uuid'
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_policy_response'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/insights/log-export/policies/3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+      security:
+        - bearer_auth:
+            - insights:read
+    put:
+      operationId: insights_update_logExportPolicy
+      summary: Update a Log Export Policy
+      description: >
+        To update a log export policy, send a PUT request to
+
+        `/v2/insights/log-export/policies/{uuid}`.
+
+
+        Omitted `name`, `destination_uuid`, and `enabled` keep their stored
+        values.
+
+        The region cannot be changed. `resource_urns` always replaces the stored
+        list;
+
+        a null or empty value selects all of the team's logs in the policy's
+        region.
+
+
+        Changing the name to one already used by another policy in your team
+        returns
+
+        `409`. An unknown destination, or one owned by another team, returns
+        `404`.
+      tags:
+        - Insights
+      parameters:
+        - $ref: '#/components/parameters/log_export_policy_uuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/log_export_policy_update_request'
+            example:
+              name: Production Droplet logs
+              enabled: false
+              resource_urns:
+                - do:droplet:12345
+                - do:droplet:67890
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_policy_response'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X PUT \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"name":"Production Droplet logs","enabled":false,"resource_urns":["do:droplet:12345","do:droplet:67890"]}' \
+              "https://api.digitalocean.com/v2/insights/log-export/policies/3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+      security:
+        - bearer_auth:
+            - insights:update
+    delete:
+      operationId: insights_delete_logExportPolicy
+      summary: Delete a Log Export Policy
+      description: >
+        To delete a log export policy, send a DELETE request to
+
+        `/v2/insights/log-export/policies/{uuid}`.
+
+
+        A successful request returns `200` with an empty JSON object as the
+        body.
+      tags:
+        - Insights
+      parameters:
+        - $ref: '#/components/parameters/log_export_policy_uuid'
+      responses:
+        '200':
+          $ref: '#/components/responses/log_export_deleted_response'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X DELETE \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/insights/log-export/policies/3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+      security:
+        - bearer_auth:
+            - insights:delete
   /v2/insights/notification-channels:
     get:
       operationId: insights_list_notificationChannels
@@ -49962,8 +50672,6 @@ paths:
                   size_slug: s-1vcpu-2gb
                   allow_internet_access: true
       responses:
-        '200':
-          $ref: '#/components/responses/sandbox'
         '201':
           $ref: '#/components/responses/sandbox_created'
         '400':
@@ -50082,8 +50790,6 @@ paths:
                   base_template: coding-base
                   source_oci_ref: registry.digitalocean.com/my-team/my-image:v1
       responses:
-        '200':
-          $ref: '#/components/responses/template'
         '201':
           $ref: '#/components/responses/template_created'
         '400':
@@ -50332,6 +51038,129 @@ paths:
       security:
         - bearer_auth:
             - sandbox_templates:read
+  /v2/sandboxes/snapshots:
+    get:
+      operationId: sandboxes_list_snapshots
+      summary: List Snapshots
+      description: |
+        List your team's snapshots, newest first. Pass `sandbox_id` to list the
+        snapshots of one sandbox.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/filter_sandbox_id'
+        - $ref: '#/components/parameters/parameters_page_size'
+        - $ref: '#/components/parameters/parameters_page_token'
+      responses:
+        '200':
+          $ref: '#/components/responses/all_snapshots'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          description: The sandbox in `sandbox_id` was not found for your team.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error-2'
+              example:
+                id: not_found
+                message: Sandbox not found for your team.
+                request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/snapshots?page_size=50"
+      security:
+        - bearer_auth:
+            - sandbox:read
+  /v2/sandboxes/snapshots/{snapshot_id}:
+    get:
+      operationId: sandboxes_get_snapshot
+      summary: Retrieve a Snapshot
+      description: |
+        Retrieve a snapshot by its ID. Use it to poll a snapshot until it is
+        `COMPLETE`. The snapshot must belong to your team.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/snapshot_id'
+      responses:
+        '200':
+          $ref: '#/components/responses/snapshot'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/snapshots/$SNAPSHOT_ID"
+      security:
+        - bearer_auth:
+            - sandbox:read
+    delete:
+      operationId: sandboxes_delete_snapshot
+      summary: Delete a Snapshot
+      description: |
+        Delete a snapshot. Sandboxes already started from it are not affected.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/snapshot_id'
+      responses:
+        '200':
+          $ref: '#/components/responses/deleted'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X DELETE \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/snapshots/$SNAPSHOT_ID"
+      security:
+        - bearer_auth:
+            - sandbox:update
   /v2/sandboxes/{sandbox_id}:
     get:
       operationId: sandboxes_get
@@ -50506,6 +51335,66 @@ paths:
               -H "Content-Type: application/json" \
               -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
               "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/resume"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/snapshots:
+    post:
+      operationId: sandboxes_create_snapshot
+      summary: Create a Snapshot
+      description: >
+        Start a snapshot of a ready or paused sandbox. The snapshot is created
+
+        asynchronously: the response is `202` with state `CREATING`. Poll
+        retrieve
+
+        a snapshot until the state is `COMPLETE` or `FAILED`. The sandbox must
+        be
+
+        on a microVM cell. The snapshot captures the boot disk and memory, not
+        the
+
+        workspace data disk.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/snapshot_create'
+            examples:
+              Create Snapshot:
+                value:
+                  name: my-snapshot
+                  ttl: 168h
+      responses:
+        '202':
+          $ref: '#/components/responses/snapshot_accepted'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"name":"my-snapshot","ttl":"168h"}' \
+              "https://api.digitalocean.com/v2/sandboxes/$SANDBOX_ID/snapshots"
       security:
         - bearer_auth:
             - sandbox:update
@@ -50739,6 +51628,620 @@ paths:
       security:
         - bearer_auth:
             - sandbox:read
+  /v2/sandboxes/{sandbox_id}/exec:
+    post:
+      operationId: sandboxes_create_exec
+      summary: Start a Sandbox Exec
+      description: >
+        Start a command in a sandbox and stream output as Server-Sent Events.
+        Set
+
+        `pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is
+        set,
+
+        the stream begins with event `started` containing `exec_id` for later
+
+        resize and stdin writes.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/sandbox_exec_start'
+            examples:
+              Start Bash:
+                value:
+                  argv:
+                    - bash
+                    - '-lc'
+                    - echo hello
+                  workdir: /workspace
+      responses:
+        '200':
+          $ref: '#/components/responses/sandbox_exec_stream'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"argv":["bash","-lc","echo hello"],"workdir":"/workspace"}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/exec"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/resize:
+    post:
+      operationId: sandboxes_post_exec_resize
+      summary: Resize a Sandbox Exec PTY
+      description: >
+        Change the window size of a PTY exec. `rows` and `cols` must be between
+        1
+
+        and 1000. Returns `409` when the exec is not a PTY.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/exec_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/sandbox_exec_resize'
+            examples:
+              Resize:
+                value:
+                  rows: 40
+                  cols: 120
+      responses:
+        '200':
+          $ref: '#/components/responses/sandbox_exec_resized'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"rows":40,"cols":120}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/exec/01a0ef1a-d873-793d-ae6a-5dd6239be62a/resize"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stdin:
+    post:
+      operationId: sandboxes_post_exec_stdin
+      summary: Write Sandbox Exec Stdin
+      description: >
+        Write stdin bytes to a running exec. `offset` is the number of bytes the
+
+        guest has already accepted. `eof` closes stdin on a pipe exec; on a PTY
+        it
+
+        sends VEOF (`0x04`).
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/exec_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/sandbox_exec_stdin'
+            examples:
+              Write And Close:
+                value:
+                  data: aGVsbG8K
+                  offset: '0'
+                  eof: true
+      responses:
+        '200':
+          $ref: '#/components/responses/sandbox_exec_stdin_written'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"data":"aGVsbG8K","offset":"0","eof":true}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/exec/01a0ef1a-d873-793d-ae6a-5dd6239be62a/stdin"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/files/download:
+    get:
+      operationId: sandboxes_get_files_download
+      summary: Download a File
+      description: >
+        Stream a file from the sandbox, or a directory as a tar archive when
+
+        `as_archive` is set, up to 50 MiB. The `path` query parameter is
+        required.
+
+
+        The body is the payload followed by a 73-byte integrity footer:
+        `DOWSSHA1`
+
+        (8 bytes), the 64-character lowercase hex SHA-256 of the payload, and a
+
+        newline. Strip the footer before you save the payload. Concurrent direct
+
+        transfers are limited; over the limit the request answers `503`.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/parameters_file_path'
+        - $ref: '#/components/parameters/as_archive'
+      responses:
+        '200':
+          $ref: '#/components/responses/file_content-2'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '413':
+          $ref: '#/components/responses/errors_payload_too_large-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '503':
+          $ref: '#/components/responses/errors_service_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/download?path=/workspace/hello.txt" \
+              -o hello.txt
+      security:
+        - bearer_auth:
+            - sandbox:read
+  /v2/sandboxes/{sandbox_id}/files/exists:
+    get:
+      operationId: sandboxes_get_files_exists
+      summary: Check That a File Exists
+      description: >
+        Check whether a file, directory, or symlink exists at a path in the
+        sandbox.
+
+        A missing path answers `200` with `exists` false; `404` means the
+        sandbox
+
+        was not found. A false `exists` is omitted from the JSON body, so `{}`
+
+        means the path does not exist.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/parameters_file_path'
+      responses:
+        '200':
+          $ref: '#/components/responses/file_exists'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/exists?path=/workspace/hello.txt"
+      security:
+        - bearer_auth:
+            - sandbox:read
+  /v2/sandboxes/{sandbox_id}/files/info:
+    get:
+      operationId: sandboxes_get_file_info
+      summary: Retrieve File Information
+      description: >
+        Retrieve the name, type, size, mode, owner, and modification time of a
+        file,
+
+        directory, or symlink in the sandbox. When the path is a symlink,
+
+        `symlink_target` is where it points. A missing path answers `404`; to
+        test
+
+        for a path without an error, use the exists route.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/parameters_file_path'
+      responses:
+        '200':
+          $ref: '#/components/responses/file_info-2'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/info?path=/workspace/hello.txt"
+      security:
+        - bearer_auth:
+            - sandbox:read
+  /v2/sandboxes/{sandbox_id}/files/list:
+    get:
+      operationId: sandboxes_list_files
+      summary: List Files in a Directory
+      description: >
+        List the files, directories, and symlinks in a directory of the sandbox.
+
+        `depth` sets how many levels to list: `1`, the default, lists the
+
+        directory's own entries; `2` also lists the entries of its
+        subdirectories,
+
+        and so on. Symlinks inside the directory are listed, not followed.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/parameters_file_path'
+        - $ref: '#/components/parameters/list_depth'
+      responses:
+        '200':
+          $ref: '#/components/responses/file_list'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/list?path=/workspace&depth=1"
+      security:
+        - bearer_auth:
+            - sandbox:read
+  /v2/sandboxes/{sandbox_id}/files/make-directory:
+    post:
+      operationId: sandboxes_post_files_make_directory
+      summary: Create a Directory
+      description: >
+        Create a directory in the sandbox, with any missing parent directories.
+        When
+
+        the directory already exists, nothing changes: `created` is false, and
+        is
+
+        omitted from the JSON body. `entry` describes the directory in both
+        cases.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/file_make_directory'
+            examples:
+              Make Directory:
+                value:
+                  path: /workspace/outdir
+      responses:
+        '200':
+          $ref: '#/components/responses/file_directory_created'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"path":"/workspace/outdir"}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/make-directory"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/files/move:
+    post:
+      operationId: sandboxes_post_files_move
+      summary: Move or Rename a File
+      description: >
+        Move or rename a file, directory, or symlink in the sandbox. Both
+        `source`
+
+        and `destination` must be inside the workspace. Missing parent
+        directories
+
+        of the destination are created, and a file already at the destination is
+
+        replaced. The response is the entry at its new path.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/file_move'
+            examples:
+              Move File:
+                value:
+                  source: /workspace/old.txt
+                  destination: /workspace/new.txt
+      responses:
+        '200':
+          $ref: '#/components/responses/file_moved'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"source":"/workspace/old.txt","destination":"/workspace/new.txt"}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/move"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/files/remove:
+    post:
+      operationId: sandboxes_post_files_remove
+      summary: Remove a File
+      description: |
+        Remove a file from the sandbox, or a directory with everything in it.
+        Removing a path that does not exist succeeds and changes nothing.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/file_remove'
+            examples:
+              Remove File:
+                value:
+                  path: /workspace/old.txt
+      responses:
+        '200':
+          $ref: '#/components/responses/file_removed'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"path":"/workspace/old.txt"}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/remove"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/files/upload:
+    post:
+      operationId: sandboxes_post_files_upload
+      summary: Upload a File
+      description: >
+        Write the raw request body (`Content-Type: application/octet-stream`) to
+        a
+
+        path in the sandbox, up to 50 MiB.
+
+
+        Query parameters: `path` (required) is where to write the file; with
+
+        `is_archive`, the directory to extract into. `is_archive` means the body
+        is
+
+        a tar archive to extract at `path`.
+
+
+        The optional `X-Content-Sha256` request header carries the lowercase hex
+
+        SHA-256 of the body; the sandbox checks it after the write. Concurrent
+
+        direct transfers are limited; over the limit the request answers `503`.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/parameters_file_path'
+        - $ref: '#/components/parameters/is_archive'
+        - $ref: '#/components/parameters/x_content_sha256'
+      requestBody:
+        description: The raw file content, or a tar archive when `is_archive` is true.
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          $ref: '#/components/responses/file_uploaded'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/errors_conflict-2'
+        '413':
+          $ref: '#/components/responses/errors_payload_too_large-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '503':
+          $ref: '#/components/responses/errors_service_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/octet-stream" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              --data-binary @hello.txt \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload?path=/workspace/hello.txt"
+      security:
+        - bearer_auth:
+            - sandbox:update
   /v2/security/scans:
     get:
       operationId: security_list_scans
@@ -51765,7 +53268,7 @@ paths:
       tags:
         - Snapshots
       parameters:
-        - $ref: '#/components/parameters/snapshot_id'
+        - $ref: '#/components/parameters/parameters_snapshot_id'
       responses:
         '200':
           $ref: '#/components/responses/snapshots_existing'
@@ -51847,7 +53350,7 @@ paths:
       tags:
         - Snapshots
       parameters:
-        - $ref: '#/components/parameters/snapshot_id'
+        - $ref: '#/components/parameters/parameters_snapshot_id'
       responses:
         '204':
           $ref: '#/components/responses/no_content'
@@ -51942,7 +53445,7 @@ paths:
       tags:
         - Snapshots
       parameters:
-        - $ref: '#/components/parameters/snapshot_id'
+        - $ref: '#/components/parameters/parameters_snapshot_id'
         - $ref: '#/components/parameters/parameters_region-3'
       responses:
         '204':
@@ -70669,6 +72172,126 @@ components:
         type: string
         format: uuid
       example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+    log_export_page:
+      in: query
+      name: pagination.page
+      required: false
+      description: Which 'page' of paginated results to return.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      example: 1
+    log_export_per_page:
+      in: query
+      name: pagination.per_page
+      required: false
+      description: Number of items returned per page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 20
+      example: 20
+    log_export_destinations_sort:
+      in: query
+      name: pagination.sort
+      required: false
+      description: >-
+        Field to sort by. Matched case-insensitively. Any other value is
+        rejected with `400`.
+      schema:
+        type: string
+        enum:
+          - name
+          - created_at
+          - updated_at
+      example: created_at
+    log_export_sort_direction:
+      in: query
+      name: pagination.sort_direction
+      required: false
+      description: Sort direction.
+      schema:
+        type: string
+        enum:
+          - asc
+          - desc
+      example: desc
+    log_export_destinations_name:
+      in: query
+      name: name
+      required: false
+      description: Only return destinations whose name contains this value.
+      schema:
+        type: string
+      example: production
+    log_export_enabled:
+      in: query
+      name: enabled
+      required: false
+      description: Only return items with this enabled state.
+      schema:
+        type: boolean
+      example: true
+    log_export_destination_uuid:
+      in: path
+      name: uuid
+      description: A unique identifier for a log export destination.
+      required: true
+      schema:
+        type: string
+        format: uuid
+      example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+    log_export_policies_sort:
+      in: query
+      name: pagination.sort
+      required: false
+      description: >-
+        Field to sort by. Matched case-insensitively. Any other value is
+        rejected with `400`.
+      schema:
+        type: string
+        enum:
+          - name
+          - region
+          - created_at
+          - updated_at
+      example: created_at
+    log_export_policies_name:
+      in: query
+      name: name
+      required: false
+      description: Only return policies whose name contains this value.
+      schema:
+        type: string
+      example: production
+    log_export_policies_destination_uuid:
+      in: query
+      name: destination_uuid
+      required: false
+      description: Only return policies that send to this destination.
+      schema:
+        type: string
+        format: uuid
+      example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+    log_export_policies_region:
+      in: query
+      name: region
+      required: false
+      description: Only return policies for this region.
+      schema:
+        type: string
+      example: nyc1
+    log_export_policy_uuid:
+      in: path
+      name: uuid
+      description: A unique identifier for a log export policy.
+      required: true
+      schema:
+        type: string
+        format: uuid
+      example: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
     notification_channel_id:
       in: path
       name: id
@@ -71802,6 +73425,24 @@ components:
       schema:
         type: string
       example: 22222222-3333-4444-8555-666666666666
+    filter_sandbox_id:
+      in: query
+      name: sandbox_id
+      required: false
+      description: >-
+        Return only the snapshots of this sandbox. When unset, return every
+        snapshot of your team.
+      schema:
+        type: string
+      example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+    snapshot_id:
+      in: path
+      name: snapshot_id
+      description: The ID of the snapshot.
+      required: true
+      schema:
+        type: string
+      example: 33333333-4444-4555-8666-777777777777
     sandbox_id:
       in: path
       name: sandbox_id
@@ -71819,6 +73460,63 @@ components:
         type: integer
         format: int64
       example: 42
+    exec_id:
+      in: path
+      name: exec_id
+      description: The ID of the exec session returned by the start stream.
+      required: true
+      schema:
+        type: string
+      example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+    parameters_file_path:
+      in: query
+      name: path
+      required: true
+      description: >-
+        A file or directory path inside the sandbox workspace. Relative paths
+        are resolved from the workspace root.
+      schema:
+        type: string
+      example: /workspace/hello.txt
+    as_archive:
+      in: query
+      name: as_archive
+      required: false
+      description: >-
+        When true, send the path as a tar archive. Required to download a
+        directory.
+      schema:
+        type: boolean
+      example: false
+    list_depth:
+      in: query
+      name: depth
+      required: false
+      description: >-
+        How many levels to list. `0` or `1` lists the directory's own entries;
+        `2` also lists the entries of its subdirectories, and so on.
+      schema:
+        type: integer
+        format: int64
+      example: 1
+    is_archive:
+      in: query
+      name: is_archive
+      required: false
+      description: When true, the request body is a tar archive to extract at `path`.
+      schema:
+        type: boolean
+      example: false
+    x_content_sha256:
+      in: header
+      name: X-Content-Sha256
+      required: false
+      description: >-
+        Lowercase hex SHA-256 of the upload body. The sandbox checks it after
+        the write.
+      schema:
+        type: string
+      example: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     scan_id:
       in: path
       name: scan_id
@@ -72001,7 +73699,7 @@ components:
           - droplet
           - volume
       example: droplet
-    snapshot_id:
+    parameters_snapshot_id:
       in: path
       name: snapshot_id
       required: true
@@ -92941,6 +94639,642 @@ components:
             CPU","description":"CPU utilization across production
             Droplets."},"duration":"1h","variables":[],"layouts":[{"kind":"Grid","spec":{"items":[{"x":0,"y":0,"width":12,"height":6,"content":{"$ref":"#/spec/panels/cpu"}}]}}],"panels":{"cpu":{"kind":"Panel","spec":{"display":{"name":"CPU
             utilization"},"plugin":{"kind":"TimeSeriesChart","spec":{}},"queries":[{"kind":"TimeSeriesQuery","spec":{"plugin":{"kind":"MetricsTimeSeriesQuery","spec":{"metricName":"do.droplets.cpu_utilization","kind":"gauge","filters":[],"groupBy":[]}}}}]}}}}}
+    log_export_destination_header:
+      type: object
+      description: A header stored on a log export destination, as returned by the API.
+      properties:
+        name:
+          type: string
+          readOnly: true
+          maxLength: 256
+          description: The header name.
+          example: Authorization
+        value:
+          type: string
+          readOnly: true
+          description: >-
+            The header value. Returned only when `secret` is `false`; omitted
+            for secret headers.
+          example: tenant-1
+        secret:
+          type: boolean
+          readOnly: true
+          description: >-
+            Whether the header was stored as a secret. The gateway may omit
+            `false`; treat a missing value as `false`.
+          example: true
+        secret_configured:
+          type: boolean
+          readOnly: true
+          description: >-
+            `true` when `secret` is `true` and a value is stored. Absent or
+            `false` when `secret` is `false` or no secret is stored. The gateway
+            may omit `false`; treat a missing value as `false`.
+          example: true
+    log_export_delivery_status:
+      type: string
+      description: >
+        The delivery state of a log export destination.
+
+
+        * `DELIVERY_STATUS_ACTIVE`: The last delivery succeeded.
+
+        * `DELIVERY_STATUS_ERROR`: Delivery is failing; see `error` for the
+        reason.
+          It stays until a delivery in the region succeeds.
+        * `DELIVERY_STATUS_PENDING`: No delivery has been attempted in this
+        region
+          yet. It stays pending until the first delivery.
+        * `DELIVERY_STATUS_STALE`: The region has not reported for the
+        destination
+          recently, so its last reported state is no longer shown.
+        * `DELIVERY_STATUS_DISABLED`: The destination is disabled, or no region
+        has
+          an enabled policy for it. Only returned as the overall destination status,
+          never for a single region.
+        * `DELIVERY_STATUS_UNSPECIFIED`: The status is not set.
+      enum:
+        - DELIVERY_STATUS_UNSPECIFIED
+        - DELIVERY_STATUS_ACTIVE
+        - DELIVERY_STATUS_ERROR
+        - DELIVERY_STATUS_PENDING
+        - DELIVERY_STATUS_STALE
+        - DELIVERY_STATUS_DISABLED
+      example: DELIVERY_STATUS_ACTIVE
+    log_export_error_code:
+      type: string
+      description: >
+        Classifies a delivery or test failure.
+
+
+        * `ERROR_CODE_AUTHENTICATION_FAILED`: The destination returned `401`.
+
+        * `ERROR_CODE_FORBIDDEN`: The destination returned `403`.
+
+        * `ERROR_CODE_TIMEOUT`: The destination did not respond in time.
+
+        * `ERROR_CODE_DESTINATION_ERROR`: The destination returned another error
+          response.
+        * `ERROR_CODE_TLS_ERROR`: The TLS handshake with the destination failed.
+
+        * `ERROR_CODE_DNS_ERROR`: The destination hostname did not resolve.
+
+        * `ERROR_CODE_CONNECTION_FAILED`: A connection to the destination could
+        not
+          be established.
+        * `ERROR_CODE_UNSPECIFIED`: The error code is not set.
+      enum:
+        - ERROR_CODE_UNSPECIFIED
+        - ERROR_CODE_AUTHENTICATION_FAILED
+        - ERROR_CODE_FORBIDDEN
+        - ERROR_CODE_TIMEOUT
+        - ERROR_CODE_DESTINATION_ERROR
+        - ERROR_CODE_TLS_ERROR
+        - ERROR_CODE_DNS_ERROR
+        - ERROR_CODE_CONNECTION_FAILED
+      example: ERROR_CODE_AUTHENTICATION_FAILED
+    log_export_delivery_error:
+      type: object
+      description: Describes why delivery to a log export destination failed.
+      properties:
+        code:
+          $ref: '#/components/schemas/log_export_error_code'
+        http_status:
+          type: integer
+          format: int32
+          description: >-
+            The HTTP status the destination returned. Absent or `0` when no
+            response arrived. The gateway may omit `0`.
+          example: 401
+        message:
+          type: string
+          description: >-
+            A fixed message for the error code. The destination's response body
+            is never exposed.
+          example: The destination rejected the credentials.
+    log_export_region_status:
+      type: object
+      description: The delivery status of a log export destination in one region.
+      properties:
+        region:
+          type: string
+          maxLength: 32
+          description: The region slug.
+          example: nyc1
+        delivery_status:
+          $ref: '#/components/schemas/log_export_delivery_status'
+        error:
+          $ref: '#/components/schemas/log_export_delivery_error'
+        last_success_at:
+          type: string
+          format: date-time
+          description: The time of the last successful delivery, at 1-minute resolution.
+          example: '2026-11-20T10:15:00Z'
+        last_report_at:
+          type: string
+          format: date-time
+          description: >-
+            The time the region last reported for the destination. The region
+            reports while it exports to the destination, even with no logs to
+            send.
+          example: '2026-11-20T10:16:00Z'
+    log_export_destination_status:
+      type: object
+      description: The delivery status of a log export destination across regions.
+      properties:
+        delivery_status:
+          $ref: '#/components/schemas/log_export_delivery_status'
+        regions:
+          type: array
+          description: >-
+            The status in each region with an enabled policy for the
+            destination. Empty when the overall `delivery_status` is
+            `DELIVERY_STATUS_DISABLED`.
+          items:
+            $ref: '#/components/schemas/log_export_region_status'
+    log_export_destination:
+      type: object
+      description: >-
+        A log export destination: an OTLP/HTTP endpoint that receives exported
+        logs.
+      required:
+        - name
+        - endpoint
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          description: A unique identifier for the destination.
+          example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+        name:
+          type: string
+          maxLength: 255
+          description: The destination's display name, unique within the team.
+          example: Production OTLP collector
+        endpoint:
+          type: string
+          maxLength: 2048
+          description: >-
+            The HTTPS OTLP/HTTP base URL. It is stored and returned in
+            plaintext, so do not put credentials in it; use headers instead.
+          example: https://otlp.example.com/otlp
+        headers:
+          type: array
+          readOnly: true
+          description: >-
+            The headers sent with each export request. Secret values are never
+            returned. When header decryption fails, the API returns an empty
+            list without an error; treat that as unavailable, not as
+            deliberately empty.
+          items:
+            $ref: '#/components/schemas/log_export_destination_header'
+        enabled:
+          type: boolean
+          description: >-
+            Whether logs are sent to this destination. The gateway may omit
+            `false`; treat a missing value as `false`.
+          example: true
+        status:
+          allOf:
+            - $ref: '#/components/schemas/log_export_destination_status'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: The time the destination was created.
+          example: '2026-11-20T09:30:00Z'
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: The time the destination was last updated.
+          example: '2026-11-20T09:30:00Z'
+    log_export_pagination:
+      type: object
+      description: Page-based pagination metadata for a log export list.
+      required:
+        - page
+        - per_page
+      properties:
+        page:
+          type: integer
+          description: The current page number.
+          example: 1
+        pages:
+          type: integer
+          description: The total number of pages. Omitted when there are no results.
+          example: 3
+        per_page:
+          type: integer
+          description: The number of items per page.
+          example: 20
+        total:
+          type: integer
+          description: >-
+            The total number of items across all pages. Omitted when there are
+            no results.
+          example: 42
+    log_export_list_destinations_response:
+      type: object
+      description: Response body for listing log export destinations.
+      required:
+        - pagination
+      properties:
+        destinations:
+          type: array
+          description: The requested page of destinations. Omitted when the page is empty.
+          items:
+            $ref: '#/components/schemas/log_export_destination'
+        pagination:
+          $ref: '#/components/schemas/log_export_pagination'
+    log_export_header_write:
+      type: object
+      description: >
+        A header to send with each export request, used when creating, updating,
+        or
+
+        testing a destination.
+
+
+        Names and values must not contain CR or LF, and names must be unique
+        within
+
+        a request, compared case-insensitively. Names must be valid HTTP tokens;
+
+        reserved names such as `Content-Type`, `Host`, and `Connection` are
+
+        rejected. A request may include at most 20 headers, and the JSON
+        encoding
+
+        of the headers, as stored, may not exceed 32768 bytes.
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 256
+          description: The header name, such as `Authorization` or `X-Scope-OrgID`.
+          example: Authorization
+        value:
+          type: string
+          maxLength: 8192
+          description: >
+            The header value.
+
+
+            For a non-secret header, the value is stored and returned in
+            plaintext.
+
+            On update, an omitted or empty value stores an empty string.
+
+
+            For a secret header, a non-empty value replaces the stored secret.
+            On
+
+            update, an empty value keeps the existing secret with the same name,
+            so
+
+            a header list read from the API can be edited and sent back without
+
+            losing credentials. An empty value is rejected on create, or on
+            update
+
+            when the header name is new. The value `********` is always
+            rejected.
+          example: Bearer example-token
+        secret:
+          type: boolean
+          default: false
+          description: >-
+            When `true`, the value is a credential and is never returned; reads
+            report only `secret_configured`. Setting `secret` to `false` for a
+            header that was previously secret replaces the stored secret with
+            the provided value.
+          example: true
+        secret_configured:
+          type: boolean
+          description: >-
+            Accepted and ignored on write, so a header list returned by the API
+            can be sent back unchanged.
+          example: true
+    log_export_destination_create_request:
+      type: object
+      description: The request body for creating a log export destination.
+      required:
+        - name
+        - endpoint
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: The destination's display name, unique within the team.
+          example: Production OTLP collector
+        endpoint:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          description: >
+            The HTTPS OTLP/HTTP base URL. The exporter appends `/v1/logs`, so
+            the
+
+            URL must not include it. The scheme must be `https`, the URL must
+            not
+
+            carry a user name or password, and the host must not be localhost, a
+
+            cluster-internal or DigitalOcean name, or a private, loopback,
+
+            link-local, or otherwise reserved IP address. Do not put credentials
+            or
+
+            tokens in the URL; it is stored and returned in plaintext. Use
+            headers
+
+            instead.
+          example: https://otlp.example.com/otlp
+        headers:
+          type: array
+          maxItems: 20
+          description: The headers to send with each export request.
+          items:
+            $ref: '#/components/schemas/log_export_header_write'
+        enabled:
+          type: boolean
+          default: true
+          description: Whether logs are sent to this destination.
+          example: true
+    log_export_destination_config:
+      type: object
+      description: >
+        A destination configuration to test before the destination is created.
+
+        Only `endpoint` and `headers` are used to send the test payload; `name`
+        and
+
+        `enabled` are accepted for parity with a destination and have no effect.
+      required:
+        - endpoint
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          description: The destination's display name. Ignored by the test.
+          example: Production OTLP collector
+        endpoint:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          description: >-
+            The HTTPS OTLP/HTTP endpoint URL to test. It is not stored. It is
+            validated by the same rules as the `endpoint` of a create request.
+          example: https://otlp.example.com/otlp
+        headers:
+          type: array
+          maxItems: 20
+          description: The headers to send with the test request. They are not stored.
+          items:
+            $ref: '#/components/schemas/log_export_header_write'
+        enabled:
+          type: boolean
+          description: Ignored by the test.
+          example: true
+    log_export_destination_test_request:
+      type: object
+      description: >-
+        The request body for testing a destination configuration that has not
+        been created.
+      required:
+        - destination_config
+      properties:
+        destination_config:
+          $ref: '#/components/schemas/log_export_destination_config'
+    log_export_test_result:
+      type: object
+      description: >
+        The result of sending a test payload to a destination.
+
+
+        The gateway omits false and zero values. When the test fails, `success`
+        is
+
+        typically absent and `error` is set; treat a missing `success` as
+        `false`.
+      properties:
+        success:
+          type: boolean
+          description: >-
+            Whether the destination accepted the test payload. Absent means
+            `false`.
+          example: true
+        error:
+          $ref: '#/components/schemas/log_export_delivery_error'
+    log_export_destination_update_request:
+      type: object
+      description: |
+        The request body for updating a log export destination. Omitted `name`,
+        `endpoint`, and `enabled` keep their stored values.
+
+        `headers` always replaces the stored list. A null, omitted, or empty
+        `headers` value clears every header, including secrets that cannot be
+        recovered from a later read. On every update that should keep headers,
+        send the full list again; for each secret, include `name` and
+        `secret: true` and omit `value` to keep the stored credential.
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          description: The new display name, unique within the team.
+          example: Production OTLP collector
+        endpoint:
+          type: string
+          maxLength: 2048
+          description: >
+            The HTTPS OTLP/HTTP base URL. The exporter appends `/v1/logs`, so
+            the
+
+            URL must not include it. The scheme must be `https`, the URL must
+            not
+
+            carry a user name or password, and the host must not be localhost, a
+
+            cluster-internal or DigitalOcean name, or a private, loopback,
+
+            link-local, or otherwise reserved IP address. Do not put credentials
+            or
+
+            tokens in the URL; it is stored and returned in plaintext. Use
+            headers
+
+            instead.
+          example: https://otlp.example.com/otlp
+        enabled:
+          type: boolean
+          description: The new enabled state.
+          example: true
+        headers:
+          type: array
+          maxItems: 20
+          description: >-
+            Replaces all headers. A null, omitted, or empty value clears the
+            list (including secrets). For a secret header you intend to keep,
+            omit `value`.
+          items:
+            $ref: '#/components/schemas/log_export_header_write'
+    log_export_policy:
+      type: object
+      description: >-
+        A log export policy. A policy selects a team's logs in one region and
+        sends them to a destination. A policy has no status of its own; see the
+        status of its destination.
+      required:
+        - name
+        - destination_uuid
+        - region
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          description: A unique identifier for the policy.
+          example: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+        name:
+          type: string
+          maxLength: 255
+          description: The policy's display name, unique within the team.
+          example: Production Droplet logs
+        destination_uuid:
+          type: string
+          format: uuid
+          description: The unique identifier of a destination in your team.
+          example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+        resource_urns:
+          type: array
+          maxItems: 100
+          description: >-
+            The resource URNs whose logs are exported. Empty selects all logs of
+            the team in the region.
+          items:
+            type: string
+          example:
+            - do:droplet:12345
+        region:
+          type: string
+          maxLength: 32
+          description: >-
+            The region whose logs are exported. It cannot be changed after
+            creation.
+          example: nyc1
+        enabled:
+          type: boolean
+          description: >-
+            Whether logs are exported by this policy. The gateway may omit
+            `false`; treat a missing value as `false`.
+          example: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: The time the policy was created.
+          example: '2026-11-20T09:45:00Z'
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: The time the policy was last updated.
+          example: '2026-11-20T09:45:00Z'
+    log_export_list_policies_response:
+      type: object
+      description: Response body for listing log export policies.
+      required:
+        - pagination
+      properties:
+        policies:
+          type: array
+          description: The requested page of policies. Omitted when the page is empty.
+          items:
+            $ref: '#/components/schemas/log_export_policy'
+        pagination:
+          $ref: '#/components/schemas/log_export_pagination'
+    log_export_policy_create_request:
+      type: object
+      description: The request body for creating a log export policy.
+      required:
+        - name
+        - destination_uuid
+        - region
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: The policy's display name, unique within the team.
+          example: Production Droplet logs
+        destination_uuid:
+          type: string
+          format: uuid
+          minLength: 1
+          description: The unique identifier of a destination in your team.
+          example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+        resource_urns:
+          type: array
+          maxItems: 100
+          description: >-
+            The resource URNs whose logs are exported. Empty selects all logs of
+            the team in the region.
+          items:
+            type: string
+          example:
+            - do:droplet:12345
+        region:
+          type: string
+          minLength: 1
+          maxLength: 32
+          description: The region whose logs are exported. It cannot be changed later.
+          example: nyc1
+        enabled:
+          type: boolean
+          default: true
+          description: Whether logs are exported by this policy.
+          example: true
+    log_export_policy_update_request:
+      type: object
+      description: >
+        The request body for updating a log export policy. Omitted `name`,
+
+        `destination_uuid`, and `enabled` keep their stored values. The region
+
+        cannot be changed. `resource_urns` always replaces the stored list; a
+        null
+
+        or empty value selects all logs of the team in the policy's region.
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          description: The new display name, unique within the team.
+          example: Production Droplet logs
+        destination_uuid:
+          type: string
+          format: uuid
+          description: The unique identifier of a new destination in your team.
+          example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+        enabled:
+          type: boolean
+          description: The new enabled state.
+          example: true
+        resource_urns:
+          type: array
+          maxItems: 100
+          description: >-
+            Replaces all resource URNs. A null or empty value selects all logs
+            of the team in the policy's region.
+          items:
+            type: string
+          example:
+            - do:droplet:12345
     email_notification_config:
       type: object
       description: >
@@ -100875,6 +103209,97 @@ components:
           readOnly: true
           description: The time the build was last updated, in ISO 8601 format.
           example: '2026-11-20T12:05:00Z'
+    snapshot_state:
+      type: string
+      description: >-
+        Where a snapshot is in its life.
+
+
+        - `SNAPSHOT_STATE_CREATING`: The capture is in progress.
+
+        - `SNAPSHOT_STATE_UPLOADING`: The capture finished and the artifacts are
+        uploading to storage.
+
+        - `SNAPSHOT_STATE_COMPLETE`: The snapshot is ready. You can start
+        sandboxes from it.
+
+        - `SNAPSHOT_STATE_FAILED`: The snapshot failed. See `error_message`.
+      enum:
+        - SNAPSHOT_STATE_UNSPECIFIED
+        - SNAPSHOT_STATE_CREATING
+        - SNAPSHOT_STATE_UPLOADING
+        - SNAPSHOT_STATE_COMPLETE
+        - SNAPSHOT_STATE_FAILED
+      default: SNAPSHOT_STATE_UNSPECIFIED
+      example: SNAPSHOT_STATE_COMPLETE
+    snapshot:
+      type: object
+      description: A snapshot of a sandbox.
+      required:
+        - snapshot_id
+        - sandbox_id
+        - state
+        - created_at
+      properties:
+        snapshot_id:
+          type: string
+          readOnly: true
+          description: The ID of the snapshot.
+          example: 33333333-4444-4555-8666-777777777777
+        sandbox_id:
+          type: string
+          readOnly: true
+          description: The ID of the sandbox the snapshot was taken from.
+          example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+        name:
+          type: string
+          readOnly: true
+          description: The name given when the snapshot was created, if any.
+          example: my-snapshot
+        state:
+          $ref: '#/components/schemas/snapshot_state'
+        size_bytes:
+          type: string
+          format: uint64
+          readOnly: true
+          description: >-
+            The size of the snapshot in bytes. Set when the snapshot is
+            `COMPLETE`.
+          example: '1073741824'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: The time the snapshot was created, in ISO 8601 format.
+          example: '2026-11-20T12:00:00Z'
+        error_message:
+          type: string
+          readOnly: true
+          description: Why the snapshot failed. Set when the state is `FAILED`.
+          example: ''
+        ttl:
+          type: string
+          readOnly: true
+          description: >-
+            How long the snapshot is kept. Unset when the platform default
+            applies.
+          example: 168h
+    snapshot_create:
+      type: object
+      description: The body of a create-snapshot request.
+      properties:
+        name:
+          type: string
+          description: >-
+            An optional name for the snapshot. 1 to 63 characters: lowercase
+            letters, digits and hyphens.
+          example: my-snapshot
+        ttl:
+          type: string
+          description: >-
+            How long to keep the snapshot. When unset, the platform default
+            applies.
+          example: 168h
     sandbox_command:
       type: object
       description: A command running in a sandbox.
@@ -101045,6 +103470,270 @@ components:
                 type: string
                 format: byte
                 example: ''
+    sandbox_exec_pty:
+      type: object
+      description: >-
+        PTY options for a start-sandbox-exec request. Presence turns the PTY on;
+        omitted fields default to 24x80 and `xterm-256color`.
+      properties:
+        rows:
+          type: integer
+          format: int64
+          description: Terminal rows. Defaults to 24.
+          example: 24
+        cols:
+          type: integer
+          format: int64
+          description: Terminal columns. Defaults to 80.
+          example: 80
+        term:
+          type: string
+          description: Terminal type. Defaults to `xterm-256color`.
+          example: xterm-256color
+    sandbox_exec_start:
+      type: object
+      description: The body of a start-sandbox-exec request.
+      properties:
+        argv:
+          type: array
+          items:
+            type: string
+          description: >-
+            `argv[0]` is the executable. Empty `argv` is allowed only when `pty`
+            is set (guest default shell, typically `/bin/bash -l`).
+          example:
+            - bash
+            - '-lc'
+            - echo hello
+        workdir:
+          type: string
+          description: Working directory for the exec.
+          example: /workspace
+        env_vars:
+          type: object
+          additionalProperties:
+            type: string
+          description: Environment variables for the exec.
+          example:
+            MY_KEY: my-value
+        timeout_seconds:
+          type: string
+          format: int64
+          description: >-
+            Zero means the service default stream timeout. Encoded as a string
+            per protobuf JSON.
+          example: '0'
+        keep_stdin_open:
+          type: boolean
+          description: >-
+            When true, stdin stays open for later stdin writes after the start
+            stream half-closes.
+          example: false
+        pty:
+          allOf:
+            - $ref: '#/components/schemas/sandbox_exec_pty'
+          description: >-
+            When set, allocate a PTY. Optional fields default to 24x80 and
+            `xterm-256color`.
+        stdin:
+          type: string
+          format: byte
+          description: >-
+            Optional first stdin chunk sent with the start frame (base64 over
+            HTTP).
+          example: ''
+    sandbox_exec_started:
+      type: object
+      properties:
+        exec_id:
+          type: string
+          description: The ID of the started exec session.
+          example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+    sandbox_exec_exit:
+      type: object
+      properties:
+        exit_code:
+          type: integer
+          format: int32
+          description: Process exit code.
+          example: 0
+        duration_ms:
+          type: string
+          format: int64
+          description: >-
+            How long the process ran, in milliseconds. Encoded as a string per
+            protobuf JSON.
+          example: '120'
+        status:
+          type: string
+          description: Exit status string from the guest.
+          example: exited
+        error:
+          type: string
+          description: Error message when the process did not exit cleanly.
+          example: ''
+    sandbox_exec_keepalive:
+      type: object
+      description: An empty keepalive event on the exec stream.
+    sandbox_exec_event:
+      type: object
+      description: >-
+        One event on the exec start stream. Exactly one of the fields is set per
+        event.
+      properties:
+        started:
+          $ref: '#/components/schemas/sandbox_exec_started'
+        stdout:
+          type: string
+          format: byte
+          description: Base64-encoded stdout chunk.
+          example: aGVsbG8K
+        stderr:
+          type: string
+          format: byte
+          description: Base64-encoded stderr chunk.
+          example: ''
+        exit:
+          $ref: '#/components/schemas/sandbox_exec_exit'
+        keepalive:
+          $ref: '#/components/schemas/sandbox_exec_keepalive'
+    sandbox_exec_resize:
+      type: object
+      description: The body of a resize-sandbox-exec request.
+      required:
+        - rows
+        - cols
+      properties:
+        rows:
+          type: integer
+          format: int64
+          description: Terminal rows. Must be between 1 and 1000.
+          example: 40
+        cols:
+          type: integer
+          format: int64
+          description: Terminal columns. Must be between 1 and 1000.
+          example: 120
+    sandbox_exec_stdin:
+      type: object
+      description: The body of a write-sandbox-exec-stdin request.
+      properties:
+        data:
+          type: string
+          format: byte
+          description: Base64-encoded stdin bytes.
+          example: aGVsbG8K
+        offset:
+          type: string
+          format: int64
+          description: >-
+            Bytes the guest has already accepted. Zero is a valid first write.
+            Encoded as a string per protobuf JSON.
+          example: '0'
+        eof:
+          type: boolean
+          description: When true, close stdin on a pipe exec; on a PTY send VEOF (`0x04`).
+          example: false
+    file_entry_type:
+      type: string
+      description: The type of a file system entry.
+      enum:
+        - FILE_ENTRY_TYPE_UNSPECIFIED
+        - FILE_ENTRY_TYPE_FILE
+        - FILE_ENTRY_TYPE_DIRECTORY
+        - FILE_ENTRY_TYPE_SYMLINK
+      example: FILE_ENTRY_TYPE_FILE
+    file_entry:
+      type: object
+      description: A file, directory, or symlink in a sandbox workspace.
+      properties:
+        name:
+          type: string
+          readOnly: true
+          description: The base name of the entry.
+          example: hello.txt
+        type:
+          $ref: '#/components/schemas/file_entry_type'
+        path:
+          type: string
+          readOnly: true
+          description: The absolute path of the entry in the sandbox.
+          example: /workspace/hello.txt
+        size:
+          type: string
+          format: int64
+          readOnly: true
+          description: The size in bytes. Encoded as a string per protobuf JSON.
+          example: '12'
+        mode:
+          type: integer
+          format: int64
+          readOnly: true
+          description: The Unix file mode bits, for example `420` (`0644`).
+          example: 420
+        permissions:
+          type: string
+          readOnly: true
+          description: The permissions in `ls` form, for example `-rw-r--r--`.
+          example: '-rw-r--r--'
+        owner:
+          type: string
+          readOnly: true
+          description: The user that owns the entry.
+          example: user
+        group:
+          type: string
+          readOnly: true
+          description: The group that owns the entry.
+          example: user
+        modified_time:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the entry was last modified.
+          example: '2026-03-25T12:00:00Z'
+        symlink_target:
+          type: string
+          readOnly: true
+          description: >-
+            Symlink only. The path the symlink points to. Empty unless `type` is
+            `FILE_ENTRY_TYPE_SYMLINK`.
+          example: ''
+    file_make_directory:
+      type: object
+      description: The body of a make-directory request.
+      required:
+        - path
+      properties:
+        path:
+          type: string
+          description: The directory to create.
+          example: /workspace/outdir
+    file_move:
+      type: object
+      description: The body of a move-file request.
+      required:
+        - source
+        - destination
+      properties:
+        source:
+          type: string
+          description: The file, directory, or symlink to move.
+          example: /workspace/old.txt
+        destination:
+          type: string
+          description: The new path.
+          example: /workspace/new.txt
+    file_remove:
+      type: object
+      description: The body of a remove-file request.
+      required:
+        - path
+      properties:
+        path:
+          type: string
+          description: The file or directory to remove.
+          example: /workspace/old.txt
     scan:
       type: object
       properties:
@@ -121932,6 +124621,185 @@ components:
             type: object
             additionalProperties: false
           example: {}
+    log_export_list_destinations_response:
+      description: A paginated list of log export destinations.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/log_export_list_destinations_response'
+          example:
+            destinations:
+              - uuid: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+                name: Production OTLP collector
+                endpoint: https://otlp.example.com/otlp
+                headers:
+                  - name: Authorization
+                    secret: true
+                    secret_configured: true
+                  - name: X-Scope-OrgID
+                    value: tenant-1
+                enabled: true
+                status:
+                  delivery_status: DELIVERY_STATUS_ACTIVE
+                  regions:
+                    - region: nyc1
+                      delivery_status: DELIVERY_STATUS_ACTIVE
+                      last_success_at: '2026-11-20T10:15:00Z'
+                      last_report_at: '2026-11-20T10:16:00Z'
+                created_at: '2026-11-20T09:30:00Z'
+                updated_at: '2026-11-20T09:30:00Z'
+            pagination:
+              page: 1
+              pages: 1
+              per_page: 20
+              total: 1
+    log_export_destination_response:
+      description: A single log export destination.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - destination
+            properties:
+              destination:
+                $ref: '#/components/schemas/log_export_destination'
+          example:
+            destination:
+              uuid: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+              name: Production OTLP collector
+              endpoint: https://otlp.example.com/otlp
+              headers:
+                - name: Authorization
+                  secret: true
+                  secret_configured: true
+                - name: X-Scope-OrgID
+                  value: tenant-1
+              enabled: true
+              status:
+                delivery_status: DELIVERY_STATUS_ACTIVE
+                regions:
+                  - region: nyc1
+                    delivery_status: DELIVERY_STATUS_ACTIVE
+                    last_success_at: '2026-11-20T10:15:00Z'
+                    last_report_at: '2026-11-20T10:16:00Z'
+              created_at: '2026-11-20T09:30:00Z'
+              updated_at: '2026-11-20T09:30:00Z'
+    log_export_test_response:
+      description: >-
+        The result of the test. A failed delivery is reported in the body (often
+        without a `success` key, with `error` set), not with an HTTP error
+        status. Treat a missing `success` as `false`.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/log_export_test_result'
+          examples:
+            success:
+              summary: The destination accepted the test payload
+              value:
+                success: true
+            failure:
+              summary: The destination rejected the test payload
+              value:
+                error:
+                  code: ERROR_CODE_AUTHENTICATION_FAILED
+                  http_status: 401
+                  message: The destination rejected the credentials.
+    log_export_deleted_response:
+      description: The resource was deleted. The body is an empty JSON object.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+          example: {}
+    log_export_list_policies_response:
+      description: A paginated list of log export policies.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/log_export_list_policies_response'
+          example:
+            policies:
+              - uuid: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                name: Production Droplet logs
+                destination_uuid: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+                resource_urns:
+                  - do:droplet:12345
+                region: nyc1
+                enabled: true
+                created_at: '2026-11-20T09:45:00Z'
+                updated_at: '2026-11-20T09:45:00Z'
+            pagination:
+              page: 1
+              pages: 1
+              per_page: 20
+              total: 1
+    log_export_policy_response:
+      description: A single log export policy.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - policy
+            properties:
+              policy:
+                $ref: '#/components/schemas/log_export_policy'
+          example:
+            policy:
+              uuid: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+              name: Production Droplet logs
+              destination_uuid: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+              resource_urns:
+                - do:droplet:12345
+              region: nyc1
+              enabled: true
+              created_at: '2026-11-20T09:45:00Z'
+              updated_at: '2026-11-20T09:45:00Z'
     list_notification_channels_response:
       description: A list of notification channels.
       headers:
@@ -126528,31 +129396,6 @@ components:
             id: forbidden
             message: You do not have permission to perform this action.
             request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
-    sandbox:
-      description: The response is a JSON object with a `sandbox` key holding the sandbox.
-      headers:
-        ratelimit-limit:
-          $ref: '#/components/headers/ratelimit-limit'
-        ratelimit-remaining:
-          $ref: '#/components/headers/ratelimit-remaining'
-        ratelimit-reset:
-          $ref: '#/components/headers/ratelimit-reset'
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              sandbox:
-                $ref: '#/components/schemas/sandbox'
-          examples:
-            Running Sandbox:
-              value:
-                sandbox:
-                  sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
-                  template: base
-                  state: SANDBOX_STATE_RUNNING
-                  size_slug: s-1vcpu-2gb
-                  created_at: '2026-11-20T12:00:00Z'
     sandbox_created:
       description: >-
         The sandbox was created and is running. `Location` is set to the new
@@ -126676,37 +129519,6 @@ components:
                     created_at: '2026-11-20T12:00:00Z'
                     updated_at: '2026-11-20T12:05:00Z'
                 next_page_token: ''
-    template:
-      description: A successful response with a single template.
-      headers:
-        ratelimit-limit:
-          $ref: '#/components/headers/ratelimit-limit'
-        ratelimit-remaining:
-          $ref: '#/components/headers/ratelimit-remaining'
-        ratelimit-reset:
-          $ref: '#/components/headers/ratelimit-reset'
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              template:
-                $ref: '#/components/schemas/template'
-          examples:
-            Template:
-              value:
-                template:
-                  template_id: 11111111-2222-4333-8444-555555555555
-                  name: my-custom-template
-                  status: TEMPLATE_STATUS_READY
-                  spec:
-                    base_template: coding-base
-                    image:
-                      registry: registry.digitalocean.com
-                      repository: my-team/my-image
-                      tag: v1
-                  created_at: '2026-11-20T12:00:00Z'
-                  updated_at: '2026-11-20T12:05:00Z'
     template_created:
       description: >-
         The template was accepted and a build was started. `Location` may be set
@@ -126745,6 +129557,37 @@ components:
                       tag: v1
                   created_at: '2026-11-20T12:00:00Z'
                   updated_at: '2026-11-20T12:00:00Z'
+    template:
+      description: A successful response with a single template.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              template:
+                $ref: '#/components/schemas/template'
+          examples:
+            Template:
+              value:
+                template:
+                  template_id: 11111111-2222-4333-8444-555555555555
+                  name: my-custom-template
+                  status: TEMPLATE_STATUS_READY
+                  spec:
+                    base_template: coding-base
+                    image:
+                      registry: registry.digitalocean.com
+                      repository: my-team/my-image
+                      tag: v1
+                  created_at: '2026-11-20T12:00:00Z'
+                  updated_at: '2026-11-20T12:05:00Z'
     errors_not_found-2:
       description: The requested sandbox or template was not found for your team.
       headers:
@@ -126848,6 +129691,124 @@ components:
                       tag: v1
                   created_at: '2026-11-20T12:00:00Z'
                   updated_at: '2026-11-20T12:05:00Z'
+    all_snapshots:
+      description: >-
+        The response is a JSON object with a `snapshots` array and an optional
+        `next_page_token` for cursor pagination.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              snapshots:
+                type: array
+                items:
+                  $ref: '#/components/schemas/snapshot'
+              next_page_token:
+                type: string
+                description: >-
+                  Pass this as `page_token` to get the next page. Empty on the
+                  last page.
+                example: ''
+          examples:
+            Snapshots Page:
+              value:
+                snapshots:
+                  - snapshot_id: 33333333-4444-4555-8666-777777777777
+                    sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+                    name: my-snapshot
+                    state: SNAPSHOT_STATE_COMPLETE
+                    size_bytes: '1073741824'
+                    created_at: '2026-11-20T12:00:00Z'
+                    ttl: 168h
+                next_page_token: ''
+    snapshot:
+      description: A successful response with a single snapshot.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              snapshot:
+                $ref: '#/components/schemas/snapshot'
+          examples:
+            Snapshot:
+              value:
+                snapshot:
+                  snapshot_id: 33333333-4444-4555-8666-777777777777
+                  sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+                  name: my-snapshot
+                  state: SNAPSHOT_STATE_COMPLETE
+                  size_bytes: '1073741824'
+                  created_at: '2026-11-20T12:00:00Z'
+                  ttl: 168h
+    sandbox:
+      description: The response is a JSON object with a `sandbox` key holding the sandbox.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              sandbox:
+                $ref: '#/components/schemas/sandbox'
+          examples:
+            Running Sandbox:
+              value:
+                sandbox:
+                  sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+                  template: base
+                  state: SANDBOX_STATE_RUNNING
+                  size_slug: s-1vcpu-2gb
+                  created_at: '2026-11-20T12:00:00Z'
+    snapshot_accepted:
+      description: >-
+        The snapshot was accepted and is being created. Its state is usually
+        `CREATING`. Poll retrieve until `COMPLETE` or `FAILED`.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              snapshot:
+                $ref: '#/components/schemas/snapshot'
+          examples:
+            Accepted Snapshot:
+              value:
+                snapshot:
+                  snapshot_id: 33333333-4444-4555-8666-777777777777
+                  sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+                  name: my-snapshot
+                  state: SNAPSHOT_STATE_CREATING
+                  created_at: '2026-11-20T12:00:00Z'
+                  ttl: 168h
     all_sandbox_commands:
       description: >-
         The response is a JSON object with a `commands` array of running
@@ -126946,6 +129907,337 @@ components:
               value:
                 result:
                   stdout: aGVsbG8K
+    sandbox_exec_stream:
+      description: >-
+        A streaming response of exec events. Each chunk is a JSON object with
+        either `result` (an exec event) or `error` (a stream transport error),
+        matching the grpc-gateway stream envelope.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              result:
+                $ref: '#/components/schemas/sandbox_exec_event'
+              error:
+                $ref: '#/components/schemas/stream_error'
+          examples:
+            Started Event:
+              value:
+                result:
+                  started:
+                    exec_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+            Stdout Event:
+              value:
+                result:
+                  stdout: aGVsbG8K
+    sandbox_exec_resized:
+      description: The PTY was resized.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+    sandbox_exec_stdin_written:
+      description: Stdin bytes were accepted.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              offset:
+                type: string
+                format: int64
+                description: >-
+                  Bytes the guest has accepted after this write. Encoded as a
+                  string per protobuf JSON.
+                example: '6'
+          examples:
+            Stdin Written:
+              value:
+                offset: '6'
+    file_content-2:
+      description: >-
+        The raw payload (`application/octet-stream`), followed by a 73-byte
+        integrity footer: `DOWSSHA1` (8 bytes), the 64-character lowercase hex
+        SHA-256 of the payload, and a newline. Strip the footer before you save
+        the payload. Headers: `X-Workspace-Is-Archive` is `"true"` when the
+        payload is a tar archive. `X-Workspace-Size-Bytes` is the payload size
+        in bytes as a progress hint; it is not `Content-Length` and does not
+        count the footer.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+        X-Workspace-Is-Archive:
+          schema:
+            type: string
+          description: '`"true"` when the payload is a tar archive.'
+          example: 'false'
+        X-Workspace-Size-Bytes:
+          schema:
+            type: string
+          description: Payload size in bytes as a progress hint (excludes the footer).
+          example: '12'
+      content:
+        application/octet-stream:
+          schema:
+            type: string
+            format: binary
+    errors_payload_too_large-2:
+      description: The request body is larger than 50 MiB.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error-2'
+          example:
+            id: payload_too_large
+            message: The body is larger than 50 MiB.
+            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+    errors_service_unavailable:
+      description: Too many transfers are in progress. Retry later.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error-2'
+          example:
+            id: service_unavailable
+            message: Too many transfers are in progress. Retry later.
+            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+    file_exists:
+      description: >-
+        Whether the path exists. A missing path answers `200` with `exists`
+        false (omitted from the JSON body, so `{}` means the path does not
+        exist). `404` means the sandbox was not found.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              exists:
+                type: boolean
+                description: >-
+                  True when a file, directory, or symlink exists at `path`.
+                  Omitted when false.
+                example: true
+          examples:
+            Exists:
+              value:
+                exists: true
+            Missing:
+              value: {}
+    file_info-2:
+      description: File, directory, or symlink metadata at the requested path.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              entry:
+                $ref: '#/components/schemas/file_entry'
+          examples:
+            File Info:
+              value:
+                entry:
+                  name: hello.txt
+                  type: FILE_ENTRY_TYPE_FILE
+                  path: /workspace/hello.txt
+                  size: '12'
+                  mode: 420
+                  permissions: '-rw-r--r--'
+                  owner: user
+                  group: user
+                  modified_time: '2026-03-25T12:00:00Z'
+    file_list:
+      description: The entries under the requested directory.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              entries:
+                type: array
+                items:
+                  $ref: '#/components/schemas/file_entry'
+          examples:
+            Directory Listing:
+              value:
+                entries:
+                  - name: hello.txt
+                    type: FILE_ENTRY_TYPE_FILE
+                    path: /workspace/hello.txt
+                    size: '12'
+                    mode: 420
+                    permissions: '-rw-r--r--'
+                    owner: user
+                    group: user
+                    modified_time: '2026-03-25T12:00:00Z'
+    file_directory_created:
+      description: >-
+        The directory at `path`, whether it was created or already existed.
+        `created` is false (and omitted) when the directory already existed.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              created:
+                type: boolean
+                description: False when the directory already existed. Omitted when false.
+                example: true
+              entry:
+                $ref: '#/components/schemas/file_entry'
+          examples:
+            Created:
+              value:
+                created: true
+                entry:
+                  name: outdir
+                  type: FILE_ENTRY_TYPE_DIRECTORY
+                  path: /workspace/outdir
+                  size: '0'
+                  mode: 493
+                  permissions: drwxr-xr-x
+                  owner: user
+                  group: user
+                  modified_time: '2026-03-25T12:00:00Z'
+    file_moved:
+      description: The entry at its new path.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              entry:
+                $ref: '#/components/schemas/file_entry'
+          examples:
+            Moved:
+              value:
+                entry:
+                  name: new.txt
+                  type: FILE_ENTRY_TYPE_FILE
+                  path: /workspace/new.txt
+                  size: '12'
+                  mode: 420
+                  permissions: '-rw-r--r--'
+                  owner: user
+                  group: user
+                  modified_time: '2026-03-25T12:00:00Z'
+    file_removed:
+      description: The path was removed, or it did not exist.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+    file_uploaded:
+      description: The file was written.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              path:
+                type: string
+                description: The absolute path the file was written to.
+                example: /workspace/hello.txt
+              bytes_written:
+                type: string
+                format: int64
+                description: >-
+                  The number of bytes written. Encoded as a string per protobuf
+                  JSON.
+                example: '12'
+          examples:
+            Uploaded:
+              value:
+                path: /workspace/hello.txt
+                bytes_written: '12'
     scans:
       description: >-
         The response will be a JSON object with a key called `scans`. This will

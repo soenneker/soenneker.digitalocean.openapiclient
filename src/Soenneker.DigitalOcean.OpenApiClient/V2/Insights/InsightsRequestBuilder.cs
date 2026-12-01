@@ -5,6 +5,7 @@ using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Insights.AlertInstances;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Insights.AlertRules;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Insights.Dashboards;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Insights.LogExport;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Insights.NotificationChannels;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Insights.Query;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Insights.Resources;
@@ -34,6 +35,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Insights
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Insights.Dashboards.DashboardsRequestBuilder Dashboards
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Insights.Dashboards.DashboardsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The logExport property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Insights.LogExport.LogExportRequestBuilder LogExport
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Insights.LogExport.LogExportRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The notificationChannels property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Insights.NotificationChannels.NotificationChannelsRequestBuilder NotificationChannels
