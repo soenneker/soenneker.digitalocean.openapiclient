@@ -22,6 +22,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("allow_internet_access") is { } nullNodeAllowInternetAccess && nullNodeAllowInternetAccess.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AllowInternetAccess = null;
             if (parseNode.GetChildNode("env_vars") is null) { _explicitNullValueEnvVars = default!; _explicitNullProperties?.Remove("env_vars"); }
             else if (parseNode.GetChildNode("env_vars") is { } nullNodeEnvVars && nullNodeEnvVars.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) EnvVars = null;
+            if (parseNode.GetChildNode("network") is null) { _explicitNullValueNetwork = default!; _explicitNullProperties?.Remove("network"); }
+            else if (parseNode.GetChildNode("network") is { } nullNodeNetwork && nullNodeNetwork.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Network = null;
+            if (parseNode.GetChildNode("restore_from_snapshot_id") is null) { _explicitNullValueRestoreFromSnapshotId = default!; _explicitNullProperties?.Remove("restore_from_snapshot_id"); }
+            else if (parseNode.GetChildNode("restore_from_snapshot_id") is { } nullNodeRestoreFromSnapshotId && nullNodeRestoreFromSnapshotId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RestoreFromSnapshotId = null;
             if (parseNode.GetChildNode("size_slug") is null) { _explicitNullValueSizeSlug = default!; _explicitNullProperties?.Remove("size_slug"); }
             else if (parseNode.GetChildNode("size_slug") is { } nullNodeSizeSlug && nullNodeSizeSlug.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) SizeSlug = null;
             if (parseNode.GetChildNode("template") is null) { _explicitNullValueTemplate = default!; _explicitNullProperties?.Remove("template"); }
@@ -30,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Let the sandbox reach the internet. When unset or true, egress is unrestricted. When false, the sandbox can reach only the platform file-transfer host. Allow-lists of hosts and IPs are not part of this contract yet.</summary>
+        /// <summary>Let the sandbox reach the internet. When unset or true and `network` is omitted, egress is unrestricted. When false and `network` is omitted, the sandbox can reach only the platform file-transfer host. It cannot be false when `network.allow_hosts`, `network.allow_ips`, or `network.vpc_uuid` is set.</summary>
         public bool? AllowInternetAccess { get => _explicitNullValueAllowInternetAccess; set { _explicitNullValueAllowInternetAccess = value; AdditionalData?.Remove("allow_internet_access"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("allow_internet_access"); else _explicitNullProperties?.Remove("allow_internet_access"); } }
         private bool? _explicitNullValueAllowInternetAccess = default!;
         /// <summary>Environment variables for the sandbox. The values are secrets.</summary>
@@ -42,6 +46,26 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty EnvVars { get => _explicitNullValueEnvVars; set { _explicitNullValueEnvVars = value; AdditionalData?.Remove("env_vars"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("env_vars"); else _explicitNullProperties?.Remove("env_vars"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty _explicitNullValueEnvVars = default!;
+#endif
+        /// <summary>Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork? Network { get => _explicitNullValueNetwork; set { _explicitNullValueNetwork = value; AdditionalData?.Remove("network"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("network"); else _explicitNullProperties?.Remove("network"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork? _explicitNullValueNetwork = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork Network { get => _explicitNullValueNetwork; set { _explicitNullValueNetwork = value; AdditionalData?.Remove("network"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("network"); else _explicitNullProperties?.Remove("network"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork _explicitNullValueNetwork = default!;
+#endif
+        /// <summary>Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `size_slug` must match the snapshot&apos;s source sandbox. `env_vars` must be empty: the snapshot keeps its environment.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? RestoreFromSnapshotId { get => _explicitNullValueRestoreFromSnapshotId; set { _explicitNullValueRestoreFromSnapshotId = value; AdditionalData?.Remove("restore_from_snapshot_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("restore_from_snapshot_id"); else _explicitNullProperties?.Remove("restore_from_snapshot_id"); } }
+        private string? _explicitNullValueRestoreFromSnapshotId = default!;
+#nullable restore
+#else
+        public string RestoreFromSnapshotId { get => _explicitNullValueRestoreFromSnapshotId; set { _explicitNullValueRestoreFromSnapshotId = value; AdditionalData?.Remove("restore_from_snapshot_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("restore_from_snapshot_id"); else _explicitNullProperties?.Remove("restore_from_snapshot_id"); } }
+        private string _explicitNullValueRestoreFromSnapshotId = default!;
 #endif
         /// <summary>The size of the sandbox, as a size slug. It must be an enabled size.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -86,10 +110,12 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(4)
+            return new Dictionary<string, Action<IParseNode>>(6)
             {
                 { "allow_internet_access", n => { AllowInternetAccess = n.GetBoolValue(); } },
                 { "env_vars", n => { EnvVars = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty.CreateFromDiscriminatorValue); } },
+                { "network", n => { Network = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork.CreateFromDiscriminatorValue); } },
+                { "restore_from_snapshot_id", n => { RestoreFromSnapshotId = n.GetStringValue(); } },
                 { "size_slug", n => { SizeSlug = n.GetStringValue(); } },
                 { "template", n => { Template = n.GetStringValue(); } },
             };
@@ -103,6 +129,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("allow_internet_access", AllowInternetAccess);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty>("env_vars", EnvVars);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork>("network", Network);
+            writer.WriteStringValue("restore_from_snapshot_id", RestoreFromSnapshotId);
             writer.WriteStringValue("size_slug", SizeSlug);
             writer.WriteStringValue("template", Template);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
