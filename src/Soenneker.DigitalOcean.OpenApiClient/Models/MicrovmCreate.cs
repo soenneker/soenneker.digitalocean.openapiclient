@@ -22,8 +22,12 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("auto_pause") is { } nullNodeAutoPause && nullNodeAutoPause.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AutoPause = null;
             if (parseNode.GetChildNode("auto_resume") is null) { _explicitNullValueAutoResume = default!; _explicitNullProperties?.Remove("auto_resume"); }
             else if (parseNode.GetChildNode("auto_resume") is { } nullNodeAutoResume && nullNodeAutoResume.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AutoResume = null;
+            if (parseNode.GetChildNode("command") is null) { _explicitNullValueCommand = default!; _explicitNullProperties?.Remove("command"); }
+            else if (parseNode.GetChildNode("command") is { } nullNodeCommand && nullNodeCommand.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Command = null;
             if (parseNode.GetChildNode("egress_policy") is null) { _explicitNullValueEgressPolicy = default!; _explicitNullProperties?.Remove("egress_policy"); }
             else if (parseNode.GetChildNode("egress_policy") is { } nullNodeEgressPolicy && nullNodeEgressPolicy.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) EgressPolicy = null;
+            if (parseNode.GetChildNode("entrypoint") is null) { _explicitNullValueEntrypoint = default!; _explicitNullProperties?.Remove("entrypoint"); }
+            else if (parseNode.GetChildNode("entrypoint") is { } nullNodeEntrypoint && nullNodeEntrypoint.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Entrypoint = null;
             if (parseNode.GetChildNode("environment") is null) { _explicitNullValueEnvironment = default!; _explicitNullProperties?.Remove("environment"); }
             else if (parseNode.GetChildNode("environment") is { } nullNodeEnvironment && nullNodeEnvironment.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Environment = null;
             if (parseNode.GetChildNode("http_port") is null) { _explicitNullValueHttpPort = default!; _explicitNullProperties?.Remove("http_port"); }
@@ -67,6 +71,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Whether an HTTP request, command, or console session resumes the MicroVM when it is paused. Set to `false` to require a manual resume.</summary>
         public bool? AutoResume { get => _explicitNullValueAutoResume; set { _explicitNullValueAutoResume = value; AdditionalData?.Remove("auto_resume"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("auto_resume"); else _explicitNullProperties?.Remove("auto_resume"); } }
         private bool? _explicitNullValueAutoResume = default!;
+        /// <summary>Replaces the container image&apos;s `CMD`, the arguments passed to the entrypoint. Set it alone to keep the image&apos;s `ENTRYPOINT`. Follows the same rules and limits as `entrypoint`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? Command { get => _explicitNullValueCommand; set { _explicitNullValueCommand = value; AdditionalData?.Remove("command"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("command"); else _explicitNullProperties?.Remove("command"); } }
+        private List<string>? _explicitNullValueCommand = default!;
+#nullable restore
+#else
+        public List<string> Command { get => _explicitNullValueCommand; set { _explicitNullValueCommand = value; AdditionalData?.Remove("command"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("command"); else _explicitNullProperties?.Remove("command"); } }
+        private List<string> _explicitNullValueCommand = default!;
+#endif
         /// <summary>An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image are allowed automatically. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -76,6 +90,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmEgressPolicy EgressPolicy { get => _explicitNullValueEgressPolicy; set { _explicitNullValueEgressPolicy = value; AdditionalData?.Remove("egress_policy"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("egress_policy"); else _explicitNullProperties?.Remove("egress_policy"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmEgressPolicy _explicitNullValueEgressPolicy = default!;
+#endif
+        /// <summary>Replaces the container image&apos;s `ENTRYPOINT`. Only valid with `source.oci_ref` and fixed at create. Rejected with `source.checkpoint_id`, because a restored MicroVM keeps its origin&apos;s entrypoint. Setting `entrypoint` without `command` also drops the image&apos;s `CMD`, as with `docker run --entrypoint`. Up to 128 non-empty elements, each up to 4096 bytes and 64 KiB in total. Not returned in responses. Do not put secrets here; use `environment` instead.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? Entrypoint { get => _explicitNullValueEntrypoint; set { _explicitNullValueEntrypoint = value; AdditionalData?.Remove("entrypoint"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("entrypoint"); else _explicitNullProperties?.Remove("entrypoint"); } }
+        private List<string>? _explicitNullValueEntrypoint = default!;
+#nullable restore
+#else
+        public List<string> Entrypoint { get => _explicitNullValueEntrypoint; set { _explicitNullValueEntrypoint = value; AdditionalData?.Remove("entrypoint"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("entrypoint"); else _explicitNullProperties?.Remove("entrypoint"); } }
+        private List<string> _explicitNullValueEntrypoint = default!;
 #endif
         /// <summary>Environment variables passed into the MicroVM at boot, as key and value pairs. Not returned in responses.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -191,11 +215,13 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(16)
+            return new Dictionary<string, Action<IParseNode>>(18)
             {
                 { "auto_pause", n => { AutoPause = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmAutoPause>(global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmAutoPause.CreateFromDiscriminatorValue); } },
                 { "auto_resume", n => { AutoResume = n.GetBoolValue(); } },
+                { "command", n => { Command = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "egress_policy", n => { EgressPolicy = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmEgressPolicy>(global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmEgressPolicy.CreateFromDiscriminatorValue); } },
+                { "entrypoint", n => { Entrypoint = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "environment", n => { Environment = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmCreateEnvironmentProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmCreateEnvironmentProperty.CreateFromDiscriminatorValue); } },
                 { "http_port", n => { HttpPort = n.GetIntValue(); } },
                 { "http_protocol", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmCreateHttpProtocol>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueHttpProtocol = default; _explicitNullProperties?.Remove("http_protocol"); AdditionalData["http_protocol"] = unknown; } else { HttpProtocol = parsed; AdditionalData.Remove("http_protocol"); } } },
@@ -220,7 +246,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmAutoPause>("auto_pause", AutoPause);
             writer.WriteBoolValue("auto_resume", AutoResume);
+            writer.WriteCollectionOfPrimitiveValues<string>("command", Command);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmEgressPolicy>("egress_policy", EgressPolicy);
+            writer.WriteCollectionOfPrimitiveValues<string>("entrypoint", Entrypoint);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmCreateEnvironmentProperty>("environment", Environment);
             writer.WriteIntValue("http_port", HttpPort);
             writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmCreateHttpProtocol>("http_protocol", HttpProtocol);

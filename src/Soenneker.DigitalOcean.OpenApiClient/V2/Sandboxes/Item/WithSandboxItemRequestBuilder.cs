@@ -7,8 +7,10 @@ using Soenneker.DigitalOcean.OpenApiClient.Models;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Pause;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Resume;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Rollback;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Snapshots;
 using System.Collections.Generic;
 using System.IO;
@@ -38,6 +40,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.FilesRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The fork property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork.ForkRequestBuilder Fork
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork.ForkRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The pause property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Pause.PauseRequestBuilder Pause
         {
@@ -47,6 +54,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Resume.ResumeRequestBuilder Resume
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Resume.ResumeRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The rollback property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Rollback.RollbackRequestBuilder Rollback
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Rollback.RollbackRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The snapshots property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Snapshots.SnapshotsRequestBuilder Snapshots

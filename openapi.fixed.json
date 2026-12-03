@@ -43557,6 +43557,27 @@
                     ]
                   }
                 },
+                "With an Entrypoint and Command": {
+                  "value": {
+                    "name": "example-custom-command",
+                    "region": "mkc1",
+                    "size": {
+                      "cpu": 1,
+                      "memory": 2048
+                    },
+                    "source": {
+                      "oci_ref": "docker.io/library/nginx:latest"
+                    },
+                    "http_port": 80,
+                    "entrypoint": [
+                      "/bin/sh",
+                      "-c"
+                    ],
+                    "command": [
+                      "exec nginx -g \u0027daemon off;\u0027"
+                    ]
+                  }
+                },
                 "From a Checkpoint": {
                   "value": {
                     "name": "example-from-checkpoint",
@@ -56625,6 +56646,356 @@
           {
             "lang": "cURL",
             "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/resume\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/fork": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Fork a Sandbox",
+        "description": "Start \u0060count\u0060 new sandboxes from the current state of a ready or paused\nsandbox. Each fork starts from a snapshot, named by \u0060snapshot_id\u0060 on every\nfork. The snapshot is yours: it counts against your snapshot quota until you\ndelete it like any snapshot, and deleting it does not affect the forks. A\nfork request that starts no sandbox leaves no snapshot.\n\nRetries create new forks: there is no idempotency key. \u0060count\u0060 is 1 to 4.\nThe response is \u0060201\u0060 when at least one fork started; a fork that failed to\nstart is an \u0060error\u0060 entry in its position in \u0060forks\u0060.\n\nThe source sandbox must be ready or paused, must not be locked, must not\nhave a workspace, and must have a network that can be copied to the forks. A sandbox that was not created through this API is\nreported as not found.\n",
+        "operationId": "SandboxesPostFork",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxFork"
+              },
+              "examples": {
+                "Fork Twice": {
+                  "value": {
+                    "count": 2
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/sandbox_forked"
+          },
+          "400": {
+            "description": "The request is invalid, for example \u0060count\u0060 is missing or outside 1 to 4.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                },
+                "example": {
+                  "id": "bad_request",
+                  "message": "count must be between 1 and 4.",
+                  "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "description": "The sandbox cannot be forked in its current state: it is not ready or paused, is locked, has a workspace, or its network cannot be copied to the forks.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                },
+                "example": {
+                  "id": "conflict",
+                  "message": "The sandbox cannot be forked in its current state.",
+                  "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests_team_limit"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          },
+          "200": {
+            "description": "At least one fork started. The response is a JSON object with a \u0060forks\u0060 array: one entry per requested fork, in order. Check each entry for an \u0060error\u0060.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxForkedResponse"
+                },
+                "examples": {
+                  "Two Forks, One Started": {
+                    "value": {
+                      "forks": [
+                        {
+                          "sandbox": {
+                            "sandbox_id": "02b1f02b-e984-7a4e-bf7b-6ee7340cf73b",
+                            "state": "SANDBOX_STATE_RUNNING",
+                            "size_slug": "s-1vcpu-2gb",
+                            "created_at": "2026-11-20T12:00:00Z",
+                            "snapshot_id": "33333333-4444-4555-8666-777777777777"
+                          }
+                        },
+                        {
+                          "error": {
+                            "id": "too_many_requests",
+                            "message": "The team is at its sandbox limit."
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "x-client-success-response-status": "201"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:read",
+              "sandbox:update",
+              "sandbox:create"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022count\u0022:2}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/fork\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/sandboxes/{sandboxId}/rollback": {
+      "post": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Roll Back a Sandbox",
+        "description": "Restore a ready or paused sandbox to one of its own \u0060COMPLETE\u0060 snapshots.\nThe sandbox keeps its ID and is running when the call returns. The boot disk\nand memory come from the snapshot; environment variables are the sandbox\u0027s\ncurrent ones. Running commands end and in-flight file transfers are\ncancelled. A sandbox with a workspace cannot be rolled back.\n",
+        "operationId": "SandboxesPostRollback",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxRollback"
+              },
+              "examples": {
+                "Roll Back to a Snapshot": {
+                  "value": {
+                    "snapshot_id": "33333333-4444-4555-8666-777777777777"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/sandbox"
+          },
+          "400": {
+            "description": "The sandbox cannot be rolled back in its current state, or the snapshot cannot be used (not \u0060COMPLETE\u0060, expired, or taken from another sandbox).",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                },
+                "example": {
+                  "id": "bad_request",
+                  "message": "snapshot was not taken from this sandbox",
+                  "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "description": "Sandbox or snapshot not found for your team.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                },
+                "example": {
+                  "id": "not_found",
+                  "message": "snapshot not found",
+                  "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another operation on the sandbox is in progress. Retry after it completes.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                },
+                "example": {
+                  "id": "conflict",
+                  "message": "Another operation on the sandbox is in progress.",
+                  "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "503": {
+            "description": "The sandbox cannot be rolled back right now, for example while an earlier rollback is being cleaned up. Retry later.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                },
+                "example": {
+                  "id": "service_unavailable",
+                  "message": "rollback is temporarily unavailable for this sandbox; retry",
+                  "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022snapshot_id\u0022:\u002233333333-4444-4555-8666-777777777777\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/rollback\u0022"
           }
         ]
       }
@@ -101636,6 +102007,33 @@
           "environment": {
             "$ref": "#/components/schemas/MicrovmCreateEnvironmentProperty"
           },
+          "entrypoint": {
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Replaces the container image\u0027s \u0060ENTRYPOINT\u0060. Only valid with \u0060source.oci_ref\u0060 and fixed at create. Rejected with \u0060source.checkpoint_id\u0060, because a restored MicroVM keeps its origin\u0027s entrypoint. Setting \u0060entrypoint\u0060 without \u0060command\u0060 also drops the image\u0027s \u0060CMD\u0060, as with \u0060docker run --entrypoint\u0060. Up to 128 non-empty elements, each up to 4096 bytes and 64 KiB in total. Not returned in responses. Do not put secrets here; use \u0060environment\u0060 instead.",
+            "example": [
+              "/bin/sh",
+              "-c"
+            ]
+          },
+          "command": {
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Replaces the container image\u0027s \u0060CMD\u0060, the arguments passed to the entrypoint. Set it alone to keep the image\u0027s \u0060ENTRYPOINT\u0060. Follows the same rules and limits as \u0060entrypoint\u0060.",
+            "example": [
+              "exec nginx -g \u0027daemon off;\u0027"
+            ]
+          },
           "tags": {
             "type": "array",
             "items": {
@@ -104750,6 +105148,104 @@
           }
         },
         "description": "A snapshot of a sandbox."
+      },
+      "SandboxFork": {
+        "required": [
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer",
+            "description": "How many forks to start, 1 to 4.",
+            "format": "int32",
+            "example": 2
+          }
+        },
+        "description": "The body of a fork request."
+      },
+      "ForkedSandbox": {
+        "required": [
+          "sandbox_id",
+          "state",
+          "snapshot_id"
+        ],
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "description": "The ID of the new sandbox.",
+            "readOnly": true,
+            "example": "02b1f02b-e984-7a4e-bf7b-6ee7340cf73b"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SandboxState"
+          },
+          "size_slug": {
+            "type": "string",
+            "description": "The size of the new sandbox, as a size slug.",
+            "readOnly": true,
+            "example": "s-1vcpu-2gb"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The time the new sandbox was created, in ISO 8601 format.",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2026-11-20T12:00:00Z"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "description": "The snapshot every fork of this request started from. You own it: it counts against your snapshot quota until you delete it like any snapshot, and deleting it does not affect the forks.",
+            "readOnly": true,
+            "example": "33333333-4444-4555-8666-777777777777"
+          }
+        },
+        "description": "A sandbox that a fork started. It is shown once, when the fork starts. Read the sandbox itself with retrieve a sandbox."
+      },
+      "SandboxForkError": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A short, stable ID for the error: \u0060too_many_requests\u0060, \u0060not_found\u0060, \u0060conflict\u0060, \u0060timeout\u0060 or \u0060internal\u0060.",
+            "example": "too_many_requests"
+          },
+          "message": {
+            "type": "string",
+            "description": "A message that explains the error.",
+            "example": "The team is at its sandbox limit."
+          }
+        },
+        "description": "Why one fork did not start. It has the same \u0060id\u0060 and \u0060message\u0060 as an error body."
+      },
+      "SandboxForkResult": {
+        "type": "object",
+        "properties": {
+          "sandbox": {
+            "$ref": "#/components/schemas/ForkedSandbox"
+          },
+          "error": {
+            "$ref": "#/components/schemas/SandboxForkError"
+          }
+        },
+        "description": "The outcome of one fork: the new sandbox, or why it did not start. Exactly one of \u0060sandbox\u0060 and \u0060error\u0060 is set."
+      },
+      "SandboxRollback": {
+        "required": [
+          "snapshot_id"
+        ],
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "description": "The ID of a \u0060COMPLETE\u0060 snapshot taken from this sandbox.",
+            "example": "33333333-4444-4555-8666-777777777777"
+          }
+        },
+        "description": "The body of a rollback request."
       },
       "SnapshotCreate": {
         "type": "object",
@@ -124912,6 +125408,18 @@
         "properties": {
           "sandbox": {
             "$ref": "#/components/schemas/Sandbox"
+          }
+        }
+      },
+      "SandboxForkedResponse": {
+        "type": "object",
+        "properties": {
+          "forks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SandboxForkResult"
+            },
+            "description": "One entry per requested fork, in order. Each entry is a sandbox or an error."
           }
         }
       },
@@ -167685,6 +168193,50 @@
           }
         }
       },
+      "sandbox_forked": {
+        "description": "At least one fork started. The response is a JSON object with a \u0060forks\u0060 array: one entry per requested fork, in order. Check each entry for an \u0060error\u0060.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SandboxForkedResponse"
+            },
+            "examples": {
+              "Two Forks, One Started": {
+                "value": {
+                  "forks": [
+                    {
+                      "sandbox": {
+                        "sandbox_id": "02b1f02b-e984-7a4e-bf7b-6ee7340cf73b",
+                        "state": "SANDBOX_STATE_RUNNING",
+                        "size_slug": "s-1vcpu-2gb",
+                        "created_at": "2026-11-20T12:00:00Z",
+                        "snapshot_id": "33333333-4444-4555-8666-777777777777"
+                      }
+                    },
+                    {
+                      "error": {
+                        "id": "too_many_requests",
+                        "message": "The team is at its sandbox limit."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "snapshot_accepted": {
         "description": "The snapshot was accepted and is being created. Its state is usually \u0060CREATING\u0060. Poll retrieve until \u0060COMPLETE\u0060 or \u0060FAILED\u0060.",
         "headers": {
@@ -181479,7 +182031,7 @@
     },
     {
       "name": "Sandboxes",
-      "description": "Sandboxes are isolated microVMs that run your code. By sending requests\nto the \u0060/v2/sandboxes\u0060 endpoints, you can create, list, retrieve, pause,\nresume, and delete sandboxes; start, list, signal, write stdin to, and\nattach to commands inside a sandbox; start exec sessions with streaming\noutput, resize, and stdin; upload, download, list, and manage files;\ncreate, list, update, and delete team custom templates and poll their\nbuilds; and create, list, retrieve, and delete sandbox snapshots."
+      "description": "Sandboxes are isolated microVMs that run your code. By sending requests\nto the \u0060/v2/sandboxes\u0060 endpoints, you can create, list, retrieve, pause,\nresume, fork, roll back, and delete sandboxes; start, list, signal,\nwrite stdin to, and attach to commands inside a sandbox; start exec\nsessions with streaming output, resize, and stdin; upload, download,\nlist, and manage files;\ncreate, list, update, and delete team custom templates and poll their\nbuilds; and create, list, retrieve, and delete sandbox snapshots."
     },
     {
       "name": "Security",
