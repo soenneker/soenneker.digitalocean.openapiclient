@@ -18592,7 +18592,7 @@
             }
           },
           "409": {
-            "description": "The team\u0027s workspace count or total size limit is reached, or a create with this Idempotency-Key is still in progress or created a workspace that is being deleted.",
+            "description": "Branch on the error \u0060id\u0060. Permanent until the team frees capacity: \u0060workspace_quota_exceeded\u0060 (the team\u0027s workspace count or total size limit is reached; the message says which). Transient, retry in a moment with the same Idempotency-Key: \u0060idempotency_in_progress\u0060 (the first request with this key is still running) or \u0060idempotency_resource_deleting\u0060 (the key belongs to a workspace that is being deleted).",
             "headers": {
               "ratelimit-limit": {
                 "$ref": "#/components/headers/ratelimit-limit"
@@ -18613,7 +18613,7 @@
             }
           },
           "422": {
-            "description": "The Idempotency-Key was already used with a different body.",
+            "description": "\u0060idempotency_key_reused\u0060: the Idempotency-Key was already used with a different body. Permanent for this key; send the new request with a new key.",
             "headers": {
               "ratelimit-limit": {
                 "$ref": "#/components/headers/ratelimit-limit"
