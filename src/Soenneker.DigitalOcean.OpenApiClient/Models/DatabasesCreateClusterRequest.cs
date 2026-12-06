@@ -17,8 +17,6 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         public virtual void CaptureExplicitNulls(global::Microsoft.Kiota.Abstractions.Serialization.IParseNode parseNode)
         {
-            if (parseNode.GetChildNode("autoscale") is null) { _explicitNullValueAutoscale = default!; _explicitNullProperties?.Remove("autoscale"); }
-            else if (parseNode.GetChildNode("autoscale") is { } nullNodeAutoscale && nullNodeAutoscale.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Autoscale = null;
             if (parseNode.GetChildNode("backup_restore") is null) { _explicitNullValueBackupRestore = default!; _explicitNullProperties?.Remove("backup_restore"); }
             else if (parseNode.GetChildNode("backup_restore") is { } nullNodeBackupRestore && nullNodeBackupRestore.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) BackupRestore = null;
             if (parseNode.GetChildNode("do_settings") is null) { _explicitNullValueDoSettings = default!; _explicitNullProperties?.Remove("do_settings"); }
@@ -39,6 +37,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("rules") is { } nullNodeRules && nullNodeRules.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Rules = null;
             if (parseNode.GetChildNode("size") is null) { _explicitNullValueSize = default!; _explicitNullProperties?.Remove("size"); }
             else if (parseNode.GetChildNode("size") is { } nullNodeSize && nullNodeSize.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Size = null;
+            if (parseNode.GetChildNode("storage_autoscale") is null) { _explicitNullValueStorageAutoscale = default!; _explicitNullProperties?.Remove("storage_autoscale"); }
+            else if (parseNode.GetChildNode("storage_autoscale") is { } nullNodeStorageAutoscale && nullNodeStorageAutoscale.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) StorageAutoscale = null;
             if (parseNode.GetChildNode("storage_size_mib") is null) { _explicitNullValueStorageSizeMib = default!; _explicitNullProperties?.Remove("storage_size_mib"); }
             else if (parseNode.GetChildNode("storage_size_mib") is { } nullNodeStorageSizeMib && nullNodeStorageSizeMib.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) StorageSizeMib = null;
             if (parseNode.GetChildNode("tags") is null) { _explicitNullValueTags = default!; _explicitNullProperties?.Remove("tags"); }
@@ -49,15 +49,13 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Autoscaling configuration for the database cluster. Currently only supports storage autoscaling. If null, autoscaling is not configured for the cluster.</summary>
+        /// <summary>Autoscaling configuration for the database cluster. Currently only supports storage autoscaling. If null, autoscaling is not configured for the cluster. To configure storage autoscaling when creating a cluster, use `storage_autoscale`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterAutoscale? Autoscale { get => _explicitNullValueAutoscale; set { _explicitNullValueAutoscale = value; AdditionalData?.Remove("autoscale"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("autoscale"); else _explicitNullProperties?.Remove("autoscale"); } }
-        private global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterAutoscale? _explicitNullValueAutoscale = default!;
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterAutoscale? Autoscale { get; private set; }
 #nullable restore
 #else
-        public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterAutoscale Autoscale { get => _explicitNullValueAutoscale; set { _explicitNullValueAutoscale = value; AdditionalData?.Remove("autoscale"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("autoscale"); else _explicitNullProperties?.Remove("autoscale"); } }
-        private global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterAutoscale _explicitNullValueAutoscale = default!;
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterAutoscale Autoscale { get; private set; }
 #endif
         /// <summary>The backup_restore property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -216,6 +214,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #endif
         /// <summary>A string representing the current status of the database cluster.</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStatus? Status { get; private set; }
+        /// <summary>Storage autoscaling configuration to apply when creating the cluster. If omitted, storage autoscaling is not configured, except on Advanced Edition clusters (the `advanced_pg` and `advanced_mysql` engines), where it is enabled with an 80% threshold and 10 GiB increments. Responses return the configuration in `autoscale`. To change the configuration of an existing cluster, send a PUT request to `/v2/databases/$DATABASE_ID/autoscale`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStorageAutoscale? StorageAutoscale { get => _explicitNullValueStorageAutoscale; set { _explicitNullValueStorageAutoscale = value; AdditionalData?.Remove("storage_autoscale"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("storage_autoscale"); else _explicitNullProperties?.Remove("storage_autoscale"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStorageAutoscale? _explicitNullValueStorageAutoscale = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStorageAutoscale StorageAutoscale { get => _explicitNullValueStorageAutoscale; set { _explicitNullValueStorageAutoscale = value; AdditionalData?.Remove("storage_autoscale"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("storage_autoscale"); else _explicitNullProperties?.Remove("storage_autoscale"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStorageAutoscale _explicitNullValueStorageAutoscale = default!;
+#endif
         /// <summary>Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the &apos;size&apos; and any previously added additional storage.</summary>
         public int? StorageSizeMib { get => _explicitNullValueStorageSizeMib; set { _explicitNullValueStorageSizeMib = value; AdditionalData?.Remove("storage_size_mib"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("storage_size_mib"); else _explicitNullProperties?.Remove("storage_size_mib"); } }
         private int? _explicitNullValueStorageSizeMib = default!;
@@ -294,7 +302,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(30)
+            return new Dictionary<string, Action<IParseNode>>(31)
             {
                 { "autoscale", n => { Autoscale = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterAutoscale>(global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterAutoscale.CreateFromDiscriminatorValue); } },
                 { "backup_restore", n => { BackupRestore = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseBackup>(global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseBackup.CreateFromDiscriminatorValue); } },
@@ -319,6 +327,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "standby_connection", n => { StandbyConnection = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStandbyConnection>(global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStandbyConnection.CreateFromDiscriminatorValue); } },
                 { "standby_private_connection", n => { StandbyPrivateConnection = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStandbyPrivateConnection>(global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStandbyPrivateConnection.CreateFromDiscriminatorValue); } },
                 { "status", n => { Status = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStatus>(); } },
+                { "storage_autoscale", n => { StorageAutoscale = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStorageAutoscale>(global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStorageAutoscale.CreateFromDiscriminatorValue); } },
                 { "storage_size_mib", n => { StorageSizeMib = n.GetIntValue(); } },
                 { "tags", n => { Tags = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "ui_connection", n => { UiConnection = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterUiConnection>(global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterUiConnection.CreateFromDiscriminatorValue); } },
@@ -335,7 +344,6 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterAutoscale>("autoscale", Autoscale);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseBackup>("backup_restore", BackupRestore);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterDoSettings>("do_settings", DoSettings);
             writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterEngine>("engine", Engine);
@@ -346,6 +354,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteStringValue("region", Region);
             writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.FirewallRule>("rules", Rules);
             writer.WriteStringValue("size", Size);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterStorageAutoscale>("storage_autoscale", StorageAutoscale);
             writer.WriteIntValue("storage_size_mib", StorageSizeMib);
             writer.WriteCollectionOfPrimitiveValues<string>("tags", Tags);
             writer.WriteStringValue("version", Version);

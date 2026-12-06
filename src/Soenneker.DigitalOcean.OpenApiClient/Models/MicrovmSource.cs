@@ -22,6 +22,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("checkpoint_id") is { } nullNodeCheckpointId && nullNodeCheckpointId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CheckpointId = null;
             if (parseNode.GetChildNode("oci_ref") is null) { _explicitNullValueOciRef = default!; _explicitNullProperties?.Remove("oci_ref"); }
             else if (parseNode.GetChildNode("oci_ref") is { } nullNodeOciRef && nullNodeOciRef.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) OciRef = null;
+            if (parseNode.GetChildNode("registry_credential") is null) { _explicitNullValueRegistryCredential = default!; _explicitNullProperties?.Remove("registry_credential"); }
+            else if (parseNode.GetChildNode("registry_credential") is { } nullNodeRegistryCredential && nullNodeRegistryCredential.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RegistryCredential = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -29,7 +31,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>The ID of a checkpoint to create the MicroVM from. The new MicroVM inherits the checkpoint&apos;s region, size, container image, and environment variables.</summary>
         public Guid? CheckpointId { get => _explicitNullValueCheckpointId; set { _explicitNullValueCheckpointId = value; AdditionalData?.Remove("checkpoint_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("checkpoint_id"); else _explicitNullProperties?.Remove("checkpoint_id"); } }
         private Guid? _explicitNullValueCheckpointId = default!;
-        /// <summary>A reference to a `linux/amd64` container image in the form `registry/repository:tag`. The image can be public, such as an image on Docker Hub, or private in your team&apos;s DigitalOcean Container Registry.</summary>
+        /// <summary>A reference to a `linux/amd64` container image in the form `registry/repository:tag`. The image can be public, such as an image on Docker Hub, or private in your team&apos;s DigitalOcean Container Registry. A private image in any other registry needs `registry_credential`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? OciRef { get => _explicitNullValueOciRef; set { _explicitNullValueOciRef = value; AdditionalData?.Remove("oci_ref"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("oci_ref"); else _explicitNullProperties?.Remove("oci_ref"); } }
@@ -38,6 +40,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public string OciRef { get => _explicitNullValueOciRef; set { _explicitNullValueOciRef = value; AdditionalData?.Remove("oci_ref"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("oci_ref"); else _explicitNullProperties?.Remove("oci_ref"); } }
         private string _explicitNullValueOciRef = default!;
+#endif
+        /// <summary>The login for a private `oci_ref` image in a registry other than DigitalOcean Container Registry, for example Amazon ECR. Only valid with `oci_ref`, and rejected for a DigitalOcean Container Registry image. The image is pulled once, during the create. The login is held in a secrets vault for that pull, deleted when the create ends, and never returned by the API. Requires the `registry_credentials` feature.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmSourceRegistryCredential? RegistryCredential { get => _explicitNullValueRegistryCredential; set { _explicitNullValueRegistryCredential = value; AdditionalData?.Remove("registry_credential"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("registry_credential"); else _explicitNullProperties?.Remove("registry_credential"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmSourceRegistryCredential? _explicitNullValueRegistryCredential = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmSourceRegistryCredential RegistryCredential { get => _explicitNullValueRegistryCredential; set { _explicitNullValueRegistryCredential = value; AdditionalData?.Remove("registry_credential"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("registry_credential"); else _explicitNullProperties?.Remove("registry_credential"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmSourceRegistryCredential _explicitNullValueRegistryCredential = default!;
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmSource"/> and sets the default values.
@@ -66,6 +78,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             {
                 { "checkpoint_id", n => { CheckpointId = n.GetGuidValue(); } },
                 { "oci_ref", n => { OciRef = n.GetStringValue(); } },
+                { "registry_credential", n => { RegistryCredential = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmSourceRegistryCredential>(global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmSourceRegistryCredential.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -77,6 +90,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteGuidValue("checkpoint_id", CheckpointId);
             writer.WriteStringValue("oci_ref", OciRef);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmSourceRegistryCredential>("registry_credential", RegistryCredential);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

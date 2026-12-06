@@ -7,6 +7,7 @@ using Soenneker.DigitalOcean.OpenApiClient.Models;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Snapshots;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Templates;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Workspaces;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -29,6 +30,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Templates.TemplatesRequestBuilder Templates
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Templates.TemplatesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The workspaces property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Workspaces.WorkspacesRequestBuilder Workspaces
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Workspaces.WorkspacesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the Soenneker.DigitalOcean.OpenApiClient.v2.sandboxes.item collection</summary>
         /// <param name="position">The unique ID of the sandbox.</param>
