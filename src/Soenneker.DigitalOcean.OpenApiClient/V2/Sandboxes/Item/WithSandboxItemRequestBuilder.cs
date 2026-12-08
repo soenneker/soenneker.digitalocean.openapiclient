@@ -8,6 +8,7 @@ using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Ingress;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Pause;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Resume;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Rollback;
@@ -44,6 +45,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork.ForkRequestBuilder Fork
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork.ForkRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The ingress property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Ingress.IngressRequestBuilder Ingress
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Ingress.IngressRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The pause property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Pause.PauseRequestBuilder Pause

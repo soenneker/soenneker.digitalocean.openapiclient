@@ -22,6 +22,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("allow_internet_access") is { } nullNodeAllowInternetAccess && nullNodeAllowInternetAccess.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AllowInternetAccess = null;
             if (parseNode.GetChildNode("env_vars") is null) { _explicitNullValueEnvVars = default!; _explicitNullProperties?.Remove("env_vars"); }
             else if (parseNode.GetChildNode("env_vars") is { } nullNodeEnvVars && nullNodeEnvVars.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) EnvVars = null;
+            if (parseNode.GetChildNode("ingress_ports") is null) { _explicitNullValueIngressPorts = default!; _explicitNullProperties?.Remove("ingress_ports"); }
+            else if (parseNode.GetChildNode("ingress_ports") is { } nullNodeIngressPorts && nullNodeIngressPorts.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) IngressPorts = null;
             if (parseNode.GetChildNode("network") is null) { _explicitNullValueNetwork = default!; _explicitNullProperties?.Remove("network"); }
             else if (parseNode.GetChildNode("network") is { } nullNodeNetwork && nullNodeNetwork.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Network = null;
             if (parseNode.GetChildNode("restore_from_snapshot_id") is null) { _explicitNullValueRestoreFromSnapshotId = default!; _explicitNullProperties?.Remove("restore_from_snapshot_id"); }
@@ -49,6 +51,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty EnvVars { get => _explicitNullValueEnvVars; set { _explicitNullValueEnvVars = value; AdditionalData?.Remove("env_vars"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("env_vars"); else _explicitNullProperties?.Remove("env_vars"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty _explicitNullValueEnvVars = default!;
 #endif
+        /// <summary>Optional. Guest ports the sandbox may publish as preview URLs (see `GET /v2/sandboxes/{sandbox_id}/ingress`). Empty or omitted takes the default preview ports (8642, 8080, 9090, 8000, 9000); a non-empty list replaces them. At most 5, each 1024–65535, no duplicates. Ports the platform uses inside the sandbox (4317, 4318, 8443, 9100, 9101, 9119, 18000, 49983, 50051) are refused. Fixed for the life of the sandbox. The `openhands` template publishes none.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<long?>? IngressPorts { get => _explicitNullValueIngressPorts; set { _explicitNullValueIngressPorts = value; AdditionalData?.Remove("ingress_ports"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ingress_ports"); else _explicitNullProperties?.Remove("ingress_ports"); } }
+        private List<long?>? _explicitNullValueIngressPorts = default!;
+#nullable restore
+#else
+        public List<long?> IngressPorts { get => _explicitNullValueIngressPorts; set { _explicitNullValueIngressPorts = value; AdditionalData?.Remove("ingress_ports"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ingress_ports"); else _explicitNullProperties?.Remove("ingress_ports"); } }
+        private List<long?> _explicitNullValueIngressPorts = default!;
+#endif
         /// <summary>Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`, or `vpc_uuid` is required.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -59,7 +71,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork Network { get => _explicitNullValueNetwork; set { _explicitNullValueNetwork = value; AdditionalData?.Remove("network"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("network"); else _explicitNullProperties?.Remove("network"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork _explicitNullValueNetwork = default!;
 #endif
-        /// <summary>Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `size_slug` must match the snapshot&apos;s source sandbox. `env_vars` must be empty: the snapshot keeps its environment.</summary>
+        /// <summary>Start the sandbox from a `COMPLETE` snapshot of your team (see the sandbox snapshot endpoints). The sandbox resumes the captured memory and boot disk. `template` and `size_slug` must match the snapshot&apos;s source sandbox. `env_vars` must be empty: the snapshot keeps its environment.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? RestoreFromSnapshotId { get => _explicitNullValueRestoreFromSnapshotId; set { _explicitNullValueRestoreFromSnapshotId = value; AdditionalData?.Remove("restore_from_snapshot_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("restore_from_snapshot_id"); else _explicitNullProperties?.Remove("restore_from_snapshot_id"); } }
@@ -122,10 +134,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(7)
+            return new Dictionary<string, Action<IParseNode>>(8)
             {
                 { "allow_internet_access", n => { AllowInternetAccess = n.GetBoolValue(); } },
                 { "env_vars", n => { EnvVars = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty.CreateFromDiscriminatorValue); } },
+                { "ingress_ports", n => { IngressPorts = n.GetCollectionOfPrimitiveValues<long?>()?.AsList(); } },
                 { "network", n => { Network = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork.CreateFromDiscriminatorValue); } },
                 { "restore_from_snapshot_id", n => { RestoreFromSnapshotId = n.GetStringValue(); } },
                 { "size_slug", n => { SizeSlug = n.GetStringValue(); } },
@@ -142,6 +155,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("allow_internet_access", AllowInternetAccess);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty>("env_vars", EnvVars);
+            writer.WriteCollectionOfPrimitiveValues<long?>("ingress_ports", IngressPorts);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork>("network", Network);
             writer.WriteStringValue("restore_from_snapshot_id", RestoreFromSnapshotId);
             writer.WriteStringValue("size_slug", SizeSlug);
