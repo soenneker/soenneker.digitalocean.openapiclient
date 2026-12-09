@@ -34,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork
         {
         }
         /// <summary>
-        /// Start `count` new sandboxes from the current state of a ready or pausedsandbox. Each fork starts from a snapshot, named by `snapshot_id` on everyfork. The snapshot is yours: it counts against your snapshot quota until youdelete it like any snapshot, and deleting it does not affect the forks. Afork request that starts no sandbox leaves no snapshot.Retries create new forks: there is no idempotency key. `count` is 1 to 4.The response is `201` when at least one fork started; a fork that failed tostart is an `error` entry in its position in `forks`.The source sandbox must be ready or paused, must not be locked, must nothave a workspace, and must have a network that can be copied to the forks. A sandbox that was not created through this API isreported as not found.
+        /// Start `count` new sandboxes from the current state of a ready or pausedsandbox. Each fork starts from a snapshot, named by `snapshot_id` on everyfork. The snapshot is yours: it counts against your snapshot quota until youdelete it like any snapshot, and deleting it does not affect the forks. Afork request that starts no sandbox leaves no snapshot.Without an `Idempotency-Key`, a retry creates new forks. With one, a retrywithin 24 hours with the same key and body returns the forks the firstrequest started, with the same `201`; a fork deleted since then is an`error` entry in its position. If every fork was deleted, the retry forksagain. `count` is 1 to 4.The response is `201` when at least one fork started; a fork that failed tostart is an `error` entry in its position in `forks`.The source sandbox must be ready or paused, must not be locked, must nothave a workspace, and must have a network that can be copied to the forks. A sandbox that was not created through this API isreported as not found.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxForkedResponse"/></returns>
         /// <param name="body">The body of a fork request.</param>
@@ -45,6 +45,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 403 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 404 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 409 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 422 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 429 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 500 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
@@ -66,6 +67,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork
                 { "403", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "404", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "409", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
+                { "422", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "429", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "500", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
                 { "XXX", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
@@ -73,7 +75,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Fork
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxForkedResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxForkedResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Start `count` new sandboxes from the current state of a ready or pausedsandbox. Each fork starts from a snapshot, named by `snapshot_id` on everyfork. The snapshot is yours: it counts against your snapshot quota until youdelete it like any snapshot, and deleting it does not affect the forks. Afork request that starts no sandbox leaves no snapshot.Retries create new forks: there is no idempotency key. `count` is 1 to 4.The response is `201` when at least one fork started; a fork that failed tostart is an `error` entry in its position in `forks`.The source sandbox must be ready or paused, must not be locked, must nothave a workspace, and must have a network that can be copied to the forks. A sandbox that was not created through this API isreported as not found.
+        /// Start `count` new sandboxes from the current state of a ready or pausedsandbox. Each fork starts from a snapshot, named by `snapshot_id` on everyfork. The snapshot is yours: it counts against your snapshot quota until youdelete it like any snapshot, and deleting it does not affect the forks. Afork request that starts no sandbox leaves no snapshot.Without an `Idempotency-Key`, a retry creates new forks. With one, a retrywithin 24 hours with the same key and body returns the forks the firstrequest started, with the same `201`; a fork deleted since then is an`error` entry in its position. If every fork was deleted, the retry forksagain. `count` is 1 to 4.The response is `201` when at least one fork started; a fork that failed tostart is an `error` entry in its position in `forks`.The source sandbox must be ready or paused, must not be locked, must nothave a workspace, and must have a network that can be copied to the forks. A sandbox that was not created through this API isreported as not found.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The body of a fork request.</param>

@@ -41,6 +41,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("isolated_workers") is { } nullNodeIsolatedWorkers && nullNodeIsolatedWorkers.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) IsolatedWorkers = null;
             if (parseNode.GetChildNode("maintenance_policy") is null) { _explicitNullValueMaintenancePolicy = default!; _explicitNullProperties?.Remove("maintenance_policy"); }
             else if (parseNode.GetChildNode("maintenance_policy") is { } nullNodeMaintenancePolicy && nullNodeMaintenancePolicy.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) MaintenancePolicy = null;
+            if (parseNode.GetChildNode("max_pods_per_node") is null) { _explicitNullValueMaxPodsPerNode = default!; _explicitNullProperties?.Remove("max_pods_per_node"); }
+            else if (parseNode.GetChildNode("max_pods_per_node") is { } nullNodeMaxPodsPerNode && nullNodeMaxPodsPerNode.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) MaxPodsPerNode = null;
             if (parseNode.GetChildNode("name") is null) { _explicitNullValueName = default!; _explicitNullProperties?.Remove("name"); }
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
             if (parseNode.GetChildNode("nfs_csi_plugin") is null) { _explicitNullValueNfsCsiPlugin = default!; _explicitNullProperties?.Remove("nfs_csi_plugin"); }
@@ -191,6 +193,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.MaintenancePolicy MaintenancePolicy { get => _explicitNullValueMaintenancePolicy; set { _explicitNullValueMaintenancePolicy = value; AdditionalData?.Remove("maintenance_policy"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("maintenance_policy"); else _explicitNullProperties?.Remove("maintenance_policy"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.MaintenancePolicy _explicitNullValueMaintenancePolicy = default!;
 #endif
+        /// <summary>The maximum number of pods that can run on each worker node in the cluster. When omitted on create, the default value is 110. This can only be set at creation time. Supported on Kubernetes 1.34.12-do.3 and later, 1.35.9-do.3 and later, 1.36.5-do.3 and later, and 1.37.0-do.3 and later.</summary>
+        public int? MaxPodsPerNode { get => _explicitNullValueMaxPodsPerNode; set { _explicitNullValueMaxPodsPerNode = value; AdditionalData?.Remove("max_pods_per_node"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("max_pods_per_node"); else _explicitNullProperties?.Remove("max_pods_per_node"); } }
+        private int? _explicitNullValueMaxPodsPerNode = default!;
         /// <summary>A human-readable name for a Kubernetes cluster.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -362,6 +367,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             GpuOperatorReady = false;
             Ha = false;
             IsolatedWorkers = false;
+            MaxPodsPerNode = 110;
             SurgeUpgrade = false;
         }
         /// <summary>
@@ -380,7 +386,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(36)
+            return new Dictionary<string, Action<IParseNode>>(37)
             {
                 { "amd_gpu_device_metrics_exporter_plugin", n => { AmdGpuDeviceMetricsExporterPlugin = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AmdGpuDeviceMetricsExporterPlugin>(global::Soenneker.DigitalOcean.OpenApiClient.Models.AmdGpuDeviceMetricsExporterPlugin.CreateFromDiscriminatorValue); } },
                 { "amd_gpu_device_plugin", n => { AmdGpuDevicePlugin = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AmdGpuDevicePlugin>(global::Soenneker.DigitalOcean.OpenApiClient.Models.AmdGpuDevicePlugin.CreateFromDiscriminatorValue); } },
@@ -398,6 +404,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "ipv4", n => { Ipv4 = n.GetStringValue(); } },
                 { "isolated_workers", n => { IsolatedWorkers = n.GetBoolValue(); } },
                 { "maintenance_policy", n => { MaintenancePolicy = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MaintenancePolicy>(global::Soenneker.DigitalOcean.OpenApiClient.Models.MaintenancePolicy.CreateFromDiscriminatorValue); } },
+                { "max_pods_per_node", n => { MaxPodsPerNode = n.GetIntValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "nfs_csi_plugin", n => { NfsCsiPlugin = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.NfsCsiPlugin>(global::Soenneker.DigitalOcean.OpenApiClient.Models.NfsCsiPlugin.CreateFromDiscriminatorValue); } },
                 { "node_pools", n => { NodePools = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.KubernetesNodePool>(global::Soenneker.DigitalOcean.OpenApiClient.Models.KubernetesNodePool.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -439,6 +446,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteBoolValue("ha", Ha);
             writer.WriteBoolValue("isolated_workers", IsolatedWorkers);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MaintenancePolicy>("maintenance_policy", MaintenancePolicy);
+            writer.WriteIntValue("max_pods_per_node", MaxPodsPerNode);
             writer.WriteStringValue("name", Name);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.NfsCsiPlugin>("nfs_csi_plugin", NfsCsiPlugin);
             writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.KubernetesNodePool>("node_pools", NodePools);

@@ -34,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Rollback
         {
         }
         /// <summary>
-        /// Restore a ready or paused sandbox to one of its own `COMPLETE` snapshots.The sandbox keeps its ID and is running when the call returns. The boot diskand memory come from the snapshot; environment variables are the sandbox&apos;scurrent ones. Running commands end and in-flight file transfers arecancelled. A sandbox with a workspace cannot be rolled back.
+        /// Restore a ready or paused sandbox to one of its own `COMPLETE` snapshots.The sandbox keeps its ID and is running when the call returns. The boot diskand memory come from the snapshot; environment variables are the sandbox&apos;scurrent ones. Running commands end and in-flight file transfers arecancelled. A sandbox with a workspace cannot be rolled back.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the rolled-back sandbox instead ofrolling it back again.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxResponse"/></returns>
         /// <param name="body">The body of a rollback request.</param>
@@ -45,6 +45,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Rollback
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 403 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 404 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 409 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 422 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 429 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 500 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 503 status code</exception>
@@ -67,6 +68,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Rollback
                 { "403", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "404", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "409", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
+                { "422", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "429", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
                 { "500", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
                 { "503", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
@@ -75,7 +77,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Rollback
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Restore a ready or paused sandbox to one of its own `COMPLETE` snapshots.The sandbox keeps its ID and is running when the call returns. The boot diskand memory come from the snapshot; environment variables are the sandbox&apos;scurrent ones. Running commands end and in-flight file transfers arecancelled. A sandbox with a workspace cannot be rolled back.
+        /// Restore a ready or paused sandbox to one of its own `COMPLETE` snapshots.The sandbox keeps its ID and is running when the call returns. The boot diskand memory come from the snapshot; environment variables are the sandbox&apos;scurrent ones. Running commands end and in-flight file transfers arecancelled. A sandbox with a workspace cannot be rolled back.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the rolled-back sandbox instead ofrolling it back again.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The body of a rollback request.</param>

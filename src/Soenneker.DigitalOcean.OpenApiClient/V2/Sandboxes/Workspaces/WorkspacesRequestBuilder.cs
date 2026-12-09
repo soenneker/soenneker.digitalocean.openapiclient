@@ -78,7 +78,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Workspaces
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.AllWorkspacesResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.AllWorkspacesResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a persistent workspace of the given size. A workspace is a durabledisk that outlives any one sandbox. A successful create responds`201 Created`, with `Location` set to the new workspace. Attach it to asandbox by passing its ID as `workspace_id` when you create the sandbox.
+        /// Create a persistent workspace of the given size. A workspace is a durabledisk that outlives any one sandbox. A successful create responds`201 Created`, with `Location` set to the new workspace. Attach it to asandbox by passing its ID as `workspace_id` when you create the sandbox.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the workspace the first request created,with the same `201`. If that workspace was deleted, the retry creates a newone.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.WorkspaceCreatedResponse"/></returns>
         /// <param name="body">The body of a create-workspace request.</param>
@@ -136,7 +136,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Workspaces
             return requestInfo;
         }
         /// <summary>
-        /// Create a persistent workspace of the given size. A workspace is a durabledisk that outlives any one sandbox. A successful create responds`201 Created`, with `Location` set to the new workspace. Attach it to asandbox by passing its ID as `workspace_id` when you create the sandbox.
+        /// Create a persistent workspace of the given size. A workspace is a durabledisk that outlives any one sandbox. A successful create responds`201 Created`, with `Location` set to the new workspace. Attach it to asandbox by passing its ID as `workspace_id` when you create the sandbox.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the workspace the first request created,with the same `201`. If that workspace was deleted, the retry creates a newone.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The body of a create-workspace request.</param>

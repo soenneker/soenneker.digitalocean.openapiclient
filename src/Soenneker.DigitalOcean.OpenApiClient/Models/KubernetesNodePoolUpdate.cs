@@ -79,6 +79,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.Node> Nodes { get; private set; }
 #endif
+        /// <summary>A time value given in ISO8601 combined date and time format that indicates the earliest time the spot node pool may be reclaimed. The pool is guaranteed not to be reclaimed before this time; reclaim may occur at or after it. Included only when the node pool is being reclaimed.</summary>
+        public DateTimeOffset? SpotReclaimedAt { get; private set; }
         /// <summary>An array containing the tags applied to the node pool. All node pools are automatically tagged `k8s`, `k8s-worker`, and `k8s:$K8S_CLUSTER_ID`. &lt;br&gt;&lt;br&gt;Requires `tag:read` scope.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -122,7 +124,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(10)
+            return new Dictionary<string, Action<IParseNode>>(11)
             {
                 { "auto_scale", n => { AutoScale = n.GetBoolValue(); } },
                 { "count", n => { Count = n.GetIntValue(); } },
@@ -132,6 +134,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "min_nodes", n => { MinNodes = n.GetIntValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "nodes", n => { Nodes = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.Node>(global::Soenneker.DigitalOcean.OpenApiClient.Models.Node.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "spot_reclaimed_at", n => { SpotReclaimedAt = n.GetDateTimeOffsetValue(); } },
                 { "tags", n => { Tags = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "taints", n => { Taints = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.KubernetesNodePoolTaint>(global::Soenneker.DigitalOcean.OpenApiClient.Models.KubernetesNodePoolTaint.CreateFromDiscriminatorValue)?.AsList(); } },
             };
