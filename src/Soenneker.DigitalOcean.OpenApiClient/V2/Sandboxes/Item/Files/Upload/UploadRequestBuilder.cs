@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.Models;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.Item;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -17,12 +18,24 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UploadRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>Gets an item from the Soenneker.DigitalOcean.OpenApiClient.v2.sandboxes.item.files.upload.item collection</summary>
+        /// <param name="position">The ID of the file upload or download, from the call that started it.</param>
+        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.Item.WithTransferItemRequestBuilder"/></returns>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.Item.WithTransferItemRequestBuilder this[string position]
+        {
+            get
+            {
+                var urlTplParams = new Dictionary<string, object>(PathParameters);
+                urlTplParams.Add("transferId", position);
+                return new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.Item.WithTransferItemRequestBuilder(urlTplParams, RequestAdapter);
+            }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.UploadRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UploadRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/files/upload?path={path}{&is_archive*}", pathParameters)
+        public UploadRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/files/upload", pathParameters)
         {
         }
         /// <summary>
@@ -30,14 +43,14 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UploadRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/files/upload?path={path}{&is_archive*}", rawUrl)
+        public UploadRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/files/upload", rawUrl)
         {
         }
         /// <summary>
-        /// Write the raw request body (`Content-Type: application/octet-stream`) to apath in the sandbox, up to 50 MiB.Query parameters: `path` (required) is where to write the file; with`is_archive`, the directory to extract into. `is_archive` means the body isa tar archive to extract at `path`.The optional `X-Content-Sha256` request header carries the lowercase hexSHA-256 of the body; the sandbox checks it after the write. Concurrentdirect transfers are limited; over the limit the request answers `503`.
+        /// Start a staged upload of a file, or of a tar archive when `is_archive` isset, up to 50 GiB. File bytes never pass through this API: send each part toits presigned URL with an HTTP `PUT`, then call Commit a File Upload.The response is 201 with `transfer_id` and the `part_size` to use. Every partexcept the last must be exactly `part_size` bytes. When `size_bytes` needs atmost 1000 parts (up to 16 GiB at the default 16 MiB part size, or part 1 when`size_bytes` is 0 or omitted), `part_urls` is filled in so no separate CreateUpload Part URLs call is needed. For larger files, or to refresh URLs after`expires_at`, call Create Upload Part URLs.When `size_bytes` or `sha256` is given, the commit and the copy into thesandbox check them. A sandbox runs a limited number of transfers at once;over the limit the request answers 429.
         /// </summary>
-        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadedResponse"/></returns>
-        /// <param name="body">Binary request body</param>
+        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadStartedResponse"/></returns>
+        /// <param name="body">The body of a start-file-upload request.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 400 status code</exception>
@@ -52,11 +65,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadedResponse?> PostAsync(Stream body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.UploadRequestBuilder.UploadRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadStartedResponse?> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUpload body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadedResponse> PostAsync(Stream body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.UploadRequestBuilder.UploadRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadStartedResponse> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUpload body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -74,28 +87,28 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload
                 { "503", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "XXX", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadedResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadedResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadStartedResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadStartedResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Write the raw request body (`Content-Type: application/octet-stream`) to apath in the sandbox, up to 50 MiB.Query parameters: `path` (required) is where to write the file; with`is_archive`, the directory to extract into. `is_archive` means the body isa tar archive to extract at `path`.The optional `X-Content-Sha256` request header carries the lowercase hexSHA-256 of the body; the sandbox checks it after the write. Concurrentdirect transfers are limited; over the limit the request answers `503`.
+        /// Start a staged upload of a file, or of a tar archive when `is_archive` isset, up to 50 GiB. File bytes never pass through this API: send each part toits presigned URL with an HTTP `PUT`, then call Commit a File Upload.The response is 201 with `transfer_id` and the `part_size` to use. Every partexcept the last must be exactly `part_size` bytes. When `size_bytes` needs atmost 1000 parts (up to 16 GiB at the default 16 MiB part size, or part 1 when`size_bytes` is 0 or omitted), `part_urls` is filled in so no separate CreateUpload Part URLs call is needed. For larger files, or to refresh URLs after`expires_at`, call Create Upload Part URLs.When `size_bytes` or `sha256` is given, the commit and the copy into thesandbox check them. A sandbox runs a limited number of transfers at once;over the limit the request answers 429.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Binary request body</param>
+        /// <param name="body">The body of a start-file-upload request.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(Stream body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.UploadRequestBuilder.UploadRequestBuilderPostQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUpload body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(Stream body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.UploadRequestBuilder.UploadRequestBuilderPostQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUpload body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
             requestInfo.Headers.TryAdd("Accept", "application/json");
-            requestInfo.SetStreamContent(body, "application/octet-stream");
+            requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
             return requestInfo;
         }
         /// <summary>
@@ -106,26 +119,6 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.UploadRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.UploadRequestBuilder(rawUrl, RequestAdapter);
-        }
-        /// <summary>
-        /// Write the raw request body (`Content-Type: application/octet-stream`) to apath in the sandbox, up to 50 MiB.Query parameters: `path` (required) is where to write the file; with`is_archive`, the directory to extract into. `is_archive` means the body isa tar archive to extract at `path`.The optional `X-Content-Sha256` request header carries the lowercase hexSHA-256 of the body; the sandbox checks it after the write. Concurrentdirect transfers are limited; over the limit the request answers `503`.
-        /// </summary>
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class UploadRequestBuilderPostQueryParameters 
-        {
-            /// <summary>When true, the request body is a tar archive to extract at `path`.</summary>
-            [QueryParameter("is_archive")]
-            public bool? IsArchive { get; set; }
-            /// <summary>A file or directory path inside the sandbox workspace. Relative paths are resolved from the workspace root.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            [QueryParameter("path")]
-            public string? Path { get; set; }
-#nullable restore
-#else
-            [QueryParameter("path")]
-            public string Path { get; set; }
-#endif
         }
     }
 }

@@ -7,35 +7,29 @@ using System.IO;
 using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
+    /// <summary>
+    /// The body of a start-file-download request.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
-    public partial class FileUploadedResponse : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
+    public partial class FileDownload : IAdditionalDataHolder, IParsable
     , global::Soenneker.OpenApi.Generated.IOpenApiExplicitNulls {
         // Track explicitly assigned nulls separately from absent properties.
         private global::System.Collections.Generic.HashSet<string> _explicitNullProperties = null!;
 
         public virtual void CaptureExplicitNulls(global::Microsoft.Kiota.Abstractions.Serialization.IParseNode parseNode)
         {
-            if (parseNode.GetChildNode("bytes_written") is null) { _explicitNullValueBytesWritten = default!; _explicitNullProperties?.Remove("bytes_written"); }
-            else if (parseNode.GetChildNode("bytes_written") is { } nullNodeBytesWritten && nullNodeBytesWritten.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) BytesWritten = null;
+            if (parseNode.GetChildNode("as_archive") is null) { _explicitNullValueAsArchive = default!; _explicitNullProperties?.Remove("as_archive"); }
+            else if (parseNode.GetChildNode("as_archive") is { } nullNodeAsArchive && nullNodeAsArchive.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AsArchive = null;
             if (parseNode.GetChildNode("path") is null) { _explicitNullValuePath = default!; _explicitNullProperties?.Remove("path"); }
             else if (parseNode.GetChildNode("path") is { } nullNodePath && nullNodePath.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Path = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The number of bytes written. Encoded as a string per protobuf JSON.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? BytesWritten { get => _explicitNullValueBytesWritten; set { _explicitNullValueBytesWritten = value; AdditionalData?.Remove("bytes_written"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("bytes_written"); else _explicitNullProperties?.Remove("bytes_written"); } }
-        private string? _explicitNullValueBytesWritten = default!;
-#nullable restore
-#else
-        public string BytesWritten { get => _explicitNullValueBytesWritten; set { _explicitNullValueBytesWritten = value; AdditionalData?.Remove("bytes_written"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("bytes_written"); else _explicitNullProperties?.Remove("bytes_written"); } }
-        private string _explicitNullValueBytesWritten = default!;
-#endif
-        /// <summary>The absolute path the file was written to.</summary>
+        /// <summary>Export `path` as a tar archive. Required to download a directory.</summary>
+        public bool? AsArchive { get => _explicitNullValueAsArchive; set { _explicitNullValueAsArchive = value; AdditionalData?.Remove("as_archive"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("as_archive"); else _explicitNullProperties?.Remove("as_archive"); } }
+        private bool? _explicitNullValueAsArchive = default!;
+        /// <summary>The file or directory in the sandbox to download.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Path { get => _explicitNullValuePath; set { _explicitNullValuePath = value; AdditionalData?.Remove("path"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("path"); else _explicitNullProperties?.Remove("path"); } }
@@ -46,21 +40,21 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         private string _explicitNullValuePath = default!;
 #endif
         /// <summary>
-        /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadedResponse"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownload"/> and sets the default values.
         /// </summary>
-        public FileUploadedResponse()
+        public FileDownload()
         {
             AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadedResponse"/></returns>
+        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownload"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadedResponse CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownload CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.DigitalOcean.OpenApiClient.Models.FileUploadedResponse(), parseNode);
+            return global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownload(), parseNode);
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -70,7 +64,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "bytes_written", n => { BytesWritten = n.GetStringValue(); } },
+                { "as_archive", n => { AsArchive = n.GetBoolValue(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
             };
         }
@@ -81,7 +75,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("bytes_written", BytesWritten);
+            writer.WriteBoolValue("as_archive", AsArchive);
             writer.WriteStringValue("path", Path);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);

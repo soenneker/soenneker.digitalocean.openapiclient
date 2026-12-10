@@ -16548,6 +16548,28 @@ paths:
           - custom: `X-DigitalOcean-Signature: t=<unix>,v1=<hex>` (HMAC-SHA256 of `{unix}.{raw body}`;
             `do-signature` is also accepted as a transitional alias)
 
+        A custom delivery signed more than 3 minutes before it arrives is
+        refused with 401, so sign each
+
+        request when you send it and keep the sender's clock in sync. A custom
+        sender sends no delivery id, so
+
+        the platform identifies a delivery by its body: a delivery with the same
+        body as an earlier delivery to
+
+        the trigger returns the original execution_id and does not run again,
+        for as long as the earlier
+
+        delivery is retained. This covers a replay within the 3-minute window
+        and a retry that is signed again.
+
+        It also applies when the first run failed: resending the same body does
+        not retry it. To make two
+
+        deliveries with the same content each run, include a unique ID in the
+        payload.
+
+
         On success (including a provider retry that dedupes to an existing
         firing) it returns 202 with the
 
@@ -16628,7 +16650,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/error'
         '401':
-          description: Signature/token verification failed.
+          description: >-
+            Signature/token verification failed, or a custom delivery was signed
+            more than 3 minutes before it arrived.
           headers:
             ratelimit-limit:
               $ref: '#/components/headers/ratelimit-limit'
@@ -16653,7 +16677,7 @@ paths:
           source: |-
             curl -X POST \
               -H "Content-Type: application/json" \
-              -H "X-DigitalOcean-Signature: t=1700000000,v1=<hmac-sha256-hex>" \
+              -H "X-DigitalOcean-Signature: t=<current-unix-time>,v1=<hmac-sha256-hex>" \
               -d '{"event":"push","ref":"refs/heads/main"}' \
               "https://api.digitalocean.com/v2/harness-runtime/triggers/{trigger_id}/webhook"
           label: cURL
@@ -44441,6 +44465,8 @@ paths:
           $ref: '#/components/responses/list_sinks'
         '401':
           $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/forbidden'
         '404':
           $ref: '#/components/responses/not_found'
         '429':
@@ -44475,6 +44501,8 @@ paths:
           $ref: '#/components/responses/sinks'
         '401':
           $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/forbidden'
         '404':
           $ref: '#/components/responses/not_found'
         '429':
@@ -49316,6 +49344,63 @@ paths:
       security:
         - bearer_auth:
             - droplet:read
+  /v2/reports/droplet_pending_reclaim:
+    get:
+      operationId: droplets_list_pendingReclaim
+      summary: List All Droplets Pending Reclaim
+      description: >
+        To retrieve a list of all spot Droplets that are pending reclaim, send a
+        GET
+
+        request to `/v2/reports/droplet_pending_reclaim`.
+
+
+        The results will be returned as a JSON object with a key of
+        `pending_reclaim`.
+
+        This will be set to an array of objects, each of which contains the ID
+        of a
+
+        spot Droplet that is pending reclaim and the estimated time at which the
+
+        reclaim is expected to occur. An empty array indicates that none of the
+        spot
+
+        Droplets associated with your account are pending reclaim.
+      tags:
+        - Droplets
+      parameters:
+        - $ref: '#/components/parameters/parameters_per_page'
+        - $ref: '#/components/parameters/page'
+      responses:
+        '200':
+          $ref: '#/components/responses/droplet_pending_reclaim'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/reports/droplet_pending_reclaim?per_page=20&page=1"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.droplets.list_pending_reclaim()
+      security:
+        - bearer_auth:
+            - droplet:read
   /v2/reserved_ips:
     get:
       operationId: reservedIPs_list
@@ -52527,33 +52612,45 @@ paths:
         - bearer_auth:
             - sandbox:update
   /v2/sandboxes/{sandbox_id}/files/download:
-    get:
-      operationId: sandboxes_get_files_download
-      summary: Download a File
+    post:
+      operationId: sandboxes_post_files_download
+      summary: Start a File Download
       description: >
-        Stream a file from the sandbox, or a directory as a tar archive when
+        Start a staged download of a file, or of a directory as a tar archive
+        when
 
-        `as_archive` is set, up to 50 MiB. The `path` query parameter is
-        required.
+        `as_archive` is set, up to 50 GiB. The response is 202 and the file is
+
+        exported out of the sandbox in the background.
 
 
-        The body is the payload followed by a 73-byte integrity footer:
-        `DOWSSHA1`
+        Poll Retrieve a File Download until `status` is `completed`; the
+        response
 
-        (8 bytes), the 64-character lowercase hex SHA-256 of the payload, and a
+        then carries `download_url` for fetching the bytes directly. A paused
+        sandbox
 
-        newline. Strip the footer before you save the payload. Concurrent direct
+        resumes when the export starts. A sandbox runs a limited number of
+        transfers
 
-        transfers are limited; over the limit the request answers `503`.
+        at once; over the limit the request answers 429.
       tags:
         - Sandboxes
       parameters:
         - $ref: '#/components/parameters/sandbox_id'
-        - $ref: '#/components/parameters/parameters_file_path'
-        - $ref: '#/components/parameters/as_archive'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/file_download'
+            examples:
+              Start Download:
+                value:
+                  path: /workspace/data/big.bin
       responses:
-        '200':
-          $ref: '#/components/responses/file_content-2'
+        '202':
+          $ref: '#/components/responses/file_download_started'
         '400':
           $ref: '#/components/responses/errors_bad_request-2'
         '401':
@@ -52563,9 +52660,7 @@ paths:
         '404':
           $ref: '#/components/responses/errors_not_found-2'
         '409':
-          $ref: '#/components/responses/errors_conflict-2'
-        '413':
-          $ref: '#/components/responses/errors_payload_too_large-2'
+          $ref: '#/components/responses/transfer_conflict'
         '429':
           $ref: '#/components/responses/too_many_requests'
         '500':
@@ -52577,13 +52672,115 @@ paths:
       x-codeSamples:
         - lang: cURL
           source: |-
-            curl -X GET \
+            curl -X POST \
+              -H "Content-Type: application/json" \
               -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
-              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/download?path=/workspace/hello.txt" \
-              -o hello.txt
+              -d '{"path":"/workspace/data/big.bin"}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/download"
       security:
         - bearer_auth:
             - sandbox:read
+  /v2/sandboxes/{sandbox_id}/files/download/{transfer_id}:
+    get:
+      operationId: sandboxes_get_files_download
+      summary: Retrieve a File Download
+      description: >
+        Return the state of a staged file download. While `status` is `pending`
+        or
+
+        `in_progress` the export is still running. When `status` is `completed`,
+
+        `download_url` is a presigned `GET` URL valid until `expires_at`;
+        retrieve the
+
+        download again to mint a fresh URL. A failed download carries
+
+        `error_message`.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/transfer_id'
+      responses:
+        '200':
+          $ref: '#/components/responses/file_download_status'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/download/44444444-5555-4666-8777-888888888888"
+      security:
+        - bearer_auth:
+            - sandbox:read
+  /v2/sandboxes/{sandbox_id}/files/download/{transfer_id}/cancel:
+    post:
+      operationId: sandboxes_post_files_download_cancel
+      summary: Cancel a File Download
+      description: >
+        Stop a download that is pending or in progress and discard what was
+        staged. A
+
+        download that already completed, failed or was canceled is left as it
+        is:
+
+        `aborted` is false and `status` is its current state, so canceling twice
+        is
+
+        safe. The body is optional.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/transfer_id'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/file_transfer_cancel'
+            examples:
+              Cancel Download:
+                value:
+                  reason: no longer needed
+      responses:
+        '200':
+          $ref: '#/components/responses/file_download_canceled'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/download/44444444-5555-4666-8777-888888888888/cancel"
+      security:
+        - bearer_auth:
+            - sandbox:update
   /v2/sandboxes/{sandbox_id}/files/exists:
     get:
       operationId: sandboxes_get_files_exists
@@ -52895,45 +53092,59 @@ paths:
   /v2/sandboxes/{sandbox_id}/files/upload:
     post:
       operationId: sandboxes_post_files_upload
-      summary: Upload a File
+      summary: Start a File Upload
       description: >
-        Write the raw request body (`Content-Type: application/octet-stream`) to
-        a
-
-        path in the sandbox, up to 50 MiB.
-
-
-        Query parameters: `path` (required) is where to write the file; with
-
-        `is_archive`, the directory to extract into. `is_archive` means the body
+        Start a staged upload of a file, or of a tar archive when `is_archive`
         is
 
-        a tar archive to extract at `path`.
+        set, up to 50 GiB. File bytes never pass through this API: send each
+        part to
+
+        its presigned URL with an HTTP `PUT`, then call Commit a File Upload.
 
 
-        The optional `X-Content-Sha256` request header carries the lowercase hex
+        The response is 201 with `transfer_id` and the `part_size` to use. Every
+        part
 
-        SHA-256 of the body; the sandbox checks it after the write. Concurrent
+        except the last must be exactly `part_size` bytes. When `size_bytes`
+        needs at
 
-        direct transfers are limited; over the limit the request answers `503`.
+        most 1000 parts (up to 16 GiB at the default 16 MiB part size, or part 1
+        when
+
+        `size_bytes` is 0 or omitted), `part_urls` is filled in so no separate
+        Create
+
+        Upload Part URLs call is needed. For larger files, or to refresh URLs
+        after
+
+        `expires_at`, call Create Upload Part URLs.
+
+
+        When `size_bytes` or `sha256` is given, the commit and the copy into the
+
+        sandbox check them. A sandbox runs a limited number of transfers at
+        once;
+
+        over the limit the request answers 429.
       tags:
         - Sandboxes
       parameters:
         - $ref: '#/components/parameters/sandbox_id'
-        - $ref: '#/components/parameters/parameters_file_path'
-        - $ref: '#/components/parameters/is_archive'
-        - $ref: '#/components/parameters/x_content_sha256'
       requestBody:
-        description: The raw file content, or a tar archive when `is_archive` is true.
         required: true
         content:
-          application/octet-stream:
+          application/json:
             schema:
-              type: string
-              format: binary
+              $ref: '#/components/schemas/file_upload'
+            examples:
+              Start Upload:
+                value:
+                  path: /workspace/data/big.bin
+                  size_bytes: 33554432
       responses:
-        '200':
-          $ref: '#/components/responses/file_uploaded'
+        '201':
+          $ref: '#/components/responses/file_upload_started'
         '400':
           $ref: '#/components/responses/errors_bad_request-2'
         '401':
@@ -52943,7 +53154,7 @@ paths:
         '404':
           $ref: '#/components/responses/errors_not_found-2'
         '409':
-          $ref: '#/components/responses/errors_conflict-2'
+          $ref: '#/components/responses/transfer_conflict'
         '413':
           $ref: '#/components/responses/errors_payload_too_large-2'
         '429':
@@ -52958,10 +53169,237 @@ paths:
         - lang: cURL
           source: |-
             curl -X POST \
-              -H "Content-Type: application/octet-stream" \
+              -H "Content-Type: application/json" \
               -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
-              --data-binary @hello.txt \
-              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload?path=/workspace/hello.txt"
+              -d '{"path":"/workspace/data/big.bin","size_bytes":33554432}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}:
+    get:
+      operationId: sandboxes_get_files_upload
+      summary: Retrieve a File Upload
+      description: |
+        Return the state of a staged file upload. While `status` is `pending` or
+        `in_progress` the upload is still running. A completed upload reports
+        `bytes_written` and `sha256`; a failed upload carries `error_message`.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/transfer_id'
+      responses:
+        '200':
+          $ref: '#/components/responses/file_upload_status'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload/44444444-5555-4666-8777-888888888888"
+      security:
+        - bearer_auth:
+            - sandbox:read
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/cancel:
+    post:
+      operationId: sandboxes_post_files_upload_cancel
+      summary: Cancel a File Upload
+      description: >
+        Stop an upload that is pending or in progress and discard what was
+        staged. An
+
+        upload that already completed, failed or was canceled is left as it is:
+
+        `aborted` is false and `status` is its current state, so canceling twice
+        is
+
+        safe. The body is optional.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/transfer_id'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/file_transfer_cancel'
+            examples:
+              Cancel Upload:
+                value:
+                  reason: no longer needed
+      responses:
+        '200':
+          $ref: '#/components/responses/file_upload_canceled'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload/44444444-5555-4666-8777-888888888888/cancel"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/commit:
+    post:
+      operationId: sandboxes_post_files_upload_commit
+      summary: Commit a File Upload
+      description: >
+        Finish an upload after every part has been sent to storage. The parts
+        are
+
+        joined, then copied into the sandbox in the background: the response is
+        202.
+
+        Poll Retrieve a File Upload until `status` is `completed` or `failed`.
+
+
+        The optional `sha256` is the lowercase hex SHA-256 of the whole file. If
+        it
+
+        was also given when the upload was started, the two must match. Retrying
+        an
+
+        accepted commit is safe.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/transfer_id'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/file_upload_commit'
+            examples:
+              Commit Upload:
+                value:
+                  sha256: >-
+                    9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+      responses:
+        '202':
+          $ref: '#/components/responses/file_upload_committed'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/transfer_conflict'
+        '413':
+          $ref: '#/components/responses/errors_payload_too_large-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '503':
+          $ref: '#/components/responses/errors_service_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"sha256":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload/44444444-5555-4666-8777-888888888888/commit"
+      security:
+        - bearer_auth:
+            - sandbox:update
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/part-upload-urls:
+    post:
+      operationId: sandboxes_post_files_upload_part_upload_urls
+      summary: Create Upload Part URLs
+      description: >
+        Mint presigned `PUT` URLs for the parts of a pending upload. Request up
+        to
+
+        1000 part numbers at once; part numbers start at 1 and go up to 10000.
+        All
+
+        URLs in one response share `expires_at`; request fresh URLs for unsent
+        parts
+
+        if it expires.
+      tags:
+        - Sandboxes
+      parameters:
+        - $ref: '#/components/parameters/sandbox_id'
+        - $ref: '#/components/parameters/transfer_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/file_upload_part_urls'
+            examples:
+              Part URLs:
+                value:
+                  part_numbers:
+                    - 1
+                    - 2
+      responses:
+        '200':
+          $ref: '#/components/responses/file_upload_part_urls_created'
+        '400':
+          $ref: '#/components/responses/errors_bad_request-2'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/errors_forbidden-2'
+        '404':
+          $ref: '#/components/responses/errors_not_found-2'
+        '409':
+          $ref: '#/components/responses/transfer_conflict'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '503':
+          $ref: '#/components/responses/errors_service_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"part_numbers":[1,2]}' \
+              "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload/44444444-5555-4666-8777-888888888888/part-upload-urls"
       security:
         - bearer_auth:
             - sandbox:update
@@ -74238,6 +74676,14 @@ components:
       schema:
         type: string
       example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+    transfer_id:
+      in: path
+      name: transfer_id
+      description: The ID of the file upload or download, from the call that started it.
+      required: true
+      schema:
+        type: string
+      example: 44444444-5555-4666-8777-888888888888
     parameters_file_path:
       in: query
       name: path
@@ -74248,16 +74694,6 @@ components:
       schema:
         type: string
       example: /workspace/hello.txt
-    as_archive:
-      in: query
-      name: as_archive
-      required: false
-      description: >-
-        When true, send the path as a tar archive. Required to download a
-        directory.
-      schema:
-        type: boolean
-      example: false
     list_depth:
       in: query
       name: depth
@@ -74269,24 +74705,6 @@ components:
         type: integer
         format: int64
       example: 1
-    is_archive:
-      in: query
-      name: is_archive
-      required: false
-      description: When true, the request body is a tar archive to extract at `path`.
-      schema:
-        type: boolean
-      example: false
-    x_content_sha256:
-      in: header
-      name: X-Content-Sha256
-      required: false
-      description: >-
-        Lowercase hex SHA-256 of the upload body. The sandbox checks it after
-        the write.
-      schema:
-        type: string
-      example: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     scan_id:
       in: path
       name: scan_id
@@ -101804,73 +102222,6 @@ components:
       description: >-
         The uniform resource name (URN) for the resource in the format
         do:resource_type:resource_id.
-    opensearch_config:
-      type: object
-      required:
-        - endpoint
-      properties:
-        id:
-          type: string
-          description: A unique identifier for a configuration.
-          example: 41078d41-165c-4cff-9f0a-19536e3e3d49
-        credentials:
-          type: object
-          description: >-
-            Credentials for an OpenSearch cluster user. Optional if
-            `cluster_uuid` is passed.
-          properties:
-            username:
-              type: string
-              example: username
-            password:
-              type: string
-              example: password
-        endpoint:
-          type: string
-          example: example.com
-          description: host of the OpenSearch cluster
-        cluster_uuid:
-          type: string
-          example: 85148069-7e35-4999-80bd-6fa1637ca385
-          description: A unique identifier for a managed OpenSearch cluster.
-        cluster_name:
-          type: string
-          example: managed_dbaas_cluster
-          description: Name of a managed OpenSearch cluster.
-        index_name:
-          type: string
-          description: OpenSearch index to send logs to.
-          example: logs
-        retention_days:
-          type: integer
-          description: 'Number of days to retain logs in OpenSearch (default: 14)'
-          example: 14
-    destination:
-      type: object
-      required:
-        - config
-      properties:
-        id:
-          type: string
-          description: A unique identifier for a destination.
-          example: 01f30bfa-319a-4769-ba95-9d43971fb514
-        name:
-          type: string
-          description: destination name
-          example: managed_opensearch_cluster
-        type:
-          type: string
-          enum:
-            - opensearch_dbaas
-            - opensearch_ext
-          description: >
-            The destination type. `opensearch_dbaas` for a DigitalOcean managed
-            OpenSearch
-
-            cluster or `opensearch_ext` for an externally managed one.
-          example: opensearch_dbaas
-        config:
-          $ref: '#/components/schemas/opensearch_config'
     sink_resource:
       type: object
       required:
@@ -101890,10 +102241,14 @@ components:
     sinks_response:
       type: object
       required:
-        - urn
+        - id
       properties:
+        id:
+          type: string
+          description: A unique identifier for a sink.
+          example: f945d774-86e8-4dc8-8f60-cfc76dd3d098
         destination:
-          $ref: '#/components/schemas/destination'
+          $ref: '#/components/schemas/destination_omit_credentials'
         resources:
           type: array
           description: List of resources identified by their URNs.
@@ -103521,6 +103876,24 @@ components:
               - 168671815
             - - 168671883
               - 168671750
+    droplet_pending_reclaim:
+      type: object
+      properties:
+        droplet_id:
+          type: integer
+          example: 627465820
+          description: The unique identifier of the spot Droplet that is pending reclaim.
+        estimated_reclaim_at:
+          type: string
+          format: date-time
+          example: '2026-12-08T04:43:57Z'
+          description: >-
+            A time value given in ISO8601 combined date and time format that
+            represents the estimated time when the Droplet will be reclaimed. It
+            may be reclaimed later than estimated.
+      required:
+        - droplet_id
+        - estimated_reclaim_at
     reserved_ip:
       type: object
       properties:
@@ -104861,6 +105234,28 @@ components:
           type: boolean
           description: When true, close stdin on a pipe exec; on a PTY send VEOF (`0x04`).
           example: false
+    file_download:
+      type: object
+      description: The body of a start-file-download request.
+      required:
+        - path
+      properties:
+        path:
+          type: string
+          description: The file or directory in the sandbox to download.
+          example: /workspace/data/big.bin
+        as_archive:
+          type: boolean
+          description: Export `path` as a tar archive. Required to download a directory.
+          example: false
+    file_transfer_cancel:
+      type: object
+      description: The body of a cancel-file-upload or cancel-file-download request.
+      properties:
+        reason:
+          type: string
+          description: The reason the transfer was canceled.
+          example: no longer needed
     file_entry_type:
       type: string
       description: The type of a file system entry.
@@ -104961,6 +105356,79 @@ components:
           type: string
           description: The file or directory to remove.
           example: /workspace/old.txt
+    file_upload:
+      type: object
+      description: The body of a start-file-upload request.
+      required:
+        - path
+      properties:
+        path:
+          type: string
+          description: >-
+            Where to write the file in the sandbox. With `is_archive`, the
+            directory to extract the tar archive into.
+          example: /workspace/data/big.bin
+        is_archive:
+          type: boolean
+          description: >-
+            The uploaded bytes are an uncompressed tar archive to extract at
+            `path`.
+          example: false
+        size_bytes:
+          type: integer
+          format: int64
+          description: >-
+            The size of the file in bytes, from 0 to 50 GiB. When given, the
+            commit checks the uploaded size against it, and `part_urls` is
+            filled in the response when the file needs at most 1000 parts.
+          example: 33554432
+        sha256:
+          type: string
+          description: >-
+            The lowercase hex SHA-256 of the whole file. The sandbox checks it
+            after the copy.
+          example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+    file_part_upload_url:
+      type: object
+      description: A presigned URL for sending one part of an upload.
+      properties:
+        part_number:
+          type: integer
+          format: int32
+          description: The part number, starting at 1.
+          example: 1
+        upload_url:
+          type: string
+          description: Send the part's bytes here with an HTTP `PUT`.
+          example: >-
+            https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-1?X-Amz-Signature=EXAMPLE
+    file_upload_commit:
+      type: object
+      description: The body of a commit-file-upload request.
+      properties:
+        sha256:
+          type: string
+          description: >-
+            The lowercase hex SHA-256 of the whole file. Checked after the copy.
+            When the upload was started with a `sha256`, the two must match.
+          example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+    file_upload_part_urls:
+      type: object
+      description: The body of a create-upload-part-URLs request.
+      required:
+        - part_numbers
+      properties:
+        part_numbers:
+          type: array
+          description: >-
+            The parts to mint URLs for. Part numbers start at 1 and go up to
+            10000; request at most 1000 at a time.
+          items:
+            type: integer
+            format: int32
+          example:
+            - 1
+            - 2
     scan:
       type: object
       properties:
@@ -128508,7 +128976,7 @@ components:
             properties:
               sinks:
                 type: array
-                description: List of sinks identified by their URNs.
+                description: List of sinks identified by their IDs.
                 items:
                   $ref: '#/components/schemas/sinks_response'
     sinks:
@@ -129966,6 +130434,37 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/neighbor_ids'
+    droplet_pending_reclaim:
+      description: A JSON object with a `pending_reclaim` key.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            allOf:
+              - type: object
+                properties:
+                  pending_reclaim:
+                    type: array
+                    description: >-
+                      An array of objects, each identifying a spot Droplet that
+                      is pending reclaim and the estimated time of the reclaim.
+                    items:
+                      $ref: '#/components/schemas/droplet_pending_reclaim'
+              - $ref: '#/components/schemas/pages_pagination'
+              - $ref: '#/components/schemas/meta'
+          example:
+            pending_reclaim:
+              - droplet_id: 627465820
+                estimated_reclaim_at: '2026-12-08T04:43:57Z'
+            links: {}
+            meta:
+              total: 1
     reserved_ip_list:
       description: >-
         The response will be a JSON object with a key called `reserved_ips`.
@@ -131418,15 +131917,10 @@ components:
             Stdin Written:
               value:
                 offset: '6'
-    file_content-2:
+    file_download_started:
       description: >-
-        The raw payload (`application/octet-stream`), followed by a 73-byte
-        integrity footer: `DOWSSHA1` (8 bytes), the 64-character lowercase hex
-        SHA-256 of the payload, and a newline. Strip the footer before you save
-        the payload. Headers: `X-Workspace-Is-Archive` is `"true"` when the
-        payload is a tar archive. `X-Workspace-Size-Bytes` is the payload size
-        in bytes as a progress hint; it is not `Content-Length` and does not
-        count the footer.
+        The download was accepted and the file is being exported out of the
+        sandbox. Poll Retrieve a File Download until the status is `completed`.
       headers:
         ratelimit-limit:
           $ref: '#/components/headers/ratelimit-limit'
@@ -131434,23 +131928,28 @@ components:
           $ref: '#/components/headers/ratelimit-remaining'
         ratelimit-reset:
           $ref: '#/components/headers/ratelimit-reset'
-        X-Workspace-Is-Archive:
-          schema:
-            type: string
-          description: '`"true"` when the payload is a tar archive.'
-          example: 'false'
-        X-Workspace-Size-Bytes:
-          schema:
-            type: string
-          description: Payload size in bytes as a progress hint (excludes the footer).
-          example: '12'
       content:
-        application/octet-stream:
+        application/json:
           schema:
-            type: string
-            format: binary
-    errors_payload_too_large-2:
-      description: The request body is larger than 50 MiB.
+            type: object
+            properties:
+              transfer_id:
+                type: string
+                description: The ID of the download, used to poll or cancel.
+                example: 44444444-5555-4666-8777-888888888888
+              status:
+                type: string
+                description: Always `pending` at creation.
+                example: pending
+          examples:
+            Started Download:
+              value:
+                transfer_id: 44444444-5555-4666-8777-888888888888
+                status: pending
+    transfer_conflict:
+      description: >-
+        The sandbox cannot be reached in its current state, or the transfer is
+        not in a state that allows this call.
       headers:
         ratelimit-limit:
           $ref: '#/components/headers/ratelimit-limit'
@@ -131463,11 +131962,11 @@ components:
           schema:
             $ref: '#/components/schemas/error-2'
           example:
-            id: payload_too_large
-            message: The body is larger than 50 MiB.
+            id: conflict
+            message: the sandbox cannot be reached in its current state
             request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
     errors_service_unavailable:
-      description: Too many transfers are in progress. Retry later.
+      description: File transfers are not available right now. Retry later.
       headers:
         ratelimit-limit:
           $ref: '#/components/headers/ratelimit-limit'
@@ -131481,8 +131980,103 @@ components:
             $ref: '#/components/schemas/error-2'
           example:
             id: service_unavailable
-            message: Too many transfers are in progress. Retry later.
+            message: file transfers are not available right now; retry later
             request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+    file_download_status:
+      description: The state of the download.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              transfer_id:
+                type: string
+                description: The ID of the download.
+                example: 44444444-5555-4666-8777-888888888888
+              status:
+                type: string
+                description: '`pending`, `in_progress`, `completed`, `failed` or `aborted`.'
+                example: completed
+              bytes_written:
+                type: string
+                format: int64
+                description: >-
+                  The size of the exported file or archive in bytes, once known.
+                  Encoded as a string per protobuf JSON.
+                example: '33554432'
+              sha256:
+                type: string
+                description: The lowercase hex SHA-256 of the exported payload, once known.
+                example: >-
+                  9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+              download_url:
+                type: string
+                description: >-
+                  Set on a completed download only. Fetch the bytes here with an
+                  HTTP `GET`.
+                example: >-
+                  https://example-transfers.nyc3.digitaloceanspaces.com/downloads/44444444-5555-4666-8777-888888888888/payload?X-Amz-Signature=EXAMPLE
+              expires_at:
+                type: string
+                format: date-time
+                description: When `download_url` expires.
+                example: '2026-11-20T13:00:00Z'
+              error_message:
+                type: string
+                description: Why a failed or canceled download ended.
+                example: ''
+          examples:
+            Completed Download:
+              value:
+                transfer_id: 44444444-5555-4666-8777-888888888888
+                status: completed
+                bytes_written: '33554432'
+                sha256: >-
+                  9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+                download_url: >-
+                  https://example-transfers.nyc3.digitaloceanspaces.com/downloads/44444444-5555-4666-8777-888888888888/payload?X-Amz-Signature=EXAMPLE
+                expires_at: '2026-11-20T13:00:00Z'
+    file_download_canceled:
+      description: The download was canceled, or had already finished.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              transfer_id:
+                type: string
+                description: The ID of the download.
+                example: 44444444-5555-4666-8777-888888888888
+              aborted:
+                type: boolean
+                description: >-
+                  `false` when the download had already finished, so there was
+                  nothing to cancel.
+                example: true
+              status:
+                type: string
+                description: The state of the download after the call.
+                example: aborted
+          examples:
+            Canceled Download:
+              value:
+                transfer_id: 44444444-5555-4666-8777-888888888888
+                aborted: true
+                status: aborted
     file_exists:
       description: >-
         Whether the path exists. A missing path answers `200` with `exists`
@@ -131650,8 +132244,10 @@ components:
         application/json:
           schema:
             type: object
-    file_uploaded:
-      description: The file was written.
+    file_upload_started:
+      description: >-
+        The upload was created. Send the parts to their presigned URLs, then
+        commit.
       headers:
         ratelimit-limit:
           $ref: '#/components/headers/ratelimit-limit'
@@ -131664,22 +132260,222 @@ components:
           schema:
             type: object
             properties:
-              path:
+              transfer_id:
                 type: string
-                description: The absolute path the file was written to.
-                example: /workspace/hello.txt
+                description: The ID of the upload, used in later upload calls.
+                example: 44444444-5555-4666-8777-888888888888
+              status:
+                type: string
+                description: Always `pending` at creation.
+                example: pending
+              part_size:
+                type: string
+                format: int64
+                description: >-
+                  Send every part except the last with this many bytes. Encoded
+                  as a string per protobuf JSON.
+                example: '16777216'
+              part_urls:
+                type: array
+                description: >-
+                  The presigned `PUT` URLs for the parts, when the file needs at
+                  most 1000 parts. Empty otherwise; call Create Upload Part
+                  URLs.
+                items:
+                  $ref: '#/components/schemas/file_part_upload_url'
+              expires_at:
+                type: string
+                format: date-time
+                description: When the URLs in `part_urls` expire.
+                example: '2026-11-20T13:00:00Z'
+          examples:
+            Started Upload:
+              value:
+                transfer_id: 44444444-5555-4666-8777-888888888888
+                status: pending
+                part_size: '16777216'
+                part_urls:
+                  - part_number: 1
+                    upload_url: >-
+                      https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-1?X-Amz-Signature=EXAMPLE
+                  - part_number: 2
+                    upload_url: >-
+                      https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-2?X-Amz-Signature=EXAMPLE
+                expires_at: '2026-11-20T13:00:00Z'
+    errors_payload_too_large-2:
+      description: The file is larger than 50 GiB.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error-2'
+          example:
+            id: payload_too_large
+            message: the file is larger than the 50 GiB limit
+            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+    file_upload_status:
+      description: The state of the upload.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              transfer_id:
+                type: string
+                description: The ID of the upload.
+                example: 44444444-5555-4666-8777-888888888888
+              status:
+                type: string
+                description: '`pending`, `in_progress`, `completed`, `failed` or `aborted`.'
+                example: completed
               bytes_written:
                 type: string
                 format: int64
                 description: >-
-                  The number of bytes written. Encoded as a string per protobuf
-                  JSON.
-                example: '12'
+                  The size of the file in bytes, once known. Encoded as a string
+                  per protobuf JSON.
+                example: '33554432'
+              sha256:
+                type: string
+                description: The lowercase hex SHA-256 of the file, once known.
+                example: >-
+                  9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+              error_message:
+                type: string
+                description: Why a failed or canceled upload ended.
+                example: ''
           examples:
-            Uploaded:
+            Completed Upload:
               value:
-                path: /workspace/hello.txt
-                bytes_written: '12'
+                transfer_id: 44444444-5555-4666-8777-888888888888
+                status: completed
+                bytes_written: '33554432'
+                sha256: >-
+                  9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+    file_upload_canceled:
+      description: The upload was canceled, or had already finished.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              transfer_id:
+                type: string
+                description: The ID of the upload.
+                example: 44444444-5555-4666-8777-888888888888
+              aborted:
+                type: boolean
+                description: >-
+                  `false` when the upload had already finished, so there was
+                  nothing to cancel.
+                example: true
+              status:
+                type: string
+                description: The state of the upload after the call.
+                example: aborted
+          examples:
+            Canceled Upload:
+              value:
+                transfer_id: 44444444-5555-4666-8777-888888888888
+                aborted: true
+                status: aborted
+    file_upload_committed:
+      description: >-
+        The commit was accepted and the file is being copied into the sandbox.
+        Poll Retrieve a File Upload until the status is `completed` or `failed`.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              transfer_id:
+                type: string
+                description: The ID of the upload.
+                example: 44444444-5555-4666-8777-888888888888
+              status:
+                type: string
+                description: '`in_progress` while the file is copied into the sandbox.'
+                example: in_progress
+              size_bytes:
+                type: string
+                format: int64
+                description: >-
+                  The size of the joined file in bytes. Encoded as a string per
+                  protobuf JSON.
+                example: '33554432'
+          examples:
+            Committed Upload:
+              value:
+                transfer_id: 44444444-5555-4666-8777-888888888888
+                status: in_progress
+                size_bytes: '33554432'
+    file_upload_part_urls_created:
+      description: The presigned URLs for the requested parts.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              transfer_id:
+                type: string
+                description: The ID of the upload.
+                example: 44444444-5555-4666-8777-888888888888
+              part_urls:
+                type: array
+                description: One URL for each requested part.
+                items:
+                  $ref: '#/components/schemas/file_part_upload_url'
+              expires_at:
+                type: string
+                format: date-time
+                description: When every URL in this response expires.
+                example: '2026-11-20T13:00:00Z'
+          examples:
+            Part URLs:
+              value:
+                transfer_id: 44444444-5555-4666-8777-888888888888
+                part_urls:
+                  - part_number: 1
+                    upload_url: >-
+                      https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-1?X-Amz-Signature=EXAMPLE
+                  - part_number: 2
+                    upload_url: >-
+                      https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-2?X-Amz-Signature=EXAMPLE
+                expires_at: '2026-11-20T13:00:00Z'
     scans:
       description: >-
         The response will be a JSON object with a key called `scans`. This will

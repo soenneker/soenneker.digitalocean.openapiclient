@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Reports.Droplet_neighbors_ids;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Reports.Droplet_pending_reclaim;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -19,6 +20,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Reports
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Reports.Droplet_neighbors_ids.Droplet_neighbors_idsRequestBuilder Droplet_neighbors_ids
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Reports.Droplet_neighbors_ids.Droplet_neighbors_idsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The droplet_pending_reclaim property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Reports.Droplet_pending_reclaim.Droplet_pending_reclaimRequestBuilder Droplet_pending_reclaim
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Reports.Droplet_pending_reclaim.Droplet_pending_reclaimRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Reports.ReportsRequestBuilder"/> and sets the default values.

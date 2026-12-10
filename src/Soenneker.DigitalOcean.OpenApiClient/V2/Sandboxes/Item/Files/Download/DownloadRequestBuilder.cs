@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.Models;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.Item;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -17,12 +18,24 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class DownloadRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>Gets an item from the Soenneker.DigitalOcean.OpenApiClient.v2.sandboxes.item.files.download.item collection</summary>
+        /// <param name="position">The ID of the file upload or download, from the call that started it.</param>
+        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.Item.WithTransferItemRequestBuilder"/></returns>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.Item.WithTransferItemRequestBuilder this[string position]
+        {
+            get
+            {
+                var urlTplParams = new Dictionary<string, object>(PathParameters);
+                urlTplParams.Add("transferId", position);
+                return new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.Item.WithTransferItemRequestBuilder(urlTplParams, RequestAdapter);
+            }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.DownloadRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public DownloadRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/files/download?path={path}{&as_archive*}", pathParameters)
+        public DownloadRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/files/download", pathParameters)
         {
         }
         /// <summary>
@@ -30,13 +43,14 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public DownloadRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/files/download?path={path}{&as_archive*}", rawUrl)
+        public DownloadRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/files/download", rawUrl)
         {
         }
         /// <summary>
-        /// Stream a file from the sandbox, or a directory as a tar archive when`as_archive` is set, up to 50 MiB. The `path` query parameter is required.The body is the payload followed by a 73-byte integrity footer: `DOWSSHA1`(8 bytes), the 64-character lowercase hex SHA-256 of the payload, and anewline. Strip the footer before you save the payload. Concurrent directtransfers are limited; over the limit the request answers `503`.
+        /// Start a staged download of a file, or of a directory as a tar archive when`as_archive` is set, up to 50 GiB. The response is 202 and the file isexported out of the sandbox in the background.Poll Retrieve a File Download until `status` is `completed`; the responsethen carries `download_url` for fetching the bytes directly. A paused sandboxresumes when the export starts. A sandbox runs a limited number of transfersat once; over the limit the request answers 429.
         /// </summary>
-        /// <returns>A <see cref="Stream"/></returns>
+        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownloadStartedResponse"/></returns>
+        /// <param name="body">The body of a start-file-download request.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 400 status code</exception>
@@ -44,21 +58,21 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 403 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 404 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 409 status code</exception>
-        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 413 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 429 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 500 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 503 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<Stream?> GetAsync(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.DownloadRequestBuilder.DownloadRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownloadStartedResponse?> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownload body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<Stream> GetAsync(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.DownloadRequestBuilder.DownloadRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownloadStartedResponse> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownload body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
+            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
+            var requestInfo = ToPostRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
                 { "400", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
@@ -66,31 +80,33 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download
                 { "403", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "404", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "409", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
-                { "413", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "429", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
                 { "500", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
                 { "503", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
                 { "XXX", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendPrimitiveAsync<Stream>(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownloadStartedResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownloadStartedResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Stream a file from the sandbox, or a directory as a tar archive when`as_archive` is set, up to 50 MiB. The `path` query parameter is required.The body is the payload followed by a 73-byte integrity footer: `DOWSSHA1`(8 bytes), the 64-character lowercase hex SHA-256 of the payload, and anewline. Strip the footer before you save the payload. Concurrent directtransfers are limited; over the limit the request answers `503`.
+        /// Start a staged download of a file, or of a directory as a tar archive when`as_archive` is set, up to 50 GiB. The response is 202 and the file isexported out of the sandbox in the background.Poll Retrieve a File Download until `status` is `completed`; the responsethen carries `download_url` for fetching the bytes directly. A paused sandboxresumes when the export starts. A sandbox runs a limited number of transfersat once; over the limit the request answers 429.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
+        /// <param name="body">The body of a start-file-download request.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.DownloadRequestBuilder.DownloadRequestBuilderGetQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownload body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.DownloadRequestBuilder.DownloadRequestBuilderGetQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.FileDownload body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
-            var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
+            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
+            var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
-            requestInfo.Headers.TryAdd("Accept", "application/octet-stream, application/json");
+            requestInfo.Headers.TryAdd("Accept", "application/json");
+            requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
             return requestInfo;
         }
         /// <summary>
@@ -101,26 +117,6 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.DownloadRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Download.DownloadRequestBuilder(rawUrl, RequestAdapter);
-        }
-        /// <summary>
-        /// Stream a file from the sandbox, or a directory as a tar archive when`as_archive` is set, up to 50 MiB. The `path` query parameter is required.The body is the payload followed by a 73-byte integrity footer: `DOWSSHA1`(8 bytes), the 64-character lowercase hex SHA-256 of the payload, and anewline. Strip the footer before you save the payload. Concurrent directtransfers are limited; over the limit the request answers `503`.
-        /// </summary>
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class DownloadRequestBuilderGetQueryParameters 
-        {
-            /// <summary>When true, send the path as a tar archive. Required to download a directory.</summary>
-            [QueryParameter("as_archive")]
-            public bool? AsArchive { get; set; }
-            /// <summary>A file or directory path inside the sandbox workspace. Relative paths are resolved from the workspace root.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            [QueryParameter("path")]
-            public string? Path { get; set; }
-#nullable restore
-#else
-            [QueryParameter("path")]
-            public string Path { get; set; }
-#endif
         }
     }
 }

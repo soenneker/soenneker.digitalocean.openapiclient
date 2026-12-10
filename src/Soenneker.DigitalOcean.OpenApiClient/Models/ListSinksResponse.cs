@@ -23,7 +23,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>List of sinks identified by their URNs.</summary>
+        /// <summary>List of sinks identified by their IDs.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.SinksResponse>? Sinks { get => _explicitNullValueSinks; set { _explicitNullValueSinks = value; AdditionalData?.Remove("sinks"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("sinks"); else _explicitNullProperties?.Remove("sinks"); } }
