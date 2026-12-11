@@ -98,7 +98,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxesResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxesResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the sandbox the first request created,with the same `201`. If that sandbox was deleted or failed, the retry createsa new one.
+        /// Create a sandbox from a template. Optionally set `agent` to start a managedcoding agent in the sandbox (requires an agent-capable template). Asuccessful create responds `201 Created`, with `Location` set to the newsandbox.Optional `mounts` attach Spaces/S3 FUSE mounts after boot and before thecreate call returns (cap 8).To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the sandbox the first request created,with the same `201`. If that sandbox was deleted or failed, the retry createsa new one.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreatedResponse"/></returns>
         /// <param name="body">The body of a create-sandbox request.</param>
@@ -158,7 +158,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes
             return requestInfo;
         }
         /// <summary>
-        /// Create a sandbox from a template. A successful create responds `201 Created`,with `Location` set to the new sandbox.To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the sandbox the first request created,with the same `201`. If that sandbox was deleted or failed, the retry createsa new one.
+        /// Create a sandbox from a template. Optionally set `agent` to start a managedcoding agent in the sandbox (requires an agent-capable template). Asuccessful create responds `201 Created`, with `Location` set to the newsandbox.Optional `mounts` attach Spaces/S3 FUSE mounts after boot and before thecreate call returns (cap 8).To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retrywith the same key and body returns the sandbox the first request created,with the same `201`. If that sandbox was deleted or failed, the retry createsa new one.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The body of a create-sandbox request.</param>

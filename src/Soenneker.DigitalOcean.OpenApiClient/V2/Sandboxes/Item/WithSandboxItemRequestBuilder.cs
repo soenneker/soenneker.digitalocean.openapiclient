@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.Models;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Agent;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files;
@@ -26,6 +27,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithSandboxItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The agent property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Agent.AgentRequestBuilder Agent
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Agent.AgentRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The commands property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder Commands
         {
@@ -88,9 +94,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
         {
         }
         /// <summary>
-        /// Delete a sandbox.
+        /// Delete a sandbox. A successful request returns `204 No Content`.
         /// </summary>
-        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.DeletedResponseContent"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 401 status code</exception>
@@ -101,11 +106,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.DeletedResponseContent?> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.DeletedResponseContent> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToDeleteRequestInformation(requestConfiguration);
@@ -118,7 +123,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
                 { "500", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
                 { "XXX", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.DeletedResponseContent>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.DeletedResponseContent.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Retrieve details about an existing sandbox by its ID. The sandbox must belongto your team.
@@ -154,7 +159,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Delete a sandbox.
+        /// Delete a sandbox. A successful request returns `204 No Content`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

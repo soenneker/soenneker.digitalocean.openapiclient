@@ -47,7 +47,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Apps.Item.Deployments
         {
         }
         /// <summary>
-        /// List all deployments of an app.
+        /// List deployments of an app. Only the most recent 2,000 deployments are listable; pages beyond that depth return an empty result.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsDeploymentsResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -111,7 +111,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Apps.Item.Deployments
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsDeploymentResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsDeploymentResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List all deployments of an app.
+        /// List deployments of an app. Only the most recent 2,000 deployments are listable; pages beyond that depth return an empty result.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -161,7 +161,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Apps.Item.Deployments
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.Apps.Item.Deployments.DeploymentsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List all deployments of an app.
+        /// List deployments of an app. Only the most recent 2,000 deployments are listable; pages beyond that depth return an empty result.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class DeploymentsRequestBuilderGetQueryParameters 

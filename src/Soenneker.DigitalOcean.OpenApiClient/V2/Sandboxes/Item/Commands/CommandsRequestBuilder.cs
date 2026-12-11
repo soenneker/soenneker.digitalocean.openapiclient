@@ -35,7 +35,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public CommandsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/commands", pathParameters)
+        public CommandsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/commands{?wait*}", pathParameters)
         {
         }
         /// <summary>
@@ -43,7 +43,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public CommandsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/commands", rawUrl)
+        public CommandsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/sandboxes/{sandboxId}/commands{?wait*}", rawUrl)
         {
         }
         /// <summary>
@@ -80,7 +80,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxCommandsResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxCommandsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Start a command and return its `pid`. The process keeps running after thiscall returns. Use the attach stream to read output.
+        /// Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse"/></returns>
         /// <param name="body">The body of a start-sandbox-command request.</param>
@@ -95,11 +95,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse?> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse?> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder.CommandsRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder.CommandsRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -136,18 +136,18 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
             return requestInfo;
         }
         /// <summary>
-        /// Start a command and return its `pid`. The process keeps running after thiscall returns. Use the attach stream to read output.
+        /// Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The body of a start-sandbox-command request.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder.CommandsRequestBuilderPostQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder.CommandsRequestBuilderPostQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -165,6 +165,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder(rawUrl, RequestAdapter);
+        }
+        /// <summary>
+        /// Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class CommandsRequestBuilderPostQueryParameters 
+        {
+            /// <summary>When true, block until the process exits and fill `stdout`, `stderr`, and `exit_code` in the response. Example: `POST /v2/sandboxes/{id}/commands?wait=true`.</summary>
+            [QueryParameter("wait")]
+            public bool? Wait { get; set; }
         }
     }
 }

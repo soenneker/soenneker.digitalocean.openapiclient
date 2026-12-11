@@ -77,7 +77,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>When true, leave stdin open for later writes.</summary>
         public bool? Stdin { get => _explicitNullValueStdin; set { _explicitNullValueStdin = value; AdditionalData?.Remove("stdin"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stdin"); else _explicitNullProperties?.Remove("stdin"); } }
         private bool? _explicitNullValueStdin = default!;
-        /// <summary>Zero means no timeout. Encoded as a string per protobuf JSON.</summary>
+        /// <summary>Zero means no timeout for an async start. With `wait=true`, zero becomes a 60s default; values above 900 are capped at 900. Encoded as a string per protobuf JSON.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? TimeoutSeconds { get => _explicitNullValueTimeoutSeconds; set { _explicitNullValueTimeoutSeconds = value; AdditionalData?.Remove("timeout_seconds"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("timeout_seconds"); else _explicitNullProperties?.Remove("timeout_seconds"); } }

@@ -17,15 +17,59 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         public virtual void CaptureExplicitNulls(global::Microsoft.Kiota.Abstractions.Serialization.IParseNode parseNode)
         {
+            if (parseNode.GetChildNode("exit_code") is null) { _explicitNullValueExitCode = default!; _explicitNullProperties?.Remove("exit_code"); }
+            else if (parseNode.GetChildNode("exit_code") is { } nullNodeExitCode && nullNodeExitCode.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ExitCode = null;
             if (parseNode.GetChildNode("pid") is null) { _explicitNullValuePid = default!; _explicitNullProperties?.Remove("pid"); }
             else if (parseNode.GetChildNode("pid") is { } nullNodePid && nullNodePid.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Pid = null;
+            if (parseNode.GetChildNode("stderr") is null) { _explicitNullValueStderr = default!; _explicitNullProperties?.Remove("stderr"); }
+            else if (parseNode.GetChildNode("stderr") is { } nullNodeStderr && nullNodeStderr.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Stderr = null;
+            if (parseNode.GetChildNode("stderr_truncated") is null) { _explicitNullValueStderrTruncated = default!; _explicitNullProperties?.Remove("stderr_truncated"); }
+            else if (parseNode.GetChildNode("stderr_truncated") is { } nullNodeStderrTruncated && nullNodeStderrTruncated.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) StderrTruncated = null;
+            if (parseNode.GetChildNode("stdout") is null) { _explicitNullValueStdout = default!; _explicitNullProperties?.Remove("stdout"); }
+            else if (parseNode.GetChildNode("stdout") is { } nullNodeStdout && nullNodeStdout.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Stdout = null;
+            if (parseNode.GetChildNode("stdout_truncated") is null) { _explicitNullValueStdoutTruncated = default!; _explicitNullProperties?.Remove("stdout_truncated"); }
+            else if (parseNode.GetChildNode("stdout_truncated") is { } nullNodeStdoutTruncated && nullNodeStdoutTruncated.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) StdoutTruncated = null;
+            if (parseNode.GetChildNode("timed_out") is null) { _explicitNullValueTimedOut = default!; _explicitNullProperties?.Remove("timed_out"); }
+            else if (parseNode.GetChildNode("timed_out") is { } nullNodeTimedOut && nullNodeTimedOut.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) TimedOut = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>Present only when `wait=true`. On timeout this is typically 137 (`128+SIGKILL`).</summary>
+        public int? ExitCode { get => _explicitNullValueExitCode; set { _explicitNullValueExitCode = value; AdditionalData?.Remove("exit_code"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("exit_code"); else _explicitNullProperties?.Remove("exit_code"); } }
+        private int? _explicitNullValueExitCode = default!;
         /// <summary>The process ID of the started command.</summary>
         public long? Pid { get => _explicitNullValuePid; set { _explicitNullValuePid = value; AdditionalData?.Remove("pid"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("pid"); else _explicitNullProperties?.Remove("pid"); } }
         private long? _explicitNullValuePid = default!;
+        /// <summary>Populated only when `wait=true`. Capped at 1 MiB. Over HTTP JSON this is base64-encoded (proto3 bytes).</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public byte[]? Stderr { get => _explicitNullValueStderr; set { _explicitNullValueStderr = value; AdditionalData?.Remove("stderr"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stderr"); else _explicitNullProperties?.Remove("stderr"); } }
+        private byte[]? _explicitNullValueStderr = default!;
+#nullable restore
+#else
+        public byte[] Stderr { get => _explicitNullValueStderr; set { _explicitNullValueStderr = value; AdditionalData?.Remove("stderr"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stderr"); else _explicitNullProperties?.Remove("stderr"); } }
+        private byte[] _explicitNullValueStderr = default!;
+#endif
+        /// <summary>True when stderr exceeded the 1 MiB cap and was truncated.</summary>
+        public bool? StderrTruncated { get => _explicitNullValueStderrTruncated; set { _explicitNullValueStderrTruncated = value; AdditionalData?.Remove("stderr_truncated"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stderr_truncated"); else _explicitNullProperties?.Remove("stderr_truncated"); } }
+        private bool? _explicitNullValueStderrTruncated = default!;
+        /// <summary>Populated only when `wait=true`. Capped at 1 MiB. Over HTTP JSON this is base64-encoded (proto3 bytes).</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public byte[]? Stdout { get => _explicitNullValueStdout; set { _explicitNullValueStdout = value; AdditionalData?.Remove("stdout"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stdout"); else _explicitNullProperties?.Remove("stdout"); } }
+        private byte[]? _explicitNullValueStdout = default!;
+#nullable restore
+#else
+        public byte[] Stdout { get => _explicitNullValueStdout; set { _explicitNullValueStdout = value; AdditionalData?.Remove("stdout"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stdout"); else _explicitNullProperties?.Remove("stdout"); } }
+        private byte[] _explicitNullValueStdout = default!;
+#endif
+        /// <summary>True when stdout exceeded the 1 MiB cap and was truncated.</summary>
+        public bool? StdoutTruncated { get => _explicitNullValueStdoutTruncated; set { _explicitNullValueStdoutTruncated = value; AdditionalData?.Remove("stdout_truncated"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stdout_truncated"); else _explicitNullProperties?.Remove("stdout_truncated"); } }
+        private bool? _explicitNullValueStdoutTruncated = default!;
+        /// <summary>True when the wait timeout expired and the process was SIGKILLed.</summary>
+        public bool? TimedOut { get => _explicitNullValueTimedOut; set { _explicitNullValueTimedOut = value; AdditionalData?.Remove("timed_out"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("timed_out"); else _explicitNullProperties?.Remove("timed_out"); } }
+        private bool? _explicitNullValueTimedOut = default!;
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse"/> and sets the default values.
         /// </summary>
@@ -49,9 +93,15 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>
+            return new Dictionary<string, Action<IParseNode>>(7)
             {
+                { "exit_code", n => { ExitCode = n.GetIntValue(); } },
                 { "pid", n => { Pid = n.GetLongValue(); } },
+                { "stderr", n => { Stderr = n.GetByteArrayValue(); } },
+                { "stderr_truncated", n => { StderrTruncated = n.GetBoolValue(); } },
+                { "stdout", n => { Stdout = n.GetByteArrayValue(); } },
+                { "stdout_truncated", n => { StdoutTruncated = n.GetBoolValue(); } },
+                { "timed_out", n => { TimedOut = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -61,7 +111,13 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteIntValue("exit_code", ExitCode);
             writer.WriteLongValue("pid", Pid);
+            writer.WriteByteArrayValue("stderr", Stderr);
+            writer.WriteBoolValue("stderr_truncated", StderrTruncated);
+            writer.WriteByteArrayValue("stdout", Stdout);
+            writer.WriteBoolValue("stdout_truncated", StdoutTruncated);
+            writer.WriteBoolValue("timed_out", TimedOut);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

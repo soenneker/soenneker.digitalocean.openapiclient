@@ -10,6 +10,7 @@ using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.MakeDirectory
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Move;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Remove;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Watch;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -61,6 +62,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.UploadRequestBuilder Upload
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Upload.UploadRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The watch property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Watch.WatchRequestBuilder Watch
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.Watch.WatchRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Files.FilesRequestBuilder"/> and sets the default values.

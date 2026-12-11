@@ -22,6 +22,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("argv") is { } nullNodeArgv && nullNodeArgv.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Argv = null;
             if (parseNode.GetChildNode("env_vars") is null) { _explicitNullValueEnvVars = default!; _explicitNullProperties?.Remove("env_vars"); }
             else if (parseNode.GetChildNode("env_vars") is { } nullNodeEnvVars && nullNodeEnvVars.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) EnvVars = null;
+            if (parseNode.GetChildNode("keep_alive") is null) { _explicitNullValueKeepAlive = default!; _explicitNullProperties?.Remove("keep_alive"); }
+            else if (parseNode.GetChildNode("keep_alive") is { } nullNodeKeepAlive && nullNodeKeepAlive.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) KeepAlive = null;
             if (parseNode.GetChildNode("keep_stdin_open") is null) { _explicitNullValueKeepStdinOpen = default!; _explicitNullProperties?.Remove("keep_stdin_open"); }
             else if (parseNode.GetChildNode("keep_stdin_open") is { } nullNodeKeepStdinOpen && nullNodeKeepStdinOpen.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) KeepStdinOpen = null;
             if (parseNode.GetChildNode("pty") is null) { _explicitNullValuePty = default!; _explicitNullProperties?.Remove("pty"); }
@@ -56,6 +58,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartEnvVarsProperty EnvVars { get => _explicitNullValueEnvVars; set { _explicitNullValueEnvVars = value; AdditionalData?.Remove("env_vars"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("env_vars"); else _explicitNullProperties?.Remove("env_vars"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartEnvVarsProperty _explicitNullValueEnvVars = default!;
 #endif
+        /// <summary>When true (requires `pty`), closing the stream detaches instead of ending the PTY. Reattach with `GET .../exec/{exec_id}/stream`; end it with `POST .../exec/{exec_id}/kill`. `timeout_seconds`, when set, is the PTY&apos;s lifetime (at most 4 hours); zero means 4 hours. The PTY keeps its slot against the per-sandbox PTY limit until it ends.</summary>
+        public bool? KeepAlive { get => _explicitNullValueKeepAlive; set { _explicitNullValueKeepAlive = value; AdditionalData?.Remove("keep_alive"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("keep_alive"); else _explicitNullProperties?.Remove("keep_alive"); } }
+        private bool? _explicitNullValueKeepAlive = default!;
         /// <summary>When true, stdin stays open for later stdin writes after the start stream half-closes.</summary>
         public bool? KeepStdinOpen { get => _explicitNullValueKeepStdinOpen; set { _explicitNullValueKeepStdinOpen = value; AdditionalData?.Remove("keep_stdin_open"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("keep_stdin_open"); else _explicitNullProperties?.Remove("keep_stdin_open"); } }
         private bool? _explicitNullValueKeepStdinOpen = default!;
@@ -122,10 +127,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(7)
+            return new Dictionary<string, Action<IParseNode>>(8)
             {
                 { "argv", n => { Argv = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "env_vars", n => { EnvVars = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartEnvVarsProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartEnvVarsProperty.CreateFromDiscriminatorValue); } },
+                { "keep_alive", n => { KeepAlive = n.GetBoolValue(); } },
                 { "keep_stdin_open", n => { KeepStdinOpen = n.GetBoolValue(); } },
                 { "pty", n => { Pty = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartPty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartPty.CreateFromDiscriminatorValue); } },
                 { "stdin", n => { Stdin = n.GetByteArrayValue(); } },
@@ -142,6 +148,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfPrimitiveValues<string>("argv", Argv);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartEnvVarsProperty>("env_vars", EnvVars);
+            writer.WriteBoolValue("keep_alive", KeepAlive);
             writer.WriteBoolValue("keep_stdin_open", KeepStdinOpen);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartPty>("pty", Pty);
             writer.WriteByteArrayValue("stdin", Stdin);

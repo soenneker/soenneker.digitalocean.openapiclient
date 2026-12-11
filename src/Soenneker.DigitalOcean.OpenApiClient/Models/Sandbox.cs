@@ -26,6 +26,22 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The time the sandbox was created, in ISO 8601 format.</summary>
         public DateTimeOffset? CreatedAt { get; private set; }
+        /// <summary>Guest ports the sandbox may publish as preview URLs (see `GET /v2/sandboxes/{sandbox_id}/ingress`). Fixed at create. Empty when the sandbox publishes none (for example `openhands`) or when it was created before ports were recorded. Defaults when create named none: 8642, 8080, 9090, 8000, 9000.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<long?>? IngressPorts { get; private set; }
+#nullable restore
+#else
+        public List<long?> IngressPorts { get; private set; }
+#endif
+        /// <summary>The snapshot the sandbox was started from, if any.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? RestoredFromSnapshotId { get; private set; }
+#nullable restore
+#else
+        public string RestoredFromSnapshotId { get; private set; }
+#endif
         /// <summary>The ID of the sandbox.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -53,6 +69,14 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public string Template { get; private set; }
 #endif
+        /// <summary>The persistent workspace attached to the sandbox, if any.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? WorkspaceId { get; private set; }
+#nullable restore
+#else
+        public string WorkspaceId { get; private set; }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Sandbox"/> and sets the default values.
         /// </summary>
@@ -76,13 +100,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(5)
+            return new Dictionary<string, Action<IParseNode>>(8)
             {
                 { "created_at", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
+                { "ingress_ports", n => { IngressPorts = n.GetCollectionOfPrimitiveValues<long?>()?.AsList(); } },
+                { "restored_from_snapshot_id", n => { RestoredFromSnapshotId = n.GetStringValue(); } },
                 { "sandbox_id", n => { SandboxId = n.GetStringValue(); } },
                 { "size_slug", n => { SizeSlug = n.GetStringValue(); } },
                 { "state", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxState>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueState = default; _explicitNullProperties?.Remove("state"); AdditionalData["state"] = unknown; } else { State = parsed; AdditionalData.Remove("state"); } } },
                 { "template", n => { Template = n.GetStringValue(); } },
+                { "workspace_id", n => { WorkspaceId = n.GetStringValue(); } },
             };
         }
         /// <summary>

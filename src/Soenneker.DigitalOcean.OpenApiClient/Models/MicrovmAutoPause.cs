@@ -29,7 +29,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Whether auto-pause is on. Always `true`.</summary>
         public bool? Enabled { get => _explicitNullValueEnabled; set { _explicitNullValueEnabled = value; AdditionalData?.Remove("enabled"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("enabled"); else _explicitNullProperties?.Remove("enabled"); } }
         private bool? _explicitNullValueEnabled = default!;
-        /// <summary>How long the MicroVM is idle before it pauses, as a duration such as `30s`, `5m`, or `1h`. Defaults to `5m`. The maximum is `4h`. Responses show the duration in the form `5m0s`.</summary>
+        /// <summary>How long the MicroVM is idle before it pauses, as a duration such as `30s`, `5m`, or `1h`. Defaults to `5m`. The minimum is `1s`; shorter durations, including zero and negative ones, are rejected. The maximum depends on your account and is between `1h` and `4h`; see `account_limits.max_idle_timeout_seconds` in `GET /v2/microvms/options`. Fractional seconds are rounded down, so `1500ms` is stored as `1s`. Responses show the duration in the form `5m0s`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? IdleTimeout { get => _explicitNullValueIdleTimeout; set { _explicitNullValueIdleTimeout = value; AdditionalData?.Remove("idle_timeout"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("idle_timeout"); else _explicitNullProperties?.Remove("idle_timeout"); } }

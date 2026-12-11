@@ -47,7 +47,44 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec
         {
         }
         /// <summary>
-        /// Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes.
+        /// List the PTY execs started with `keep_alive` that are still running. Execsstarted without `keep_alive` are not listed.
+        /// </summary>
+        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxExecsResponse"/></returns>
+        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 400 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 401 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 403 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 404 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2">When receiving a 409 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 429 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 500 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxExecsResponse?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#nullable restore
+#else
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxExecsResponse> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#endif
+            var requestInfo = ToGetRequestInformation(requestConfiguration);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
+                { "401", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+                { "403", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
+                { "404", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
+                { "409", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error2.CreateFromDiscriminatorValue },
+                { "429", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+                { "500", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+                { "XXX", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxExecsResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxExecsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+        }
+        /// <summary>
+        /// Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStreamResponse"/></returns>
         /// <param name="body">The body of a start-sandbox-exec request.</param>
@@ -86,7 +123,26 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStreamResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStreamResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes.
+        /// List the PTY execs started with `keep_alive` that are still running. Execsstarted without `keep_alive` are not listed.
+        /// </summary>
+        /// <returns>A <see cref="RequestInformation"/></returns>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        {
+#nullable restore
+#else
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        {
+#endif
+            var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
+            requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/json");
+            return requestInfo;
+        }
+        /// <summary>
+        /// Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The body of a start-sandbox-exec request.</param>

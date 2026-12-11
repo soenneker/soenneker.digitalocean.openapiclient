@@ -2,8 +2,10 @@
 #pragma warning disable CS0618
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Kill;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Resize;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Stdin;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.StreamNamespace;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -16,6 +18,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithExecItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The kill property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Kill.KillRequestBuilder Kill
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Kill.KillRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The resize property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Resize.ResizeRequestBuilder Resize
         {
@@ -25,6 +32,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Stdin.StdinRequestBuilder Stdin
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Stdin.StdinRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The stream property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.StreamNamespace.StreamRequestBuilder Stream
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.StreamNamespace.StreamRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.WithExecItemRequestBuilder"/> and sets the default values.

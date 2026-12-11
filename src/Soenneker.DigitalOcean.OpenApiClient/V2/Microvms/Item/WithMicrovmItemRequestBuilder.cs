@@ -149,10 +149,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Item
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// To change a MicroVM&apos;s name or tags, send a PATCH request to`/v2/microvms/{microvm_id}`.The MicroVM must be running or paused. Omitted fields keep their currentvalue. Every other field is fixed at create; sending one (for example`size` or `region`) is rejected with a `400` status code, and changing itmeans creating a new MicroVM.`tags` replaces the whole tag set: tags not in the list are removed, and anempty list removes every tag.
+        /// To change a MicroVM&apos;s name, tags, or auto-pause idle timeout, send a PATCHrequest to `/v2/microvms/{microvm_id}`.The MicroVM must be running or paused. Omitted fields keep their currentvalue. Every other field is fixed at create; sending one (for example`size` or `region`) is rejected with a `400` status code, and changing itmeans creating a new MicroVM.`tags` replaces the whole tag set: tags not in the list are removed, and anempty list removes every tag.`auto_pause` must include `idle_timeout`. A new idle timeout takes effectwithin about a minute.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmResponse"/></returns>
-        /// <param name="body">The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected.</param>
+        /// <param name="body">The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected. `auto_pause` must include `idle_timeout`.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmError">When receiving a 400 status code</exception>
@@ -224,10 +224,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Item
             return requestInfo;
         }
         /// <summary>
-        /// To change a MicroVM&apos;s name or tags, send a PATCH request to`/v2/microvms/{microvm_id}`.The MicroVM must be running or paused. Omitted fields keep their currentvalue. Every other field is fixed at create; sending one (for example`size` or `region`) is rejected with a `400` status code, and changing itmeans creating a new MicroVM.`tags` replaces the whole tag set: tags not in the list are removed, and anempty list removes every tag.
+        /// To change a MicroVM&apos;s name, tags, or auto-pause idle timeout, send a PATCHrequest to `/v2/microvms/{microvm_id}`.The MicroVM must be running or paused. Omitted fields keep their currentvalue. Every other field is fixed at create; sending one (for example`size` or `region`) is rejected with a `400` status code, and changing itmeans creating a new MicroVM.`tags` replaces the whole tag set: tags not in the list are removed, and anempty list removes every tag.`auto_pause` must include `idle_timeout`. A new idle timeout takes effectwithin about a minute.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected.</param>
+        /// <param name="body">The request body for updating a MicroVM. Set at least one field. Fields fixed at create (region, size, source, checkpoint_id, networking, vpc_uuid, http_port, http_protocol, ports, environment, auto_resume, project_id, ingress, egress_policy) are rejected. `auto_pause` must include `idle_timeout`.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
