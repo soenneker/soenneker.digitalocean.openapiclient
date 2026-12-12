@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.Models;
+using Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.McpServers.Item.Openapi;
 using Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.McpServers.Item.Resync;
 using Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.McpServers.Item.Tools;
 using System.Collections.Generic;
@@ -19,6 +20,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.McpServers.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithServerRefItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The openapi property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.McpServers.Item.Openapi.OpenapiRequestBuilder Openapi
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.McpServers.Item.Openapi.OpenapiRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The resync property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.McpServers.Item.Resync.ResyncRequestBuilder Resync
         {
@@ -108,10 +114,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.McpServers.Item
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Changes the server&apos;s description, which is shown on its catalog card immediately. The endpoint and credentials cannot be changed; to change them, delete the server and register it again.
+        /// Updates the server&apos;s `description` and optional per-vendor discovery rate limit (`discoveries_per_minute`). Endpoint and credentials are immutable; delete and re-register the server to change them.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerResponse"/></returns>
-        /// <param name="body">Carries the editable fields of a registered server.</param>
+        /// <param name="body">Editable fields of a registered MCP server.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 400 status code</exception>
@@ -181,10 +187,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.McpServers.Item
             return requestInfo;
         }
         /// <summary>
-        /// Changes the server&apos;s description, which is shown on its catalog card immediately. The endpoint and credentials cannot be changed; to change them, delete the server and register it again.
+        /// Updates the server&apos;s `description` and optional per-vendor discovery rate limit (`discoveries_per_minute`). Endpoint and credentials are immutable; delete and re-register the server to change them.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Carries the editable fields of a registered server.</param>
+        /// <param name="body">Editable fields of a registered MCP server.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

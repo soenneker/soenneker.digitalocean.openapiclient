@@ -30,6 +30,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
             if (parseNode.GetChildNode("provider_kind") is null) { _explicitNullValueProviderKind = default!; _explicitNullProperties?.Remove("provider_kind"); }
             else if (parseNode.GetChildNode("provider_kind") is { } nullNodeProviderKind && nullNodeProviderKind.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ProviderKind = null;
+            if (parseNode.GetChildNode("tool_count") is null) { _explicitNullValueToolCount = default!; _explicitNullProperties?.Remove("tool_count"); }
+            else if (parseNode.GetChildNode("tool_count") is { } nullNodeToolCount && nullNodeToolCount.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ToolCount = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -77,7 +79,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string Name { get => _explicitNullValueName; set { _explicitNullValueName = value; AdditionalData?.Remove("name"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("name"); else _explicitNullProperties?.Remove("name"); } }
         private string _explicitNullValueName = default!;
 #endif
-        /// <summary>Classifies the provider, for example `managed_api` or `byo_mcp` (one of your team&apos;s MCP servers). It is the same value as PublicToolDefinition.provider_kind for the provider&apos;s tools.</summary>
+        /// <summary>Classifies the provider, for example `managed_api` or `byo_mcp` (one of your team&apos;s MCP servers). Matches `providerKind` on the provider&apos;s tools.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ProviderKind { get => _explicitNullValueProviderKind; set { _explicitNullValueProviderKind = value; AdditionalData?.Remove("provider_kind"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("provider_kind"); else _explicitNullProperties?.Remove("provider_kind"); } }
@@ -87,6 +89,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string ProviderKind { get => _explicitNullValueProviderKind; set { _explicitNullValueProviderKind = value; AdditionalData?.Remove("provider_kind"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("provider_kind"); else _explicitNullProperties?.Remove("provider_kind"); } }
         private string _explicitNullValueProviderKind = default!;
 #endif
+        /// <summary>Number of released tools offered by this provider.</summary>
+        public int? ToolCount { get => _explicitNullValueToolCount; set { _explicitNullValueToolCount = value; AdditionalData?.Remove("tool_count"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("tool_count"); else _explicitNullProperties?.Remove("tool_count"); } }
+        private int? _explicitNullValueToolCount = default!;
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Toolkit"/> and sets the default values.
         /// </summary>
@@ -110,7 +115,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(6)
+            return new Dictionary<string, Action<IParseNode>>(7)
             {
                 { "categories", n => { Categories = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "created_at", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
@@ -118,6 +123,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "provider_kind", n => { ProviderKind = n.GetStringValue(); } },
+                { "tool_count", n => { ToolCount = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -133,6 +139,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("provider_kind", ProviderKind);
+            writer.WriteIntValue("tool_count", ToolCount);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

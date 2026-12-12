@@ -24,13 +24,15 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("mcpServer") is { } nullNodeMcpServer && nullNodeMcpServer.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) McpServer = null;
             if (parseNode.GetChildNode("pending") is null) { _explicitNullValuePending = default!; _explicitNullProperties?.Remove("pending"); }
             else if (parseNode.GetChildNode("pending") is { } nullNodePending && nullNodePending.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Pending = null;
+            if (parseNode.GetChildNode("reconnect_connection_id") is null) { _explicitNullValueReconnectConnectionId = default!; _explicitNullProperties?.Remove("reconnect_connection_id"); }
+            else if (parseNode.GetChildNode("reconnect_connection_id") is { } nullNodeReconnectConnectionId && nullNodeReconnectConnectionId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ReconnectConnectionId = null;
             if (parseNode.GetChildNode("tools") is null) { _explicitNullValueTools = default!; _explicitNullProperties?.Remove("tools"); }
             else if (parseNode.GetChildNode("tools") is { } nullNodeTools && nullNodeTools.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Tools = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Set when discovery could not run because `user_id` has no authorized connection to this server yet. It carries the remedy — send the user to `connect_url` — so the caller acts on this response rather than parsing the server&apos;s `syncError`.</summary>
+        /// <summary>Set when discovery could not run because `user_id` has no authorized connection to this server yet. Send the user to `connect_url` to complete consent.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.ResyncMcpServerResponseAuthorization? Authorization { get => _explicitNullValueAuthorization; set { _explicitNullValueAuthorization = value; AdditionalData?.Remove("authorization"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("authorization"); else _explicitNullProperties?.Remove("authorization"); } }
@@ -53,6 +55,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>True when discovery is still running (HTTP 202). Poll the server to see the outcome.</summary>
         public bool? Pending { get => _explicitNullValuePending; set { _explicitNullValuePending = value; AdditionalData?.Remove("pending"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("pending"); else _explicitNullProperties?.Remove("pending"); } }
         private bool? _explicitNullValuePending = default!;
+        /// <summary>Connection ID to reconnect with `force=true` when an existing grant needs fresh consent. Empty otherwise.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ReconnectConnectionId { get => _explicitNullValueReconnectConnectionId; set { _explicitNullValueReconnectConnectionId = value; AdditionalData?.Remove("reconnect_connection_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("reconnect_connection_id"); else _explicitNullProperties?.Remove("reconnect_connection_id"); } }
+        private string? _explicitNullValueReconnectConnectionId = default!;
+#nullable restore
+#else
+        public string ReconnectConnectionId { get => _explicitNullValueReconnectConnectionId; set { _explicitNullValueReconnectConnectionId = value; AdditionalData?.Remove("reconnect_connection_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("reconnect_connection_id"); else _explicitNullProperties?.Remove("reconnect_connection_id"); } }
+        private string _explicitNullValueReconnectConnectionId = default!;
+#endif
         /// <summary>Every tool discovered on the server when discovery finished in time; empty when pending is true.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -86,11 +98,12 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(4)
+            return new Dictionary<string, Action<IParseNode>>(5)
             {
                 { "authorization", n => { Authorization = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ResyncMcpServerResponseAuthorization>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ResyncMcpServerResponseAuthorization.CreateFromDiscriminatorValue); } },
                 { "mcpServer", n => { McpServer = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ResyncMcpServerResponseMcpServer>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ResyncMcpServerResponseMcpServer.CreateFromDiscriminatorValue); } },
                 { "pending", n => { Pending = n.GetBoolValue(); } },
+                { "reconnect_connection_id", n => { ReconnectConnectionId = n.GetStringValue(); } },
                 { "tools", n => { Tools = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerTool>(global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerTool.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -104,6 +117,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ResyncMcpServerResponseAuthorization>("authorization", Authorization);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ResyncMcpServerResponseMcpServer>("mcpServer", McpServer);
             writer.WriteBoolValue("pending", Pending);
+            writer.WriteStringValue("reconnect_connection_id", ReconnectConnectionId);
             writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerTool>("tools", Tools);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);

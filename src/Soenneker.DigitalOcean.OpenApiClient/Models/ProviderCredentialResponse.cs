@@ -22,6 +22,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("credential") is { } nullNodeCredential && nullNodeCredential.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Credential = null;
             if (parseNode.GetChildNode("revoked_connections") is null) { _explicitNullValueRevokedConnections = default!; _explicitNullProperties?.Remove("revoked_connections"); }
             else if (parseNode.GetChildNode("revoked_connections") is { } nullNodeRevokedConnections && nullNodeRevokedConnections.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RevokedConnections = null;
+            if (parseNode.GetChildNode("scopes") is null) { _explicitNullValueScopes = default!; _explicitNullProperties?.Remove("scopes"); }
+            else if (parseNode.GetChildNode("scopes") is { } nullNodeScopes && nullNodeScopes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Scopes = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -39,6 +41,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Number of connections deleted with the credential. Always zero for create, get, and update operations.</summary>
         public int? RevokedConnections { get => _explicitNullValueRevokedConnections; set { _explicitNullValueRevokedConnections = value; AdditionalData?.Remove("revoked_connections"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("revoked_connections"); else _explicitNullProperties?.Remove("revoked_connections"); } }
         private int? _explicitNullValueRevokedConnections = default!;
+        /// <summary>Provider-reported scopes from API-key creation or rotation. Null when unavailable, when verification was skipped, or on later reads.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseScopesProperty? Scopes { get => _explicitNullValueScopes; set { _explicitNullValueScopes = value; AdditionalData?.Remove("scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("scopes"); else _explicitNullProperties?.Remove("scopes"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseScopesProperty? _explicitNullValueScopes = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseScopesProperty Scopes { get => _explicitNullValueScopes; set { _explicitNullValueScopes = value; AdditionalData?.Remove("scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("scopes"); else _explicitNullProperties?.Remove("scopes"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseScopesProperty _explicitNullValueScopes = default!;
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponse"/> and sets the default values.
         /// </summary>
@@ -66,6 +78,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             {
                 { "credential", n => { Credential = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseCredential>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseCredential.CreateFromDiscriminatorValue); } },
                 { "revoked_connections", n => { RevokedConnections = n.GetIntValue(); } },
+                { "scopes", n => { Scopes = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseScopesProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseScopesProperty.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -77,6 +90,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseCredential>("credential", Credential);
             writer.WriteIntValue("revoked_connections", RevokedConnections);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialResponseScopesProperty>("scopes", Scopes);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

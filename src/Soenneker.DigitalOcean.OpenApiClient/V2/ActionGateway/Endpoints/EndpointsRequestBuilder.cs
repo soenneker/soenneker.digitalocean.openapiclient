@@ -41,7 +41,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Endpoints
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EndpointsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/endpoints{?actor_id*,name*,page_size*,page_token*}", pathParameters)
+        public EndpointsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/endpoints{?actor_id*,default_only*,name*,page_size*,page_token*}", pathParameters)
         {
         }
         /// <summary>
@@ -49,7 +49,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Endpoints
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EndpointsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/endpoints{?actor_id*,name*,page_size*,page_token*}", rawUrl)
+        public EndpointsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/endpoints{?actor_id*,default_only*,name*,page_size*,page_token*}", rawUrl)
         {
         }
         /// <summary>
@@ -184,6 +184,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Endpoints
             [QueryParameter("actor_id")]
             public string ActorId { get; set; }
 #endif
+            /// <summary>When true, returns only your own default endpoint (the one with `is_default: true`), at most one entry. Combines with other filters.</summary>
+            [QueryParameter("default_only")]
+            public bool? DefaultOnly { get; set; }
             /// <summary>Filter by endpoint name.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

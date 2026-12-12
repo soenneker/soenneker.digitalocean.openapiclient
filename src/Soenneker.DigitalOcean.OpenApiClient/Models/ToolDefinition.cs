@@ -118,7 +118,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.ToolDefinitionOutputSchemaProperty OutputSchema { get => _explicitNullValueOutputSchema; set { _explicitNullValueOutputSchema = value; AdditionalData?.Remove("outputSchema"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("outputSchema"); else _explicitNullProperties?.Remove("outputSchema"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.ToolDefinitionOutputSchemaProperty _explicitNullValueOutputSchema = default!;
 #endif
-        /// <summary>Classifies the provider: native, `managed_api`, `customer_mcp`, sandbox, or `byo_mcp` (one of your team&apos;s MCP servers).</summary>
+        /// <summary>Classifies the provider: `native`, `managed_api`, `customer_mcp`, `sandbox`, or `byo_mcp` (one of your team&apos;s MCP servers).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ProviderKind { get => _explicitNullValueProviderKind; set { _explicitNullValueProviderKind = value; AdditionalData?.Remove("providerKind"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("providerKind"); else _explicitNullProperties?.Remove("providerKind"); } }

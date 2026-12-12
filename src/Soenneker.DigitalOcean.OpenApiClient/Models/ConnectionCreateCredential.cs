@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
     /// <summary>
-    /// Optional credential to connect through. Omitted uses DigitalOcean&apos;s shared OAuth application.
+    /// Optional credential to connect through. Omitted uses DigitalOcean&apos;s shared OAuth application (or a registered OAuth MCP server&apos;s client).
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ConnectionCreateCredential : IAdditionalDataHolder, IParsable
@@ -20,6 +20,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if (parseNode.GetChildNode("digitalocean_oauth") is null) { _explicitNullValueDigitaloceanOauth = default!; _explicitNullProperties?.Remove("digitalocean_oauth"); }
             else if (parseNode.GetChildNode("digitalocean_oauth") is { } nullNodeDigitaloceanOauth && nullNodeDigitaloceanOauth.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DigitaloceanOauth = null;
+            if (parseNode.GetChildNode("none") is null) { _explicitNullValueNone = default!; _explicitNullProperties?.Remove("none"); }
+            else if (parseNode.GetChildNode("none") is { } nullNodeNone && nullNodeNone.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) None = null;
+            if (parseNode.GetChildNode("saved_oauth") is null) { _explicitNullValueSavedOauth = default!; _explicitNullProperties?.Remove("saved_oauth"); }
+            else if (parseNode.GetChildNode("saved_oauth") is { } nullNodeSavedOauth && nullNodeSavedOauth.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) SavedOauth = null;
             if (parseNode.GetChildNode("team_credential") is null) { _explicitNullValueTeamCredential = default!; _explicitNullProperties?.Remove("team_credential"); }
             else if (parseNode.GetChildNode("team_credential") is { } nullNodeTeamCredential && nullNodeTeamCredential.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) TeamCredential = null;
         }
@@ -35,6 +39,26 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialDigitaloceanOAuthProperty DigitaloceanOauth { get => _explicitNullValueDigitaloceanOauth; set { _explicitNullValueDigitaloceanOauth = value; AdditionalData?.Remove("digitalocean_oauth"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("digitalocean_oauth"); else _explicitNullProperties?.Remove("digitalocean_oauth"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialDigitaloceanOAuthProperty _explicitNullValueDigitaloceanOauth = default!;
+#endif
+        /// <summary>Use no authentication (for an unauthenticated private MCP server transport).</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialNoneProperty? None { get => _explicitNullValueNone; set { _explicitNullValueNone = value; AdditionalData?.Remove("none"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("none"); else _explicitNullProperties?.Remove("none"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialNoneProperty? _explicitNullValueNone = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialNoneProperty None { get => _explicitNullValueNone; set { _explicitNullValueNone = value; AdditionalData?.Remove("none"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("none"); else _explicitNullProperties?.Remove("none"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialNoneProperty _explicitNullValueNone = default!;
+#endif
+        /// <summary>Reuse an existing active OAuth connection for the same provider.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialSavedOAuth? SavedOauth { get => _explicitNullValueSavedOauth; set { _explicitNullValueSavedOauth = value; AdditionalData?.Remove("saved_oauth"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("saved_oauth"); else _explicitNullProperties?.Remove("saved_oauth"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialSavedOAuth? _explicitNullValueSavedOauth = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialSavedOAuth SavedOauth { get => _explicitNullValueSavedOauth; set { _explicitNullValueSavedOauth = value; AdditionalData?.Remove("saved_oauth"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("saved_oauth"); else _explicitNullProperties?.Remove("saved_oauth"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialSavedOAuth _explicitNullValueSavedOauth = default!;
 #endif
         /// <summary>Use one of your team&apos;s provider credentials.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -69,9 +93,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>
+            return new Dictionary<string, Action<IParseNode>>(4)
             {
                 { "digitalocean_oauth", n => { DigitaloceanOauth = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialDigitaloceanOAuthProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialDigitaloceanOAuthProperty.CreateFromDiscriminatorValue); } },
+                { "none", n => { None = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialNoneProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialNoneProperty.CreateFromDiscriminatorValue); } },
+                { "saved_oauth", n => { SavedOauth = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialSavedOAuth>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialSavedOAuth.CreateFromDiscriminatorValue); } },
                 { "team_credential", n => { TeamCredential = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialTeamCredential>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialTeamCredential.CreateFromDiscriminatorValue); } },
             };
         }
@@ -83,6 +109,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialDigitaloceanOAuthProperty>("digitalocean_oauth", DigitaloceanOauth);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialNoneProperty>("none", None);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialSavedOAuth>("saved_oauth", SavedOauth);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCreateCredentialTeamCredential>("team_credential", TeamCredential);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);

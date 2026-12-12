@@ -22,6 +22,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("authorization") is { } nullNodeAuthorization && nullNodeAuthorization.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Authorization = null;
             if (parseNode.GetChildNode("connection") is null) { _explicitNullValueConnection = default!; _explicitNullProperties?.Remove("connection"); }
             else if (parseNode.GetChildNode("connection") is { } nullNodeConnection && nullNodeConnection.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Connection = null;
+            if (parseNode.GetChildNode("required_parameters") is null) { _explicitNullValueRequiredParameters = default!; _explicitNullProperties?.Remove("required_parameters"); }
+            else if (parseNode.GetChildNode("required_parameters") is { } nullNodeRequiredParameters && nullNodeRequiredParameters.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RequiredParameters = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -45,6 +47,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponseConnection Connection { get => _explicitNullValueConnection; set { _explicitNullValueConnection = value; AdditionalData?.Remove("connection"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("connection"); else _explicitNullProperties?.Remove("connection"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponseConnection _explicitNullValueConnection = default!;
+#endif
+        /// <summary>Parameters to set via `PATCH /v2/action-gateway/connections/{id}` before tools can use the connection. Populated for post-sign-in parameters when the provider reported multiple choices.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec>? RequiredParameters { get => _explicitNullValueRequiredParameters; set { _explicitNullValueRequiredParameters = value; AdditionalData?.Remove("required_parameters"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("required_parameters"); else _explicitNullProperties?.Remove("required_parameters"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec>? _explicitNullValueRequiredParameters = default!;
+#nullable restore
+#else
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec> RequiredParameters { get => _explicitNullValueRequiredParameters; set { _explicitNullValueRequiredParameters = value; AdditionalData?.Remove("required_parameters"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("required_parameters"); else _explicitNullProperties?.Remove("required_parameters"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec> _explicitNullValueRequiredParameters = default!;
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponse"/> and sets the default values.
@@ -73,6 +85,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             {
                 { "authorization", n => { Authorization = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponseAuthorization>(global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponseAuthorization.CreateFromDiscriminatorValue); } },
                 { "connection", n => { Connection = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponseConnection>(global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponseConnection.CreateFromDiscriminatorValue); } },
+                { "required_parameters", n => { RequiredParameters = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -84,6 +97,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponseAuthorization>("authorization", Authorization);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponseConnection>("connection", Connection);
+            writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec>("required_parameters", RequiredParameters);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

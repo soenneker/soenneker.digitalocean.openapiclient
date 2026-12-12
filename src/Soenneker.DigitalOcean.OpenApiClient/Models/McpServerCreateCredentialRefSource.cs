@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
-    /// <summary>How requests to the server authenticate: none (the default), secret, or connection. With secret, the value from `credentialRef` or `api_key` is sent in the Authorization header, prefixed with &quot;Bearer &quot; unless it already contains a space.</summary>
+    /// <summary>How requests to the server authenticate: `none` (default), `secret`, or `connection`. With `secret`, `credentialRef` or `api_key` is sent in the Authorization header (prefixed with `Bearer ` unless it already contains a space).</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum McpServerCreateCredentialRefSource
     {

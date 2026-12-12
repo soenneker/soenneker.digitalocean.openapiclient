@@ -22,7 +22,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ConnectionsItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/connections/{id}", pathParameters)
+        public ConnectionsItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/connections/{id}{?force*}", pathParameters)
         {
         }
         /// <summary>
@@ -30,11 +30,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ConnectionsItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/connections/{id}", rawUrl)
+        public ConnectionsItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/connections/{id}{?force*}", rawUrl)
         {
         }
         /// <summary>
-        /// Marks the connection revoked and returns it; for an OAuth connection, its stored tokens are deleted first. Creating a connection for the same provider and `user_id` later reuses the same ID. Only the user who created the connection can delete it; for anyone else it is 404.
+        /// Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.DeleteConnectionResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -46,11 +46,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.DeleteConnectionResponse?> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.DeleteConnectionResponse?> DeleteAsync(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.ConnectionsItemRequestBuilder.ConnectionsItemRequestBuilderDeleteQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.DeleteConnectionResponse> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.DeleteConnectionResponse> DeleteAsync(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.ConnectionsItemRequestBuilder.ConnectionsItemRequestBuilderDeleteQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToDeleteRequestInformation(requestConfiguration);
@@ -96,17 +96,54 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.GetConnectionResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Marks the connection revoked and returns it; for an OAuth connection, its stored tokens are deleted first. Creating a connection for the same provider and `user_id` later reuses the same ID. Only the user who created the connection can delete it; for anyone else it is 404.
+        /// Updates only the fields named in `update_mask`: `connection_parameters` (the default when`update_mask` is omitted), `network` (omit `network` to remove it), `deletion_protected`,`name`, or `api_key` (for `user_api_key` MCP servers). Only the creator can update a connection;otherwise returns 404.Send `update_mask: &quot;status&quot;` alone with no other fields to check credential health withoutchanging configuration. For direct OAuth connections, a confirmed inactive token marks theconnection expired only when no refresh token exists. For team API-key connections with providerverification, this runs a read-only check.
+        /// </summary>
+        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.UpdateConnectionResponse"/></returns>
+        /// <param name="body">Updates connection configuration or checks credential health.</param>
+        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 400 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 401 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 403 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 404 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 429 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 500 status code</exception>
+        /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.UpdateConnectionResponse?> PatchAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#nullable restore
+#else
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.UpdateConnectionResponse> PatchAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#endif
+            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
+            var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+                { "401", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+                { "403", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+                { "404", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+                { "429", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+                { "500", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+                { "XXX", global::Soenneker.DigitalOcean.OpenApiClient.Models.Error.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.UpdateConnectionResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.UpdateConnectionResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+        }
+        /// <summary>
+        /// Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.ConnectionsItemRequestBuilder.ConnectionsItemRequestBuilderDeleteQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.ConnectionsItemRequestBuilder.ConnectionsItemRequestBuilderDeleteQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.DELETE, UrlTemplate, PathParameters);
@@ -134,6 +171,28 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
             return requestInfo;
         }
         /// <summary>
+        /// Updates only the fields named in `update_mask`: `connection_parameters` (the default when`update_mask` is omitted), `network` (omit `network` to remove it), `deletion_protected`,`name`, or `api_key` (for `user_api_key` MCP servers). Only the creator can update a connection;otherwise returns 404.Send `update_mask: &quot;status&quot;` alone with no other fields to check credential health withoutchanging configuration. For direct OAuth connections, a confirmed inactive token marks theconnection expired only when no refresh token exists. For team API-key connections with providerverification, this runs a read-only check.
+        /// </summary>
+        /// <returns>A <see cref="RequestInformation"/></returns>
+        /// <param name="body">Updates connection configuration or checks credential health.</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public RequestInformation ToPatchRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        {
+#nullable restore
+#else
+        public RequestInformation ToPatchRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        {
+#endif
+            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
+            var requestInfo = new RequestInformation(Method.PATCH, UrlTemplate, PathParameters);
+            requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/json");
+            requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
+            return requestInfo;
+        }
+        /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.ConnectionsItemRequestBuilder"/></returns>
@@ -141,6 +200,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.ConnectionsItemRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.ConnectionsItemRequestBuilder(rawUrl, RequestAdapter);
+        }
+        /// <summary>
+        /// Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ConnectionsItemRequestBuilderDeleteQueryParameters 
+        {
+            /// <summary>Set to true to delete a connection with `deletion_protected: true`.</summary>
+            [QueryParameter("force")]
+            public bool? Force { get; set; }
         }
     }
 }

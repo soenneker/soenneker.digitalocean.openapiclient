@@ -24,8 +24,18 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The managed coding agent running in the sandbox, if it was created with one. Omitted for bare sandboxes. Sensitive fields (`secrets`, `runtime_config`) are never returned.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentComposed? Agent { get; private set; }
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentComposed Agent { get; private set; }
+#endif
         /// <summary>The time the sandbox was created, in ISO 8601 format.</summary>
         public DateTimeOffset? CreatedAt { get; private set; }
+        /// <summary>When the sandbox will be automatically deleted, running or paused. Set while state is `SANDBOX_STATE_RUNNING` or `SANDBOX_STATE_PAUSED` and `max_timeout_seconds` is configured. Pausing, resuming and rolling back do not move it; only `PATCH /v2/sandboxes/{sandbox_id}` does.</summary>
+        public DateTimeOffset? ExpiresAt { get; private set; }
         /// <summary>Guest ports the sandbox may publish as preview URLs (see `GET /v2/sandboxes/{sandbox_id}/ingress`). Fixed at create. Empty when the sandbox publishes none (for example `openhands`) or when it was created before ports were recorded. Defaults when create named none: 8642, 8080, 9090, 8000, 9000.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -34,6 +44,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public List<long?> IngressPorts { get; private set; }
 #endif
+        /// <summary>How long the sandbox may live, in seconds, before it is automatically deleted, if configured at creation. Pausing and resuming do not change it.</summary>
+        public int? MaxTimeoutSeconds { get; private set; }
         /// <summary>The snapshot the sandbox was started from, if any.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -100,10 +112,13 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(8)
+            return new Dictionary<string, Action<IParseNode>>(11)
             {
+                { "agent", n => { Agent = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentComposed>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentComposed.CreateFromDiscriminatorValue); } },
                 { "created_at", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
+                { "expires_at", n => { ExpiresAt = n.GetDateTimeOffsetValue(); } },
                 { "ingress_ports", n => { IngressPorts = n.GetCollectionOfPrimitiveValues<long?>()?.AsList(); } },
+                { "max_timeout_seconds", n => { MaxTimeoutSeconds = n.GetIntValue(); } },
                 { "restored_from_snapshot_id", n => { RestoredFromSnapshotId = n.GetStringValue(); } },
                 { "sandbox_id", n => { SandboxId = n.GetStringValue(); } },
                 { "size_slug", n => { SizeSlug = n.GetStringValue(); } },

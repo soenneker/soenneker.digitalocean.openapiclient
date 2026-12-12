@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
-    /// <summary>`digitalocean_oauth`, `private_oauth`, or `team_api_key`.</summary>
+    /// <summary>`digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum ConnectionCredentialKind
     {
@@ -18,6 +18,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         [EnumMember(Value = "team_api_key")]
         #pragma warning disable CS1591
         TeamApiKey,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "none")]
+        #pragma warning disable CS1591
+        None,
         #pragma warning restore CS1591
     }
 }

@@ -35,7 +35,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ConnectionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/connections{?page*,per_page*,provider*,sort*,sort_direction*,status*,user_id*}", pathParameters)
+        public ConnectionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/connections{?addable_for_actor_id*,page*,per_page*,provider*,sort*,sort_direction*,status*,user_id*}", pathParameters)
         {
         }
         /// <summary>
@@ -43,11 +43,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ConnectionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/connections{?page*,per_page*,provider*,sort*,sort_direction*,status*,user_id*}", rawUrl)
+        public ConnectionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/connections{?addable_for_actor_id*,page*,per_page*,provider*,sort*,sort_direction*,status*,user_id*}", rawUrl)
         {
         }
         /// <summary>
-        /// Returns the connections you can see, excluding revoked ones. Offset-paged with page and `per_page`; filter by provider, `user_id`, and status.
+        /// Returns connections visible to you, excluding revoked ones. Offset-paged with `page` and `per_page`. Filter by `provider`, `user_id`, `status`, or `addable_for_actor_id`; sort with `sort` and `sort_direction`.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.ListConnectionsResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -78,7 +78,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.ListConnectionsResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.ListConnectionsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Connects one of your users, identified by `user_id`, to a provider so tools can act on theiraccount. An OAuth connection starts pending, and authorization carries the URL to send the user to;read the connection until it is active or expired. A connection through a team API-key credential isactive immediately. Register the API key with `POST /v2/action-gateway/provider-credentials`first, then set `credential.team_credential.credential_id` to the returned `credential.id`.There is one connection per provider and `user_id` for each DigitalOcean user who createsconnections. Repeating the request returns the existing connection when its scopes cover therequest, reusing a pending connection&apos;s link, and restarts an expired or revoked connection underthe same ID. Requesting scopes beyond an existing connection&apos;s, or a different credential, returns400 until that connection is deleted.
+        /// Connects a user (`user_id`) to a provider or registered MCP server. OAuth connections startpending and return `authorization` with a consent URL; poll `GET /v2/action-gateway/connections/{id}`until `status` is `active` or `expired`. Connections using a team API-key credential (registeredvia `POST /v2/action-gateway/provider-credentials` and referenced by`credential.team_credential.credential_id`), a `user_api_key` MCP server (`api_key`), or `none`become active immediately.By default, each DigitalOcean user holds one connection per provider and `user_id`; creatinganother while one exists (including `pending` or `expired`) returns 409. Reconnect an existingconnection to resume or restart authorization, or `PATCH` it to change configuration. Whenmultiple connections are enabled for your account, private connections always create a new record(up to 10 per provider and `user_id`); team-shared connections remain one per provider and`user_id`.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionResponse"/></returns>
         /// <param name="body">Describes a connection to create.</param>
@@ -113,7 +113,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Returns the connections you can see, excluding revoked ones. Offset-paged with page and `per_page`; filter by provider, `user_id`, and status.
+        /// Returns connections visible to you, excluding revoked ones. Offset-paged with `page` and `per_page`. Filter by `provider`, `user_id`, `status`, or `addable_for_actor_id`; sort with `sort` and `sort_direction`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -132,7 +132,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections
             return requestInfo;
         }
         /// <summary>
-        /// Connects one of your users, identified by `user_id`, to a provider so tools can act on theiraccount. An OAuth connection starts pending, and authorization carries the URL to send the user to;read the connection until it is active or expired. A connection through a team API-key credential isactive immediately. Register the API key with `POST /v2/action-gateway/provider-credentials`first, then set `credential.team_credential.credential_id` to the returned `credential.id`.There is one connection per provider and `user_id` for each DigitalOcean user who createsconnections. Repeating the request returns the existing connection when its scopes cover therequest, reusing a pending connection&apos;s link, and restarts an expired or revoked connection underthe same ID. Requesting scopes beyond an existing connection&apos;s, or a different credential, returns400 until that connection is deleted.
+        /// Connects a user (`user_id`) to a provider or registered MCP server. OAuth connections startpending and return `authorization` with a consent URL; poll `GET /v2/action-gateway/connections/{id}`until `status` is `active` or `expired`. Connections using a team API-key credential (registeredvia `POST /v2/action-gateway/provider-credentials` and referenced by`credential.team_credential.credential_id`), a `user_api_key` MCP server (`api_key`), or `none`become active immediately.By default, each DigitalOcean user holds one connection per provider and `user_id`; creatinganother while one exists (including `pending` or `expired`) returns 409. Reconnect an existingconnection to resume or restart authorization, or `PATCH` it to change configuration. Whenmultiple connections are enabled for your account, private connections always create a new record(up to 10 per provider and `user_id`); team-shared connections remain one per provider and`user_id`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Describes a connection to create.</param>
@@ -163,11 +163,21 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.ConnectionsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Returns the connections you can see, excluding revoked ones. Offset-paged with page and `per_page`; filter by provider, `user_id`, and status.
+        /// Returns connections visible to you, excluding revoked ones. Offset-paged with `page` and `per_page`. Filter by `provider`, `user_id`, `status`, or `addable_for_actor_id`; sort with `sort` and `sort_direction`.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ConnectionsRequestBuilderGetQueryParameters 
         {
+            /// <summary>When set, returns connections that can be added to an endpoint version&apos;s `additional_connection_ids` for the named actor.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("addable_for_actor_id")]
+            public string? AddableForActorId { get; set; }
+#nullable restore
+#else
+            [QueryParameter("addable_for_actor_id")]
+            public string AddableForActorId { get; set; }
+#endif
             /// <summary>1-based page number. Values below 1 are treated as 1.</summary>
             [QueryParameter("page")]
             public int? Page { get; set; }
@@ -190,7 +200,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections
             /// <summary>asc (the default) or desc.</summary>
             [QueryParameter("sort_direction")]
             public global::Soenneker.DigitalOcean.OpenApiClient.Models.SortDirection? SortDirection { get; set; }
-            /// <summary>pending|active|revoked|expired. List results always omit revoked connections, including when this filter is revoked.</summary>
+            /// <summary>`pending`, `active`, `revoked`, or `expired`. List results always omit revoked connections, including when this filter is `revoked`.</summary>
             [QueryParameter("status")]
             public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionStatusEnum? Status { get; set; }
             /// <summary>Optional substring of `user_id`. It must use the `user_id` alphabet, `[A-Za-z0-9._-]`.</summary>

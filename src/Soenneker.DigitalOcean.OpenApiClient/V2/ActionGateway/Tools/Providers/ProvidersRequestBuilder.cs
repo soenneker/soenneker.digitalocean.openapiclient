@@ -28,7 +28,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ProvidersRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/tools/providers", pathParameters)
+        public ProvidersRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/tools/providers{?sort*}", pathParameters)
         {
         }
         /// <summary>
@@ -36,11 +36,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ProvidersRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/tools/providers", rawUrl)
+        public ProvidersRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/action-gateway/tools/providers{?sort*}", rawUrl)
         {
         }
         /// <summary>
-        /// Returns the active catalog providers with at least one released tool, sorted by display name, with the credential kinds each accepts and the parameters a connection or team credential needs. Your team&apos;s MCP servers are listed separately under `/v2/action-gateway/mcp-servers`.
+        /// Returns active catalog providers with at least one released tool, their supported authentication types, and any parameters required for connections or credentials. Sorted by display name by default, or use `sort=featured`. Team MCP servers are listed under `/v2/action-gateway/mcp-servers`.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.ListProvidersResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -51,11 +51,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.ListProvidersResponse?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.ListProvidersResponse?> GetAsync(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.ProvidersRequestBuilder.ProvidersRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.ListProvidersResponse> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.ListProvidersResponse> GetAsync(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.ProvidersRequestBuilder.ProvidersRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -69,17 +69,17 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.ListProvidersResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.ListProvidersResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Returns the active catalog providers with at least one released tool, sorted by display name, with the credential kinds each accepts and the parameters a connection or team credential needs. Your team&apos;s MCP servers are listed separately under `/v2/action-gateway/mcp-servers`.
+        /// Returns active catalog providers with at least one released tool, their supported authentication types, and any parameters required for connections or credentials. Sorted by display name by default, or use `sort=featured`. Team MCP servers are listed under `/v2/action-gateway/mcp-servers`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.ProvidersRequestBuilder.ProvidersRequestBuilderGetQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.ProvidersRequestBuilder.ProvidersRequestBuilderGetQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
@@ -95,6 +95,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.ProvidersRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.ProvidersRequestBuilder(rawUrl, RequestAdapter);
+        }
+        /// <summary>
+        /// Returns active catalog providers with at least one released tool, their supported authentication types, and any parameters required for connections or credentials. Sorted by display name by default, or use `sort=featured`. Team MCP servers are listed under `/v2/action-gateway/mcp-servers`.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ProvidersRequestBuilderGetQueryParameters 
+        {
+            /// <summary>Sort order. Omit to sort by display name, or set `featured` to list featured catalog providers first.</summary>
+            [QueryParameter("sort")]
+            public global::Soenneker.DigitalOcean.OpenApiClient.Models.FeaturedSort? Sort { get; set; }
         }
     }
 }

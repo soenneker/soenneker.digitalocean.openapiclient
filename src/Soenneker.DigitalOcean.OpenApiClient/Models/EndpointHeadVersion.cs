@@ -20,8 +20,12 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if (parseNode.GetChildNode("actor_id") is null) { _explicitNullValueActorId = default!; _explicitNullProperties?.Remove("actor_id"); }
             else if (parseNode.GetChildNode("actor_id") is { } nullNodeActorId && nullNodeActorId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ActorId = null;
+            if (parseNode.GetChildNode("additional_connection_ids") is null) { _explicitNullValueAdditionalConnectionIds = default!; _explicitNullProperties?.Remove("additional_connection_ids"); }
+            else if (parseNode.GetChildNode("additional_connection_ids") is { } nullNodeAdditionalConnectionIds && nullNodeAdditionalConnectionIds.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AdditionalConnectionIds = null;
             if (parseNode.GetChildNode("config") is null) { _explicitNullValueConfig = default!; _explicitNullProperties?.Remove("config"); }
             else if (parseNode.GetChildNode("config") is { } nullNodeConfig && nullNodeConfig.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Config = null;
+            if (parseNode.GetChildNode("connection_selection") is null) { _explicitNullValueConnectionSelection = default!; _explicitNullProperties?.Remove("connection_selection"); }
+            else if (parseNode.GetChildNode("connection_selection") is { } nullNodeConnectionSelection && nullNodeConnectionSelection.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ConnectionSelection = null;
             if (parseNode.GetChildNode("created_at") is null) { _explicitNullValueCreatedAt = default!; _explicitNullProperties?.Remove("created_at"); }
             else if (parseNode.GetChildNode("created_at") is { } nullNodeCreatedAt && nullNodeCreatedAt.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CreatedAt = null;
             if (parseNode.GetChildNode("endpoint_id") is null) { _explicitNullValueEndpointId = default!; _explicitNullProperties?.Remove("endpoint_id"); }
@@ -56,6 +60,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string ActorId { get => _explicitNullValueActorId; set { _explicitNullValueActorId = value; AdditionalData?.Remove("actor_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("actor_id"); else _explicitNullProperties?.Remove("actor_id"); } }
         private string _explicitNullValueActorId = default!;
 #endif
+        /// <summary>Extra connection IDs explicitly added alongside the actor&apos;s own connections.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? AdditionalConnectionIds { get => _explicitNullValueAdditionalConnectionIds; set { _explicitNullValueAdditionalConnectionIds = value; AdditionalData?.Remove("additional_connection_ids"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("additional_connection_ids"); else _explicitNullProperties?.Remove("additional_connection_ids"); } }
+        private List<string>? _explicitNullValueAdditionalConnectionIds = default!;
+#nullable restore
+#else
+        public List<string> AdditionalConnectionIds { get => _explicitNullValueAdditionalConnectionIds; set { _explicitNullValueAdditionalConnectionIds = value; AdditionalData?.Remove("additional_connection_ids"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("additional_connection_ids"); else _explicitNullProperties?.Remove("additional_connection_ids"); } }
+        private List<string> _explicitNullValueAdditionalConnectionIds = default!;
+#endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>Version options, stored and returned as supplied. Omission leaves config absent; an explicit empty object is preserved. Property names are camelCase, as in the session API; other keys are stored but have no effect.</summary>
@@ -68,6 +82,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointConfig Config { get => _explicitNullValueConfig; set { _explicitNullValueConfig = value; AdditionalData?.Remove("config"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("config"); else _explicitNullProperties?.Remove("config"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointConfig _explicitNullValueConfig = default!;
 #endif
+        /// <summary>Output-only contract version for multi-account selection (0 when unused).</summary>
+        public int? ConnectionAccessContractVersion { get; private set; }
+        /// <summary>Account selection mode for this version (`single` or `multiple`).</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionConnectionSelection? ConnectionSelection { get => _explicitNullValueConnectionSelection; set { _explicitNullValueConnectionSelection = value; AdditionalData?.Remove("connection_selection"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("connection_selection"); else _explicitNullProperties?.Remove("connection_selection"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionConnectionSelection? _explicitNullValueConnectionSelection = default!;
         /// <summary>When the version was created.</summary>
         public DateTimeOffset? CreatedAt { get => _explicitNullValueCreatedAt; set { _explicitNullValueCreatedAt = value; AdditionalData?.Remove("created_at"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("created_at"); else _explicitNullProperties?.Remove("created_at"); } }
         private DateTimeOffset? _explicitNullValueCreatedAt = default!;
@@ -175,10 +194,13 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(14)
+            return new Dictionary<string, Action<IParseNode>>(17)
             {
                 { "actor_id", n => { ActorId = n.GetStringValue(); } },
+                { "additional_connection_ids", n => { AdditionalConnectionIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "config", n => { Config = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointConfig>(global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointConfig.CreateFromDiscriminatorValue); } },
+                { "connection_access_contract_version", n => { ConnectionAccessContractVersion = n.GetIntValue(); } },
+                { "connection_selection", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionConnectionSelection>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueConnectionSelection = default; _explicitNullProperties?.Remove("connection_selection"); AdditionalData["connection_selection"] = unknown; } else { ConnectionSelection = parsed; AdditionalData.Remove("connection_selection"); } } },
                 { "created_at", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "endpoint_id", n => { EndpointId = n.GetGuidValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
@@ -201,7 +223,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("actor_id", ActorId);
+            writer.WriteCollectionOfPrimitiveValues<string>("additional_connection_ids", AdditionalConnectionIds);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointConfig>("config", Config);
+            writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionConnectionSelection>("connection_selection", ConnectionSelection);
             writer.WriteDateTimeOffsetValue("created_at", CreatedAt);
             writer.WriteGuidValue("endpoint_id", EndpointId);
             writer.WriteStringValue("id", Id);

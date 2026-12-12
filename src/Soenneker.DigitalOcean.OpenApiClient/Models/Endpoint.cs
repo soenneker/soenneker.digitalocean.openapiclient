@@ -74,6 +74,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #endif
         /// <summary>True only for your own default endpoint in the team: the one the generic MCP URL and data-plane requests without `X-Session-Id` or `X-Endpoint-Id` resolve to for you, which Action Gateway creates on first use. False for every other endpoint, including other team members&apos; default endpoints that a team owner can see, so a response marks at most one endpoint. A default endpoint does not count toward your team&apos;s endpoint limit or reserve its name. After it is deleted, the next such request creates a new default. Returned in responses only.</summary>
         public bool? IsDefault { get; private set; }
+        /// <summary>True while your team requires logs on every endpoint. `insights.logs` is then true even if this endpoint was stored with logs off.</summary>
+        public bool? LogsLocked { get; private set; }
         /// <summary>MCP URL that resolves the highest-numbered live version on every request. Its host follows the head version&apos;s VPC region, or the default host when no version is live. It is the same value the create response returns as mcp_url. Returned in responses only.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -118,7 +120,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(9)
+            return new Dictionary<string, Action<IParseNode>>(10)
             {
                 { "actor_id", n => { ActorId = n.GetStringValue(); } },
                 { "created_at", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
@@ -126,6 +128,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "id", n => { Id = n.GetGuidValue(); } },
                 { "insights", n => { Insights = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointInsights>(global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointInsights.CreateFromDiscriminatorValue); } },
                 { "is_default", n => { IsDefault = n.GetBoolValue(); } },
+                { "logs_locked", n => { LogsLocked = n.GetBoolValue(); } },
                 { "mcp_url", n => { McpUrl = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "updated_at", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },

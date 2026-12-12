@@ -18,16 +18,24 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         public virtual void CaptureExplicitNulls(global::Microsoft.Kiota.Abstractions.Serialization.IParseNode parseNode)
         {
+            if (parseNode.GetChildNode("access_mode") is null) { _explicitNullValueAccessMode = default!; _explicitNullProperties?.Remove("access_mode"); }
+            else if (parseNode.GetChildNode("access_mode") is { } nullNodeAccessMode && nullNodeAccessMode.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AccessMode = null;
             if (parseNode.GetChildNode("api_key") is null) { _explicitNullValueApiKey = default!; _explicitNullProperties?.Remove("api_key"); }
             else if (parseNode.GetChildNode("api_key") is { } nullNodeApiKey && nullNodeApiKey.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ApiKey = null;
+            if (parseNode.GetChildNode("credential_id") is null) { _explicitNullValueCredentialId = default!; _explicitNullProperties?.Remove("credential_id"); }
+            else if (parseNode.GetChildNode("credential_id") is { } nullNodeCredentialId && nullNodeCredentialId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CredentialId = null;
             if (parseNode.GetChildNode("credentialRef") is null) { _explicitNullValueCredentialRef = default!; _explicitNullProperties?.Remove("credentialRef"); }
             else if (parseNode.GetChildNode("credentialRef") is { } nullNodeCredentialRef && nullNodeCredentialRef.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CredentialRef = null;
             if (parseNode.GetChildNode("credentialRefSource") is null) { _explicitNullValueCredentialRefSource = default!; _explicitNullProperties?.Remove("credentialRefSource"); }
             else if (parseNode.GetChildNode("credentialRefSource") is { } nullNodeCredentialRefSource && nullNodeCredentialRefSource.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CredentialRefSource = null;
             if (parseNode.GetChildNode("description") is null) { _explicitNullValueDescription = default!; _explicitNullProperties?.Remove("description"); }
             else if (parseNode.GetChildNode("description") is { } nullNodeDescription && nullNodeDescription.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Description = null;
+            if (parseNode.GetChildNode("discoveries_per_minute") is null) { _explicitNullValueDiscoveriesPerMinute = default!; _explicitNullProperties?.Remove("discoveries_per_minute"); }
+            else if (parseNode.GetChildNode("discoveries_per_minute") is { } nullNodeDiscoveriesPerMinute && nullNodeDiscoveriesPerMinute.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DiscoveriesPerMinute = null;
             if (parseNode.GetChildNode("endpoint") is null) { _explicitNullValueEndpoint = default!; _explicitNullProperties?.Remove("endpoint"); }
             else if (parseNode.GetChildNode("endpoint") is { } nullNodeEndpoint && nullNodeEndpoint.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Endpoint = null;
+            if (parseNode.GetChildNode("network") is null) { _explicitNullValueNetwork = default!; _explicitNullProperties?.Remove("network"); }
+            else if (parseNode.GetChildNode("network") is { } nullNodeNetwork && nullNodeNetwork.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Network = null;
             if (parseNode.GetChildNode("oauth_authorization_ttl_seconds") is null) { _explicitNullValueOauthAuthorizationTtlSeconds = default!; _explicitNullProperties?.Remove("oauth_authorization_ttl_seconds"); }
             else if (parseNode.GetChildNode("oauth_authorization_ttl_seconds") is { } nullNodeOauthAuthorizationTtlSeconds && nullNodeOauthAuthorizationTtlSeconds.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) OauthAuthorizationTtlSeconds = null;
             if (parseNode.GetChildNode("oauth_authorize_url") is null) { _explicitNullValueOauthAuthorizeUrl = default!; _explicitNullProperties?.Remove("oauth_authorize_url"); }
@@ -40,12 +48,17 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("oauth_scopes") is { } nullNodeOauthScopes && nullNodeOauthScopes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) OauthScopes = null;
             if (parseNode.GetChildNode("oauth_token_url") is null) { _explicitNullValueOauthTokenUrl = default!; _explicitNullProperties?.Remove("oauth_token_url"); }
             else if (parseNode.GetChildNode("oauth_token_url") is { } nullNodeOauthTokenUrl && nullNodeOauthTokenUrl.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) OauthTokenUrl = null;
+            if (parseNode.GetChildNode("scope") is null) { _explicitNullValueScope = default!; _explicitNullProperties?.Remove("scope"); }
+            else if (parseNode.GetChildNode("scope") is { } nullNodeScope && nullNodeScope.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Scope = null;
             if (parseNode.GetChildNode("serverRef") is null) { _explicitNullValueServerRef = default!; _explicitNullProperties?.Remove("serverRef"); }
             else if (parseNode.GetChildNode("serverRef") is { } nullNodeServerRef && nullNodeServerRef.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ServerRef = null;
             if (parseNode.GetChildNode("transport") is null) { _explicitNullValueTransport = default!; _explicitNullProperties?.Remove("transport"); }
             else if (parseNode.GetChildNode("transport") is { } nullNodeTransport && nullNodeTransport.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Transport = null;
         }
 
+        /// <summary>For public servers with `credentialRefSource: none`: `none` (default; per-user connection) or `no_auth` (no connection required).</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateAccessMode? AccessMode { get => _explicitNullValueAccessMode; set { _explicitNullValueAccessMode = value; AdditionalData?.Remove("access_mode"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("access_mode"); else _explicitNullProperties?.Remove("access_mode"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateAccessMode? _explicitNullValueAccessMode = default!;
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>For `credentialRefSource` secret: the key or token itself. DigitalOcean stores it; it is write-only and no response returns it. Set exactly one of `credentialRef` and `api_key`.</summary>
@@ -58,7 +71,17 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string ApiKey { get => _explicitNullValueApiKey; set { _explicitNullValueApiKey = value; AdditionalData?.Remove("api_key"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("api_key"); else _explicitNullProperties?.Remove("api_key"); } }
         private string _explicitNullValueApiKey = default!;
 #endif
-        /// <summary>For `credentialRefSource` secret: a reference to a secret your team stores with DigitalOcean. Must match `^`[A-Za-z0-9]``[A-Za-z0-9:/_.-]`{0,254}$`. Set exactly one of `credentialRef` and `api_key`.</summary>
+        /// <summary>Optional ID of another MCP server&apos;s credential to reuse instead of creating one. Must match `scope` and `credentialRefSource`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? CredentialId { get => _explicitNullValueCredentialId; set { _explicitNullValueCredentialId = value; AdditionalData?.Remove("credential_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credential_id"); else _explicitNullProperties?.Remove("credential_id"); } }
+        private string? _explicitNullValueCredentialId = default!;
+#nullable restore
+#else
+        public string CredentialId { get => _explicitNullValueCredentialId; set { _explicitNullValueCredentialId = value; AdditionalData?.Remove("credential_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credential_id"); else _explicitNullProperties?.Remove("credential_id"); } }
+        private string _explicitNullValueCredentialId = default!;
+#endif
+        /// <summary>For `credentialRefSource: secret`: reference to a secret stored with DigitalOcean. Must match `^[A-Za-z0-9][A-Za-z0-9:/_.-]{0,254}$`. Set either `credentialRef` or `api_key`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? CredentialRef { get => _explicitNullValueCredentialRef; set { _explicitNullValueCredentialRef = value; AdditionalData?.Remove("credentialRef"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credentialRef"); else _explicitNullProperties?.Remove("credentialRef"); } }
@@ -68,7 +91,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string CredentialRef { get => _explicitNullValueCredentialRef; set { _explicitNullValueCredentialRef = value; AdditionalData?.Remove("credentialRef"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credentialRef"); else _explicitNullProperties?.Remove("credentialRef"); } }
         private string _explicitNullValueCredentialRef = default!;
 #endif
-        /// <summary>How requests to the server authenticate: none (the default), secret, or connection. With secret, the value from `credentialRef` or `api_key` is sent in the Authorization header, prefixed with &quot;Bearer &quot; unless it already contains a space.</summary>
+        /// <summary>How requests to the server authenticate: `none` (default), `secret`, or `connection`. With `secret`, `credentialRef` or `api_key` is sent in the Authorization header (prefixed with `Bearer ` unless it already contains a space).</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateCredentialRefSource? CredentialRefSource { get => _explicitNullValueCredentialRefSource; set { _explicitNullValueCredentialRefSource = value; AdditionalData?.Remove("credentialRefSource"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credentialRefSource"); else _explicitNullProperties?.Remove("credentialRefSource"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateCredentialRefSource? _explicitNullValueCredentialRefSource = default!;
         /// <summary>Optional description shown on the server&apos;s catalog card. At most 1024 characters.</summary>
@@ -81,7 +104,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string Description { get => _explicitNullValueDescription; set { _explicitNullValueDescription = value; AdditionalData?.Remove("description"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("description"); else _explicitNullProperties?.Remove("description"); } }
         private string _explicitNullValueDescription = default!;
 #endif
-        /// <summary>HTTPS URL of the server&apos;s MCP endpoint. Its host must resolve only to public IP addresses. Required.</summary>
+        /// <summary>Optional per-team, per-vendor cap on discovery operations per minute for this server&apos;s root domain. Zero or omitted uses the environment default.</summary>
+        public int? DiscoveriesPerMinute { get => _explicitNullValueDiscoveriesPerMinute; set { _explicitNullValueDiscoveriesPerMinute = value; AdditionalData?.Remove("discoveries_per_minute"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("discoveries_per_minute"); else _explicitNullProperties?.Remove("discoveries_per_minute"); } }
+        private int? _explicitNullValueDiscoveriesPerMinute = default!;
+        /// <summary>URL of the server&apos;s MCP endpoint. Public servers require HTTPS resolving only to public IPs. Unauthenticated VPC servers may use HTTP to a private IP literal. Required.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Endpoint { get => _explicitNullValueEndpoint; set { _explicitNullValueEndpoint = value; AdditionalData?.Remove("endpoint"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("endpoint"); else _explicitNullProperties?.Remove("endpoint"); } }
@@ -90,6 +116,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public string Endpoint { get => _explicitNullValueEndpoint; set { _explicitNullValueEndpoint = value; AdditionalData?.Remove("endpoint"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("endpoint"); else _explicitNullProperties?.Remove("endpoint"); } }
         private string _explicitNullValueEndpoint = default!;
+#endif
+        /// <summary>VPC identity required by a private MCP server.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerNetwork? Network { get => _explicitNullValueNetwork; set { _explicitNullValueNetwork = value; AdditionalData?.Remove("network"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("network"); else _explicitNullProperties?.Remove("network"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerNetwork? _explicitNullValueNetwork = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerNetwork Network { get => _explicitNullValueNetwork; set { _explicitNullValueNetwork = value; AdditionalData?.Remove("network"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("network"); else _explicitNullProperties?.Remove("network"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerNetwork _explicitNullValueNetwork = default!;
 #endif
         /// <summary>How long, in seconds, a user&apos;s authorization may be reused before they must consent again. Optional;0 means 30 days, and the maximum is 100 years.Authorizations are not refreshed automatically, so this window, not the provider&apos;s token lifetime,decides how often a user is sent back through consent. Set it no longer than the provider&apos;s owntoken lifetime, so the prompt arrives before a tool call fails against an expired token.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -151,7 +187,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string OauthTokenUrl { get => _explicitNullValueOauthTokenUrl; set { _explicitNullValueOauthTokenUrl = value; AdditionalData?.Remove("oauth_token_url"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("oauth_token_url"); else _explicitNullProperties?.Remove("oauth_token_url"); } }
         private string _explicitNullValueOauthTokenUrl = default!;
 #endif
-        /// <summary>Identifier for the server, unique within your team. Must match `^`[a-z]``[a-z0-9-]`{0,63}$`.</summary>
+        /// <summary>`team` (requires team owner role) or `user`. Defaults to `team` for owners and `user` for other members.</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateScope? Scope { get => _explicitNullValueScope; set { _explicitNullValueScope = value; AdditionalData?.Remove("scope"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("scope"); else _explicitNullProperties?.Remove("scope"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateScope? _explicitNullValueScope = default!;
+        /// <summary>Identifier for the server, unique within your team. Must match `^[a-z][a-z0-9-]{0,63}$`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ServerRef { get => _explicitNullValueServerRef; set { _explicitNullValueServerRef = value; AdditionalData?.Remove("serverRef"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("serverRef"); else _explicitNullProperties?.Remove("serverRef"); } }
@@ -187,19 +226,24 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(13)
+            return new Dictionary<string, Action<IParseNode>>(18)
             {
+                { "access_mode", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateAccessMode>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueAccessMode = default; _explicitNullProperties?.Remove("access_mode"); AdditionalData["access_mode"] = unknown; } else { AccessMode = parsed; AdditionalData.Remove("access_mode"); } } },
                 { "api_key", n => { ApiKey = n.GetStringValue(); } },
+                { "credential_id", n => { CredentialId = n.GetStringValue(); } },
                 { "credentialRef", n => { CredentialRef = n.GetStringValue(); } },
                 { "credentialRefSource", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateCredentialRefSource>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueCredentialRefSource = default; _explicitNullProperties?.Remove("credentialRefSource"); AdditionalData["credentialRefSource"] = unknown; } else { CredentialRefSource = parsed; AdditionalData.Remove("credentialRefSource"); } } },
                 { "description", n => { Description = n.GetStringValue(); } },
+                { "discoveries_per_minute", n => { DiscoveriesPerMinute = n.GetIntValue(); } },
                 { "endpoint", n => { Endpoint = n.GetStringValue(); } },
+                { "network", n => { Network = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerNetwork>(global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerNetwork.CreateFromDiscriminatorValue); } },
                 { "oauth_authorization_ttl_seconds", n => { OauthAuthorizationTtlSeconds = n.GetStringValue(); } },
                 { "oauth_authorize_url", n => { OauthAuthorizeUrl = n.GetStringValue(); } },
                 { "oauth_client_id", n => { OauthClientId = n.GetStringValue(); } },
                 { "oauth_client_secret", n => { OauthClientSecret = n.GetStringValue(); } },
                 { "oauth_scopes", n => { OauthScopes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "oauth_token_url", n => { OauthTokenUrl = n.GetStringValue(); } },
+                { "scope", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateScope>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueScope = default; _explicitNullProperties?.Remove("scope"); AdditionalData["scope"] = unknown; } else { Scope = parsed; AdditionalData.Remove("scope"); } } },
                 { "serverRef", n => { ServerRef = n.GetStringValue(); } },
                 { "transport", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.StreamableHttpTransport>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueTransport = default; _explicitNullProperties?.Remove("transport"); AdditionalData["transport"] = unknown; } else { Transport = parsed; AdditionalData.Remove("transport"); } } },
             };
@@ -211,17 +255,22 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateAccessMode>("access_mode", AccessMode);
             writer.WriteStringValue("api_key", ApiKey);
+            writer.WriteStringValue("credential_id", CredentialId);
             writer.WriteStringValue("credentialRef", CredentialRef);
             writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateCredentialRefSource>("credentialRefSource", CredentialRefSource);
             writer.WriteStringValue("description", Description);
+            writer.WriteIntValue("discoveries_per_minute", DiscoveriesPerMinute);
             writer.WriteStringValue("endpoint", Endpoint);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerNetwork>("network", Network);
             writer.WriteStringValue("oauth_authorization_ttl_seconds", OauthAuthorizationTtlSeconds);
             writer.WriteStringValue("oauth_authorize_url", OauthAuthorizeUrl);
             writer.WriteStringValue("oauth_client_id", OauthClientId);
             writer.WriteStringValue("oauth_client_secret", OauthClientSecret);
             writer.WriteCollectionOfPrimitiveValues<string>("oauth_scopes", OauthScopes);
             writer.WriteStringValue("oauth_token_url", OauthTokenUrl);
+            writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerCreateScope>("scope", Scope);
             writer.WriteStringValue("serverRef", ServerRef);
             writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.StreamableHttpTransport>("transport", Transport);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);

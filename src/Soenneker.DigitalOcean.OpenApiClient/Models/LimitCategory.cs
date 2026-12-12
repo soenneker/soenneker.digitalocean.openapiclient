@@ -24,5 +24,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         #pragma warning disable CS1591
         LimitCategoryNonNativeToolCallsRequestsPerMinute,
         #pragma warning restore CS1591
+        [EnumMember(Value = "LIMIT_CATEGORY_BRIGHTDATA_WEB_TOOLS_REQUESTS_PER_MINUTE")]
+        #pragma warning disable CS1591
+        LimitCategoryBrightdataWebToolsRequestsPerMinute,
+        #pragma warning restore CS1591
     }
 }

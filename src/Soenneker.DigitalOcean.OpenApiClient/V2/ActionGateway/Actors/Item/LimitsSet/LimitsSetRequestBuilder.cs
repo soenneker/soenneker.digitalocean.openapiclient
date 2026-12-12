@@ -34,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Actors.Item.Limi
         {
         }
         /// <summary>
-        /// Sets per-minute limits for the listed categories and leaves the others unchanged. A limit may not exceed your team&apos;s current limit for the category (400 otherwise), and 0 blocks every call in the category. The actor does not need to exist yet.
+        /// Sets per-minute limit overrides for the listed categories and leaves other categories unchanged. Each limit must not exceed your team&apos;s current limit (400 otherwise), and 0 blocks every call in that category. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.ActorLimitsUpdate200Response"/></returns>
         /// <param name="body">Sets an actor&apos;s overrides.</param>
@@ -69,7 +69,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Actors.Item.Limi
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.ActorLimitsUpdate200Response>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.ActorLimitsUpdate200Response.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Sets per-minute limits for the listed categories and leaves the others unchanged. A limit may not exceed your team&apos;s current limit for the category (400 otherwise), and 0 blocks every call in the category. The actor does not need to exist yet.
+        /// Sets per-minute limit overrides for the listed categories and leaves other categories unchanged. Each limit must not exceed your team&apos;s current limit (400 otherwise), and 0 blocks every call in that category. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Sets an actor&apos;s overrides.</param>

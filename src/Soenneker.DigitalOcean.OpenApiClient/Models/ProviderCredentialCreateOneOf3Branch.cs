@@ -37,6 +37,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("redirect_url") is { } nullNodeRedirectUrl && nullNodeRedirectUrl.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RedirectUrl = null;
             if (parseNode.GetChildNode("reusable_by_team") is null) { _explicitNullValueReusableByTeam = default!; _explicitNullProperties?.Remove("reusable_by_team"); }
             else if (parseNode.GetChildNode("reusable_by_team") is { } nullNodeReusableByTeam && nullNodeReusableByTeam.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ReusableByTeam = null;
+            if (parseNode.GetChildNode("skip_api_key_verification") is null) { _explicitNullValueSkipApiKeyVerification = default!; _explicitNullProperties?.Remove("skip_api_key_verification"); }
+            else if (parseNode.GetChildNode("skip_api_key_verification") is { } nullNodeSkipApiKeyVerification && nullNodeSkipApiKeyVerification.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) SkipApiKeyVerification = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -127,6 +129,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Share the credential with the team. Defaults to false, so only its creator can see and use it. Requires the team owner role when team-scoped provider credentials are enabled for the account.</summary>
         public bool? ReusableByTeam { get => _explicitNullValueReusableByTeam; set { _explicitNullValueReusableByTeam = value; AdditionalData?.Remove("reusable_by_team"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("reusable_by_team"); else _explicitNullProperties?.Remove("reusable_by_team"); } }
         private bool? _explicitNullValueReusableByTeam = default!;
+        /// <summary>API key credentials only. When true, stores the key without running provider key verification. Ignored when the provider has no verification check; rejected for other credential kinds.</summary>
+        public bool? SkipApiKeyVerification { get => _explicitNullValueSkipApiKeyVerification; set { _explicitNullValueSkipApiKeyVerification = value; AdditionalData?.Remove("skip_api_key_verification"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("skip_api_key_verification"); else _explicitNullProperties?.Remove("skip_api_key_verification"); } }
+        private bool? _explicitNullValueSkipApiKeyVerification = default!;
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderCredentialCreateOneOf3Branch"/> and sets the default values.
         /// </summary>
@@ -134,6 +139,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             AdditionalData = new Dictionary<string, object>();
             ReusableByTeam = false;
+            SkipApiKeyVerification = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -151,7 +157,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(10)
+            return new Dictionary<string, Action<IParseNode>>(11)
             {
                 { "api_key", n => { ApiKey = n.GetStringValue(); } },
                 { "base_url", n => { BaseUrl = n.GetStringValue(); } },
@@ -163,6 +169,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "provider", n => { Provider = n.GetStringValue(); } },
                 { "redirect_url", n => { RedirectUrl = n.GetStringValue(); } },
                 { "reusable_by_team", n => { ReusableByTeam = n.GetBoolValue(); } },
+                { "skip_api_key_verification", n => { SkipApiKeyVerification = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -182,6 +189,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteStringValue("provider", Provider);
             writer.WriteStringValue("redirect_url", RedirectUrl);
             writer.WriteBoolValue("reusable_by_team", ReusableByTeam);
+            writer.WriteBoolValue("skip_api_key_verification", SkipApiKeyVerification);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

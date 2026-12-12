@@ -34,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.
         {
         }
         /// <summary>
-        /// Returns the providers of `GET /v2/action-gateway/tools/providers` whose name, display name, or description contains query, case-insensitively, sorted by name. Cursor-paged with `page_size` and `page_token`; no total is reported.
+        /// Returns active catalog providers and your team&apos;s registered MCP servers whose name, display name, or description matches `query` (case-insensitive), sorted by name. Cursor-paged with `page_size` and `page_token`.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SearchProvidersResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -65,7 +65,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SearchProvidersResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SearchProvidersResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Returns the providers of `GET /v2/action-gateway/tools/providers` whose name, display name, or description contains query, case-insensitively, sorted by name. Cursor-paged with `page_size` and `page_token`; no total is reported.
+        /// Returns active catalog providers and your team&apos;s registered MCP servers whose name, display name, or description matches `query` (case-insensitive), sorted by name. Cursor-paged with `page_size` and `page_token`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -93,7 +93,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Tools.Providers.Search.SearchRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Returns the providers of `GET /v2/action-gateway/tools/providers` whose name, display name, or description contains query, case-insensitively, sorted by name. Cursor-paged with `page_size` and `page_token`; no total is reported.
+        /// Returns active catalog providers and your team&apos;s registered MCP servers whose name, display name, or description matches `query` (case-insensitive), sorted by name. Cursor-paged with `page_size` and `page_token`.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class SearchRequestBuilderGetQueryParameters 

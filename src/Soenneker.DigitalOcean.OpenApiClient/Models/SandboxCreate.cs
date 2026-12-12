@@ -26,6 +26,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("env_vars") is { } nullNodeEnvVars && nullNodeEnvVars.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) EnvVars = null;
             if (parseNode.GetChildNode("ingress_ports") is null) { _explicitNullValueIngressPorts = default!; _explicitNullProperties?.Remove("ingress_ports"); }
             else if (parseNode.GetChildNode("ingress_ports") is { } nullNodeIngressPorts && nullNodeIngressPorts.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) IngressPorts = null;
+            if (parseNode.GetChildNode("max_timeout_seconds") is null) { _explicitNullValueMaxTimeoutSeconds = default!; _explicitNullProperties?.Remove("max_timeout_seconds"); }
+            else if (parseNode.GetChildNode("max_timeout_seconds") is { } nullNodeMaxTimeoutSeconds && nullNodeMaxTimeoutSeconds.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) MaxTimeoutSeconds = null;
             if (parseNode.GetChildNode("mounts") is null) { _explicitNullValueMounts = default!; _explicitNullProperties?.Remove("mounts"); }
             else if (parseNode.GetChildNode("mounts") is { } nullNodeMounts && nullNodeMounts.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Mounts = null;
             if (parseNode.GetChildNode("network") is null) { _explicitNullValueNetwork = default!; _explicitNullProperties?.Remove("network"); }
@@ -75,6 +77,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public List<long?> IngressPorts { get => _explicitNullValueIngressPorts; set { _explicitNullValueIngressPorts = value; AdditionalData?.Remove("ingress_ports"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ingress_ports"); else _explicitNullProperties?.Remove("ingress_ports"); } }
         private List<long?> _explicitNullValueIngressPorts = default!;
 #endif
+        /// <summary>Optional lifetime of the sandbox in seconds (between 60 and 86400, for example 3600), counted from when it becomes ready. When reached, the sandbox is automatically deleted, whether it is running or paused. Traffic, pausing, resuming and rolling back do not extend it; `PATCH /v2/sandboxes/{sandbox_id}` with a new `max_timeout_seconds` does, on a running or paused sandbox. A forked sandbox gets its own `max_timeout_seconds` lifetime, counted from when it becomes ready. When omitted, no max-timeout applies.</summary>
+        public int? MaxTimeoutSeconds { get => _explicitNullValueMaxTimeoutSeconds; set { _explicitNullValueMaxTimeoutSeconds = value; AdditionalData?.Remove("max_timeout_seconds"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("max_timeout_seconds"); else _explicitNullProperties?.Remove("max_timeout_seconds"); } }
+        private int? _explicitNullValueMaxTimeoutSeconds = default!;
         /// <summary>Optional Spaces/S3 FUSE mounts attached after the sandbox boots and before create returns. Cap 8. Cannot be combined with `restore_from_snapshot_id` or `agent`. When network/deny-all egress is set, mount endpoint hosts are unioned into the allowlist.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -158,12 +163,13 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(10)
+            return new Dictionary<string, Action<IParseNode>>(11)
             {
                 { "agent", n => { Agent = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgent>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgent.CreateFromDiscriminatorValue); } },
                 { "allow_internet_access", n => { AllowInternetAccess = n.GetBoolValue(); } },
                 { "env_vars", n => { EnvVars = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty.CreateFromDiscriminatorValue); } },
                 { "ingress_ports", n => { IngressPorts = n.GetCollectionOfPrimitiveValues<long?>()?.AsList(); } },
+                { "max_timeout_seconds", n => { MaxTimeoutSeconds = n.GetIntValue(); } },
                 { "mounts", n => { Mounts = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxMount>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxMount.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "network", n => { Network = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork.CreateFromDiscriminatorValue); } },
                 { "restore_from_snapshot_id", n => { RestoreFromSnapshotId = n.GetStringValue(); } },
@@ -183,6 +189,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteBoolValue("allow_internet_access", AllowInternetAccess);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateEnvVarsProperty>("env_vars", EnvVars);
             writer.WriteCollectionOfPrimitiveValues<long?>("ingress_ports", IngressPorts);
+            writer.WriteIntValue("max_timeout_seconds", MaxTimeoutSeconds);
             writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxMount>("mounts", Mounts);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxNetwork>("network", Network);
             writer.WriteStringValue("restore_from_snapshot_id", RestoreFromSnapshotId);

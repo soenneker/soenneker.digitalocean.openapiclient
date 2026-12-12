@@ -120,6 +120,14 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SessionInsightsComposed Insights { get => _explicitNullValueInsights; set { _explicitNullValueInsights = value; AdditionalData?.Remove("insights"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("insights"); else _explicitNullProperties?.Remove("insights"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.SessionInsightsComposed _explicitNullValueInsights = default!;
 #endif
+        /// <summary>MCP URL for connecting to this session.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? McpUrl { get; private set; }
+#nullable restore
+#else
+        public string McpUrl { get; private set; }
+#endif
         /// <summary>The required human-readable session name.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -209,7 +217,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(16)
+            return new Dictionary<string, Action<IParseNode>>(17)
             {
                 { "actorId", n => { ActorId = n.GetStringValue(); } },
                 { "agentName", n => { AgentName = n.GetStringValue(); } },
@@ -219,6 +227,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "endpoint_id", n => { EndpointId = n.GetGuidValue(); } },
                 { "endpoint_version_id", n => { EndpointVersionId = n.GetStringValue(); } },
                 { "insights", n => { Insights = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SessionInsightsComposed>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SessionInsightsComposed.CreateFromDiscriminatorValue); } },
+                { "mcpUrl", n => { McpUrl = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "network", n => { Network = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SessionNetworkComposed>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SessionNetworkComposed.CreateFromDiscriminatorValue); } },
                 { "owning_user_id", n => { OwningUserId = n.GetStringValue(); } },

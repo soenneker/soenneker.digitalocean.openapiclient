@@ -118,7 +118,7 @@
           "Action Gateway"
         ],
         "summary": "Clear an Actor\u0027s Limits",
-        "description": "Removes the actor\u0027s overrides for the listed categories, which then follow your team\u0027s limits again. Clearing a category without an override succeeds.",
+        "description": "Removes overrides for the listed categories so they fall back to your team\u0027s limits. Clearing a category without an override succeeds. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.",
         "operationId": "ActorLimitsDelete",
         "parameters": [
           {
@@ -210,7 +210,7 @@
           "Action Gateway"
         ],
         "summary": "Set an Actor\u0027s Limits",
-        "description": "Sets per-minute limits for the listed categories and leaves the others unchanged. A limit may not exceed your team\u0027s current limit for the category (400 otherwise), and 0 blocks every call in the category. The actor does not need to exist yet.",
+        "description": "Sets per-minute limit overrides for the listed categories and leaves other categories unchanged. Each limit must not exceed your team\u0027s current limit (400 otherwise), and 0 blocks every call in that category. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.",
         "operationId": "ActorLimitsUpdate",
         "parameters": [
           {
@@ -680,7 +680,7 @@
           "Action Gateway"
         ],
         "summary": "Create a Connection",
-        "description": "Connects one of your users, identified by \u0060user_id\u0060, to a provider so tools can act on their\naccount. An OAuth connection starts pending, and authorization carries the URL to send the user to;\nread the connection until it is active or expired. A connection through a team API-key credential is\nactive immediately. Register the API key with \u0060POST /v2/action-gateway/provider-credentials\u0060\nfirst, then set \u0060credential.team_credential.credential_id\u0060 to the returned \u0060credential.id\u0060.\n\nThere is one connection per provider and \u0060user_id\u0060 for each DigitalOcean user who creates\nconnections. Repeating the request returns the existing connection when its scopes cover the\nrequest, reusing a pending connection\u0027s link, and restarts an expired or revoked connection under\nthe same ID. Requesting scopes beyond an existing connection\u0027s, or a different credential, returns\n400 until that connection is deleted.",
+        "description": "Connects a user (\u0060user_id\u0060) to a provider or registered MCP server. OAuth connections start\npending and return \u0060authorization\u0060 with a consent URL; poll \u0060GET /v2/action-gateway/connections/{id}\u0060\nuntil \u0060status\u0060 is \u0060active\u0060 or \u0060expired\u0060. Connections using a team API-key credential (registered\nvia \u0060POST /v2/action-gateway/provider-credentials\u0060 and referenced by\n\u0060credential.team_credential.credential_id\u0060), a \u0060user_api_key\u0060 MCP server (\u0060api_key\u0060), or \u0060none\u0060\nbecome active immediately.\n\nBy default, each DigitalOcean user holds one connection per provider and \u0060user_id\u0060; creating\nanother while one exists (including \u0060pending\u0060 or \u0060expired\u0060) returns 409. Reconnect an existing\nconnection to resume or restart authorization, or \u0060PATCH\u0060 it to change configuration. When\nmultiple connections are enabled for your account, private connections always create a new record\n(up to 10 per provider and \u0060user_id\u0060); team-shared connections remain one per provider and\n\u0060user_id\u0060.",
         "operationId": "ConnectionsCreate",
         "requestBody": {
           "content": {
@@ -816,7 +816,7 @@
           "Action Gateway"
         ],
         "summary": "List Connections",
-        "description": "Returns the connections you can see, excluding revoked ones. Offset-paged with page and \u0060per_page\u0060; filter by provider, \u0060user_id\u0060, and status.",
+        "description": "Returns connections visible to you, excluding revoked ones. Offset-paged with \u0060page\u0060 and \u0060per_page\u0060. Filter by \u0060provider\u0060, \u0060user_id\u0060, \u0060status\u0060, or \u0060addable_for_actor_id\u0060; sort with \u0060sort\u0060 and \u0060sort_direction\u0060.",
         "operationId": "ConnectionsList",
         "parameters": [
           {
@@ -827,6 +827,9 @@
           },
           {
             "$ref": "#/components/parameters/connection_status"
+          },
+          {
+            "$ref": "#/components/parameters/connection_addable_for_actor_id"
           },
           {
             "$ref": "#/components/parameters/connection_sort"
@@ -1030,12 +1033,155 @@
           }
         ]
       },
+      "patch": {
+        "tags": [
+          "Action Gateway"
+        ],
+        "summary": "Update a Connection",
+        "description": "Updates only the fields named in \u0060update_mask\u0060: \u0060connection_parameters\u0060 (the default when\n\u0060update_mask\u0060 is omitted), \u0060network\u0060 (omit \u0060network\u0060 to remove it), \u0060deletion_protected\u0060,\n\u0060name\u0060, or \u0060api_key\u0060 (for \u0060user_api_key\u0060 MCP servers). Only the creator can update a connection;\notherwise returns 404.\n\nSend \u0060update_mask: \u0022status\u0022\u0060 alone with no other fields to check credential health without\nchanging configuration. For direct OAuth connections, a confirmed inactive token marks the\nconnection expired only when no refresh token exists. For team API-key connections with provider\nverification, this runs a read-only check.",
+        "operationId": "ConnectionsPatch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Connection ID.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionUpdate"
+              },
+              "examples": {
+                "update_parameters": {
+                  "summary": "Replace connection parameters",
+                  "value": {
+                    "update_mask": "connection_parameters",
+                    "connection_parameters": {
+                      "site_url": "https://example.atlassian.net"
+                    }
+                  }
+                },
+                "enable_deletion_protection": {
+                  "summary": "Enable deletion protection",
+                  "value": {
+                    "update_mask": "deletion_protected",
+                    "deletion_protected": true
+                  }
+                },
+                "check_status": {
+                  "summary": "Check credential health",
+                  "value": {
+                    "update_mask": "status"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The connection was updated or checked.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateConnectionResponse"
+                },
+                "example": {
+                  "connection": {
+                    "id": "39f9f768-a7f9-4c91-9557-3328c53dd054",
+                    "provider": "jira",
+                    "provider_display_name": "Jira",
+                    "user_id": "alice",
+                    "status": "active",
+                    "created_at": "2026-07-14T00:50:00Z",
+                    "updated_at": "2026-07-14T01:05:00Z",
+                    "revoked_at": null,
+                    "connection_parameters": {
+                      "site_url": "https://example.atlassian.net"
+                    },
+                    "credential_kind": "digitalocean_oauth",
+                    "credential_id": "",
+                    "deletion_protected": true,
+                    "reusable_by_team": false,
+                    "source_connection_id": "",
+                    "is_default": true,
+                    "network": null,
+                    "scopes": [
+                      "write:jira-work"
+                    ],
+                    "granted_at": "2026-07-14T00:52:10Z",
+                    "oauth": {
+                      "scopes": [
+                        "write:jira-work"
+                      ],
+                      "granted_at": "2026-07-14T00:52:10Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "action_gateway:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X PATCH \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022update_mask\u0022:\u0022deletion_protected\u0022,\u0022deletion_protected\u0022:true}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/action-gateway/connections/39f9f768-a7f9-4c91-9557-3328c53dd054\u0022"
+          }
+        ]
+      },
       "delete": {
         "tags": [
           "Action Gateway"
         ],
         "summary": "Delete a Connection",
-        "description": "Marks the connection revoked and returns it; for an OAuth connection, its stored tokens are deleted first. Creating a connection for the same provider and \u0060user_id\u0060 later reuses the same ID. Only the user who created the connection can delete it; for anyone else it is 404.",
+        "description": "Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require \u0060force=true\u0060 (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.",
         "operationId": "ConnectionsDelete",
         "parameters": [
           {
@@ -1047,6 +1193,9 @@
               "type": "string"
             },
             "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+          },
+          {
+            "$ref": "#/components/parameters/connection_force"
           }
         ],
         "responses": {
@@ -1406,7 +1555,7 @@
           "Action Gateway"
         ],
         "summary": "Update an MCP Server",
-        "description": "Changes the server\u0027s description, which is shown on its catalog card immediately. The endpoint and credentials cannot be changed; to change them, delete the server and register it again.",
+        "description": "Updates the server\u0027s \u0060description\u0060 and optional per-vendor discovery rate limit (\u0060discoveries_per_minute\u0060). Endpoint and credentials are immutable; delete and re-register the server to change them.",
         "operationId": "McpServersPatch",
         "parameters": [
           {
@@ -1596,6 +1745,135 @@
           {
             "lang": "cURL",
             "source": "curl -X DELETE \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/action-gateway/mcp-servers/docs\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/action-gateway/mcp-servers/{serverRef}/openapi": {
+      "put": {
+        "tags": [
+          "Action Gateway"
+        ],
+        "summary": "Create or Update an OpenAPI MCP Server",
+        "description": "Creates an OpenAPI-sourced MCP server when \u0060server_ref\u0060 does not exist, or stores a new revision\nof the OpenAPI 3.1 document when it already exists. Each operation in the document becomes a\ndiscovered tool; enabled tools that disappear or change incompatibly are quarantined.\n\nReturns 400 with field violations if the document is invalid or if \u0060server_ref\u0060 already belongs\nto a remote MCP server.",
+        "operationId": "McpServersUpdateOpenApi",
+        "parameters": [
+          {
+            "name": "serverRef",
+            "in": "path",
+            "description": "Server identifier (\u0060serverRef\u0060) of one of your team\u0027s MCP servers.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "docs"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpServerOpenApiUpsert"
+              },
+              "example": {
+                "spec": "eyJvcGVuYXBpIjoiMy4xLjAiLCJpbmZvIjp7InRpdGxlIjoiQ1JNIiwidmVyc2lvbiI6IjEuMCJ9LCJzZXJ2ZXJzIjpbeyJ1cmwiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbSJ9XSwicGF0aHMiOnt9fQ==",
+                "description": "Internal CRM API tools.",
+                "credentialRefSource": "secret",
+                "api_key": "sk_live_example"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The OpenAPI MCP server was created or updated.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpsertMcpServerOpenApiResponse"
+                },
+                "example": {
+                  "mcpServer": {
+                    "serverRef": "crm",
+                    "endpoint": "https://api.example.com",
+                    "transport": "streamable_http",
+                    "credentialRefSource": "secret",
+                    "credentialRef": "",
+                    "syncStatus": "ok",
+                    "syncError": "",
+                    "lastSyncedAt": "2026-09-20T15:04:05Z",
+                    "protocolVersion": "",
+                    "toolCount": 2,
+                    "createdAt": "2026-09-20T15:00:00Z",
+                    "updatedAt": "2026-09-20T15:04:05Z",
+                    "description": "Internal CRM API tools.",
+                    "oauth_authorize_url": "",
+                    "oauth_scopes": [],
+                    "oauth_authorization_ttl_seconds": "0",
+                    "scope": "user",
+                    "credential_id": "cred-123",
+                    "access_mode": "",
+                    "discoveries_per_minute": 0
+                  },
+                  "tools": [
+                    {
+                      "name": "list_contacts",
+                      "toolSlug": "crm_list_contacts",
+                      "description": "List CRM contacts.",
+                      "enabled": false,
+                      "quarantined": false,
+                      "quarantineReason": ""
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "action_gateway:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X PUT \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022spec\u0022:\u0022eyJvcGVuYXBpIjoiMy4xLjAiLCJpbmZvIjp7InRpdGxlIjoiQ1JNIiwidmVyc2lvbiI6IjEuMCJ9LCJzZXJ2ZXJzIjpbeyJ1cmwiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbSJ9XSwicGF0aHMiOnt9fQ==\u0022,\u0022description\u0022:\u0022Internal CRM API tools.\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/action-gateway/mcp-servers/crm/openapi\u0022"
           }
         ]
       }
@@ -2690,6 +2968,9 @@
           },
           {
             "$ref": "#/components/parameters/endpoint_parameters_actor_id"
+          },
+          {
+            "$ref": "#/components/parameters/default_only"
           }
         ],
         "responses": {
@@ -5738,8 +6019,13 @@
           "Action Gateway"
         ],
         "summary": "List Providers",
-        "description": "Returns the active catalog providers with at least one released tool, sorted by display name, with the credential kinds each accepts and the parameters a connection or team credential needs. Your team\u0027s MCP servers are listed separately under \u0060/v2/action-gateway/mcp-servers\u0060.",
+        "description": "Returns active catalog providers with at least one released tool, their supported authentication types, and any parameters required for connections or credentials. Sorted by display name by default, or use \u0060sort=featured\u0060. Team MCP servers are listed under \u0060/v2/action-gateway/mcp-servers\u0060.",
         "operationId": "ToolsListProviders",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/catalog_sort"
+          }
+        ],
         "responses": {
           "200": {
             "description": "The request was successful.",
@@ -5845,7 +6131,7 @@
           "Action Gateway"
         ],
         "summary": "Search Providers",
-        "description": "Returns the providers of \u0060GET /v2/action-gateway/tools/providers\u0060 whose name, display name, or description contains query, case-insensitively, sorted by name. Cursor-paged with \u0060page_size\u0060 and \u0060page_token\u0060; no total is reported.",
+        "description": "Returns active catalog providers and your team\u0027s registered MCP servers whose name, display name, or description matches \u0060query\u0060 (case-insensitive), sorted by name. Cursor-paged with \u0060page_size\u0060 and \u0060page_token\u0060.",
         "operationId": "ToolsListSearchProviders",
         "parameters": [
           {
@@ -6048,8 +6334,13 @@
           "Action Gateway"
         ],
         "summary": "List Toolkits",
-        "description": "Returns the providers (toolkits) whose tools your team can use: catalog providers with at least one released tool, plus your team\u0027s registered MCP servers.",
+        "description": "Returns active catalog providers with at least one released tool plus your team\u0027s registered MCP servers. Sorted by display name by default, or use \u0060sort=featured\u0060.",
         "operationId": "ToolsListToolkits",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/catalog_sort"
+          }
+        ],
         "responses": {
           "200": {
             "description": "The request was successful.",
@@ -56887,6 +57178,142 @@
           }
         ]
       },
+      "patch": {
+        "tags": [
+          "Sandboxes"
+        ],
+        "summary": "Update a Sandbox",
+        "description": "Update mutable settings on a running or paused durable sandbox. Every field\nis optional. Setting \u0060max_timeout_seconds\u0060 updates the sandbox\u0027s lifetime\nlimit and resets \u0060expires_at\u0060 to now \u002B \u0060max_timeout_seconds\u0060; omitting it\nleaves the current timeout unchanged. A body that sets no fields is\nrejected.\n",
+        "operationId": "SandboxesUpdate",
+        "parameters": [
+          {
+            "name": "sandboxId",
+            "in": "path",
+            "description": "The unique ID of the sandbox.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxUpdate"
+              },
+              "examples": {
+                "Extend Lifetime": {
+                  "value": {
+                    "max_timeout_seconds": 3600
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/sandbox"
+          },
+          "400": {
+            "description": "The body is not valid JSON, or it contains an unknown field.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/errors_forbidden-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/errors_not_found-2"
+          },
+          "409": {
+            "description": "The sandbox cannot be updated in its current state (for example, locked, ephemeral, or still being created). A sandbox past its \u0060expires_at\u0060 is being deleted and cannot be extended.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field is missing or not acceptable. \u0060max_timeout_seconds\u0060, when set, must be between 60 and 86400, and the body must set at least one field.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "sandbox:update"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X PATCH \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022max_timeout_seconds\u0022:3600}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a\u0022"
+          }
+        ]
+      },
       "delete": {
         "tags": [
           "Sandboxes"
@@ -60250,7 +60677,7 @@
           "Sandboxes"
         ],
         "summary": "Watch a Directory",
-        "description": "Stream the changes under a directory in the sandbox until the client\ndisconnects. The response is a stream of newline-delimited JSON objects,\neach \u0060{\u0022result\u0022: {...}}\u0060. The first event is \u0060started\u0060, sent once the\nwatcher is armed: changes made after it are reported, so make the changes\nyou want to observe after you have received it. After that, each \u0060change\u0060\nevent carries \u0060name\u0060, the path of the changed entry relative to the\nwatched directory, and \u0060type\u0060: one of \u0060FILE_EVENT_TYPE_CREATE\u0060,\n\u0060FILE_EVENT_TYPE_WRITE\u0060, \u0060FILE_EVENT_TYPE_REMOVE\u0060,\n\u0060FILE_EVENT_TYPE_RENAME\u0060 or \u0060FILE_EVENT_TYPE_CHMOD\u0060. A single operation can\nproduce several events (creating a file with content is CREATE then\nWRITE). \u0060keepalive\u0060 events keep an idle stream open through proxies and\ncarry no data.\n\nWith \u0060recursive\u0060, directories below the path are watched too, including ones\ncreated after the watch began. Symlinks are not followed. Changes made\nwhile no client is connected are not replayed: after a disconnect,\nreconnect and list the directory again before relying on new events.\n\nThe watch works on a running or a paused sandbox; a paused sandbox\nresumes. It ends when the client disconnects, the sandbox is stopped, or\nthe guest fails. A sandbox runs a limited number of watches at once; over\nthe limit the request answers \u0060429\u0060. A path on a network file system\ncannot be watched and answers \u0060400\u0060.\n",
+        "description": "Stream the changes under a directory in the sandbox until the client\ndisconnects. The response is a stream of newline-delimited JSON objects,\neach \u0060{\u0022result\u0022: {...}}\u0060. The first event is \u0060started\u0060, sent once the\nwatcher is armed: changes made after it are reported, so make the changes\nyou want to observe after you have received it. After that, each \u0060change\u0060\nevent carries \u0060name\u0060, the path of the changed entry relative to the\nwatched directory, and \u0060type\u0060: one of \u0060FILE_EVENT_TYPE_CREATE\u0060,\n\u0060FILE_EVENT_TYPE_WRITE\u0060, \u0060FILE_EVENT_TYPE_REMOVE\u0060,\n\u0060FILE_EVENT_TYPE_RENAME\u0060 or \u0060FILE_EVENT_TYPE_CHMOD\u0060. A single operation can\nproduce several events (creating a file with content is CREATE then\nWRITE), and writes made in quick succession to the same file can be\nreported as one WRITE. Moving an entry is a RENAME for the old name\nfollowed by a CREATE for the new name; the RENAME event does not carry the\nnew name. \u0060keepalive\u0060 events, sent about every 15 seconds while the\ndirectory is idle, keep the stream open through proxies and carry no data.\n\nWith \u0060recursive\u0060, directories below the path are watched too, including ones\ncreated after the watch began. Symlinks are not followed. Changes made\nwhile no client is connected are not replayed: after a disconnect,\nreconnect and list the directory again before relying on new events.\n\nThe watch ends when the client disconnects, and shortly after the sandbox\nis deleted or its guest fails. A sandbox runs a limited number of watches at\nonce; over the limit the request answers \u0060429\u0060. A path that is not a\ndirectory, or is on a network file system, answers \u0060400\u0060. \u0060404\u0060 means the\npath does not exist. \u0060409\u0060 means the sandbox cannot watch directories, for example because it was\ncreated from a template image built before watching was supported; create a\nnew sandbox from an updated template. \u0060503\u0060 means the watch could not be\nstarted, because the sandbox\u0027s data path was unavailable or did not answer in\ntime; retry. A failure after the stream has started ends it with an \u0060error\u0060\nobject, for example when directory events were lost; reopen the watch.\n",
         "operationId": "SandboxesGetFilesWatch",
         "parameters": [
           {
@@ -60294,6 +60721,9 @@
           },
           "500": {
             "$ref": "#/components/responses/server_error"
+          },
+          "503": {
+            "$ref": "#/components/responses/watch_unavailable"
           },
           "default": {
             "$ref": "#/components/responses/unexpected_error"
@@ -81555,7 +81985,8 @@
           "LIMIT_CATEGORY_WEB_SEARCH_REQUESTS_PER_MINUTE",
           "LIMIT_CATEGORY_WEB_FETCH_REQUESTS_PER_MINUTE",
           "LIMIT_CATEGORY_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE",
-          "LIMIT_CATEGORY_NON_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE"
+          "LIMIT_CATEGORY_NON_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE",
+          "LIMIT_CATEGORY_BRIGHTDATA_WEB_TOOLS_REQUESTS_PER_MINUTE"
         ],
         "type": "string",
         "example": "LIMIT_CATEGORY_WEB_SEARCH_REQUESTS_PER_MINUTE",
@@ -81578,6 +82009,10 @@
             {
               "value": "LIMIT_CATEGORY_NON_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE",
               "name": "LimitCategoryNonNativeToolCallsRequestsPerMinute"
+            },
+            {
+              "value": "LIMIT_CATEGORY_BRIGHTDATA_WEB_TOOLS_REQUESTS_PER_MINUTE",
+              "name": "LimitCategoryBrightdataWebToolsRequestsPerMinute"
             }
           ]
         }
@@ -81759,6 +82194,9 @@
             "description": "Number of connections deleted with the credential. Always zero for create, get, and update operations.",
             "format": "int32",
             "example": 0
+          },
+          "scopes": {
+            "$ref": "#/components/schemas/ProviderCredentialResponseScopesProperty"
           }
         },
         "description": "Credential metadata and the number of connections removed by the operation."
@@ -81808,9 +82246,36 @@
           },
           "reusable_by_team": {
             "$ref": "#/components/schemas/ProviderCredentialUpdateReusableByTeam"
+          },
+          "skip_api_key_verification": {
+            "type": "boolean",
+            "description": "API key credentials only, and only together with \u0060api_key\u0060. When true, stores the new key without running provider key verification.",
+            "default": false,
+            "example": false
           }
         },
         "description": "Change only the supplied fields. Omitted fields remain unchanged; no update mask is required. The provider, kind, and redirect_url cannot be changed. Empty secrets and display names are rejected. Connections keep the same credential ID."
+      },
+      "ProviderScope": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "description": "Provider OAuth scope name.",
+            "example": "write:jira-work"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Catalog tool slugs requiring this scope, sorted.",
+            "example": [
+              "jira_create_issue"
+            ]
+          }
+        },
+        "description": "One OAuth scope and the tools that require it."
       },
       "Connection": {
         "type": "object",
@@ -81868,8 +82333,37 @@
           },
           "credential_id": {
             "type": "string",
-            "description": "Empty for \u0060digitalocean_oauth\u0060; otherwise the ID of the team provider credential the connection uses.",
+            "description": "Empty for \u0060digitalocean_oauth\u0060 and \u0060none\u0060; otherwise the ID of the team provider credential the connection uses.",
             "example": ""
+          },
+          "deletion_protected": {
+            "type": "boolean",
+            "description": "Requires \u0060force=true\u0060 to delete this connection. Defaults to false.",
+            "example": false
+          },
+          "reusable_by_team": {
+            "type": "boolean",
+            "description": "True when this connection can be used by other users in your team.",
+            "example": false
+          },
+          "source_connection_id": {
+            "type": "string",
+            "description": "Saved connection ID this actor reuses, or empty for an independently authorized account.",
+            "example": ""
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "readOnly": true,
+            "example": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Editable label, when set. Not a verified upstream account identity.",
+            "example": "Work Jira"
+          },
+          "provider_data": {
+            "$ref": "#/components/schemas/ConnectionProviderDataProperty"
           },
           "network": {
             "$ref": "#/components/schemas/ConnectionNetworkComposed"
@@ -81932,21 +82426,39 @@
         "properties": {
           "provider": {
             "type": "string",
-            "description": "Required provider slug, from the provider list.",
+            "description": "Required provider slug from the provider list, or \u0060serverRef\u0060 of a registered MCP server.",
             "example": "jira"
           },
           "user_id": {
             "pattern": "^[A-Za-z0-9._-]{1,64}$",
             "type": "string",
-            "description": "Required. Your identifier for the user the connection acts for: 1 to 64 characters from \u0060[A-Za-z0-9._-]\u0060. A session whose \u0060actor_id\u0060 equals it uses this connection.",
+            "description": "Required. Your identifier for the user the connection acts for: 1 to 64 characters from \u0060[A-Za-z0-9._-]\u0060. A session or endpoint whose \u0060actor_id\u0060 equals it uses this connection.",
             "example": "alice"
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+            "description": "Optional editable label (1-128 characters after trimming). Requires multiple connections to be enabled for your account (400 otherwise).",
+            "example": "Work Jira"
+          },
+          "reusable_by_team": {
+            "type": "boolean",
+            "description": "True shares this connection with your team (requires a catalog provider and team-reusable OAuth client). False creates a private connection.",
+            "example": false
+          },
+          "deletion_protected": {
+            "type": "boolean",
+            "description": "Protect this connection from deletion unless \u0060force=true\u0060 is passed.",
+            "default": false,
+            "example": false
           },
           "scopes": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Optional OAuth scopes to request. Defaults to every scope the provider offers; scopes outside that set are rejected. Ignored for API-key credentials.",
+            "description": "Optional OAuth scopes to request. Defaults to the provider\u0027s default scopes; scopes outside its supported set are rejected. Ignored for API-key credentials.",
             "example": [
               "write:jira-work"
             ]
@@ -81956,6 +82468,13 @@
           },
           "credential": {
             "$ref": "#/components/schemas/ConnectionCreateCredential"
+          },
+          "api_key": {
+            "maxLength": 4096,
+            "type": "string",
+            "description": "Required for MCP servers registered with \u0060credentialRefSource: user_api_key\u0060 and rejected for all other providers. Write-only. Omit \u0060credential\u0060, \u0060scopes\u0060, \u0060connection_parameters\u0060, and \u0060network\u0060 when setting \u0060api_key\u0060.",
+            "writeOnly": true,
+            "example": "sk_user_example"
           },
           "network": {
             "$ref": "#/components/schemas/ConnectionCreateNetwork"
@@ -81975,6 +82494,81 @@
         },
         "description": "Returns the connection and any authorization still needed."
       },
+      "ConnectionParameterSpec": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Key of the value in \u0060connection_parameters\u0060 or \u0060credential_parameters\u0060.",
+            "example": "site_url"
+          },
+          "label": {
+            "type": "string",
+            "description": "Display label.",
+            "example": "Jira site URL"
+          },
+          "description": {
+            "type": "string",
+            "description": "Help text.",
+            "example": "The HTTPS origin of the Jira Cloud site to use."
+          },
+          "input_kind": {
+            "$ref": "#/components/schemas/ConnectionParameterSpecInputKind"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether the value must be supplied.",
+            "example": true
+          },
+          "normalization": {
+            "type": "string",
+            "description": "How the value is normalized before it is validated and stored: trim, lowercase, uppercase, or \u0060https_origin\u0060.",
+            "example": "https_origin"
+          },
+          "allowed_values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For enum inputs, the accepted values.",
+            "example": []
+          },
+          "allowed_host_suffixes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For \u0060https_origin\u0060 inputs, the host suffixes the origin\u0027s host must match.",
+            "example": [
+              "atlassian.net"
+            ]
+          },
+          "max_length": {
+            "type": "integer",
+            "description": "Maximum length of the value. 0 means the default maximum of 4096.",
+            "format": "int32",
+            "example": 255
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Optional RE2 expression matched against the whole normalized value.",
+            "example": ""
+          },
+          "discovered_after_authorization": {
+            "type": "boolean",
+            "description": "True when the value is read from the provider after sign-in; do not prompt for it before sign-in.",
+            "example": false
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionParameterSpecChoicesItem"
+            },
+            "description": "Values the provider reported for this connection. Set only in \u0060required_parameters\u0060 when the provider reported more than one value."
+          }
+        },
+        "description": "Describes one non-sensitive value collected while configuring a provider connection. Clients can render these specifications generically."
+      },
       "GetConnectionResponse": {
         "type": "object",
         "properties": {
@@ -81983,6 +82577,13 @@
           },
           "authorization": {
             "$ref": "#/components/schemas/GetConnectionResponseAuthorization"
+          },
+          "required_parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionParameterSpec"
+            },
+            "description": "Parameters to set via \u0060PATCH /v2/action-gateway/connections/{id}\u0060 before tools can use the connection. Populated for post-sign-in parameters when the provider reported multiple choices."
           }
         },
         "description": "Returns the connection and any authorization still needed."
@@ -81995,6 +82596,69 @@
           }
         },
         "description": "Returns the revoked connection."
+      },
+      "ConnectionUpdate": {
+        "type": "object",
+        "properties": {
+          "update_mask": {
+            "$ref": "#/components/schemas/ConnectionUpdateUpdateMask"
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+            "description": "Replacement label. Requires \u0060name\u0060 in \u0060update_mask\u0060 and multiple connections enabled for your account (400 otherwise).",
+            "example": "Work Jira"
+          },
+          "connection_parameters": {
+            "$ref": "#/components/schemas/ConnectionUpdateConnectionParametersProperty"
+          },
+          "network": {
+            "$ref": "#/components/schemas/ConnectionUpdateNetwork"
+          },
+          "deletion_protected": {
+            "type": "boolean",
+            "description": "Enables or disables deletion protection when \u0060deletion_protected\u0060 is in \u0060update_mask\u0060. Omitting it with the path in \u0060update_mask\u0060 disables protection.",
+            "example": true
+          },
+          "api_key": {
+            "maxLength": 4096,
+            "type": "string",
+            "description": "Replacement API key for a \u0060user_api_key\u0060 MCP server connection. Requires \u0060api_key\u0060 in \u0060update_mask\u0060. Write-only.",
+            "writeOnly": true,
+            "example": "sk_user_new_example"
+          }
+        },
+        "description": "Updates connection configuration or checks credential health."
+      },
+      "UpdateConnectionResponse": {
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/UpdateConnectionResponseConnection"
+          },
+          "token_health": {
+            "$ref": "#/components/schemas/UpdateConnectionResponseTokenHealth"
+          },
+          "checked_at": {
+            "type": "string",
+            "description": "When the status check completed.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-07-14T01:05:00Z"
+          }
+        },
+        "description": "Returns the updated connection and optional status check result."
+      },
+      "McpServerNetwork": {
+        "type": "object",
+        "properties": {
+          "vpc": {
+            "$ref": "#/components/schemas/McpServerNetworkVpc"
+          }
+        },
+        "description": "VPC identity required by a private MCP server.",
+        "nullable": true
       },
       "McpServer": {
         "type": "object",
@@ -82075,9 +82739,34 @@
           },
           "oauth_authorization_ttl_seconds": {
             "type": "string",
-            "description": "How long a user\u0027s authorization is reused before re-consent. Echoed so a team can read the window without re-registering to discover it.",
+            "description": "How long a user\u0027s authorization is reused before re-consent.",
             "example": "0",
             "x-client-original-format": "uint64"
+          },
+          "network": {
+            "$ref": "#/components/schemas/McpServerNetwork"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/McpServerScope"
+          },
+          "credential_id": {
+            "type": "string",
+            "description": "ID of the provider credential the server uses.",
+            "readOnly": true,
+            "example": ""
+          },
+          "access_mode": {
+            "type": "string",
+            "description": "How callers reach an unauthenticated server: \u0060none\u0060 (per-user connection) or \u0060no_auth\u0060 (no connection needed). Empty for authenticated servers.",
+            "readOnly": true,
+            "example": ""
+          },
+          "discoveries_per_minute": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Per-team, per-vendor cap on discovery operations per minute for this server\u0027s root domain. Zero means the environment default.",
+            "readOnly": true,
+            "example": 0
           }
         },
         "description": "MCP server registered by your team. It never contains secret material."
@@ -82105,12 +82794,12 @@
           "serverRef": {
             "pattern": "^[a-z][a-z0-9-]{0,63}$",
             "type": "string",
-            "description": "Identifier for the server, unique within your team. Must match \u0060^\u0060[a-z]\u0060\u0060[a-z0-9-]\u0060{0,63}$\u0060.",
+            "description": "Identifier for the server, unique within your team. Must match \u0060^[a-z][a-z0-9-]{0,63}$\u0060.",
             "example": "docs"
           },
           "endpoint": {
             "type": "string",
-            "description": "HTTPS URL of the server\u0027s MCP endpoint. Its host must resolve only to public IP addresses. Required.",
+            "description": "URL of the server\u0027s MCP endpoint. Public servers require HTTPS resolving only to public IPs. Unauthenticated VPC servers may use HTTP to a private IP literal. Required.",
             "example": "https://mcp.example.com/mcp"
           },
           "transport": {
@@ -82127,7 +82816,7 @@
           },
           "credentialRef": {
             "type": "string",
-            "description": "For \u0060credentialRefSource\u0060 secret: a reference to a secret your team stores with DigitalOcean. Must match \u0060^\u0060[A-Za-z0-9]\u0060\u0060[A-Za-z0-9:/_.-]\u0060{0,254}$\u0060. Set exactly one of \u0060credentialRef\u0060 and \u0060api_key\u0060.",
+            "description": "For \u0060credentialRefSource: secret\u0060: reference to a secret stored with DigitalOcean. Must match \u0060^[A-Za-z0-9][A-Za-z0-9:/_.-]{0,254}$\u0060. Set either \u0060credentialRef\u0060 or \u0060api_key\u0060.",
             "example": ""
           },
           "api_key": {
@@ -82170,6 +82859,26 @@
             "description": "How long, in seconds, a user\u0027s authorization may be reused before they must consent again. Optional;\n0 means 30 days, and the maximum is 100 years.\n\nAuthorizations are not refreshed automatically, so this window, not the provider\u0027s token lifetime,\ndecides how often a user is sent back through consent. Set it no longer than the provider\u0027s own\ntoken lifetime, so the prompt arrives before a tool call fails against an expired token.",
             "example": "86400",
             "x-client-original-format": "uint64"
+          },
+          "network": {
+            "$ref": "#/components/schemas/McpServerNetwork"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/McpServerCreateScope"
+          },
+          "credential_id": {
+            "type": "string",
+            "description": "Optional ID of another MCP server\u0027s credential to reuse instead of creating one. Must match \u0060scope\u0060 and \u0060credentialRefSource\u0060.",
+            "example": ""
+          },
+          "access_mode": {
+            "$ref": "#/components/schemas/McpServerCreateAccessMode"
+          },
+          "discoveries_per_minute": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Optional per-team, per-vendor cap on discovery operations per minute for this server\u0027s root domain. Zero or omitted uses the environment default.",
+            "example": 0
           }
         },
         "description": "Describes an MCP server to register."
@@ -82191,20 +82900,78 @@
             "type": "string",
             "description": "Replaces the stored description; empty clears it. At most 1024 characters.",
             "example": "Internal documentation and runbook search."
+          },
+          "discoveries_per_minute": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Per-vendor discovery rate limit for this server\u0027s root domain. Omit to keep the current value; 0 resets to the environment default.",
+            "example": 30
           }
         },
-        "description": "Carries the editable fields of a registered server."
+        "description": "Editable fields of a registered MCP server."
       },
-      "McpServerResync": {
+      "McpServerOpenApiUpsert": {
+        "required": [
+          "spec"
+        ],
         "type": "object",
         "properties": {
-          "user_id": {
+          "spec": {
             "type": "string",
-            "description": "Required for a server registered with \u0060credentialRefSource\u0060 connection: discovery reaches the server as this user, through their connection, because such a server has no team-wide credential. Ignored otherwise.",
-            "example": "alice"
+            "description": "Base64-encoded OpenAPI 3.1 JSON document (max 1 MiB). Server URL must be HTTPS resolving only to public IPs and keep the same scheme, host, and port on update.",
+            "format": "byte",
+            "example": "eyJvcGVuYXBpIjoiMy4xLjAiLCJpbmZvIjp7InRpdGxlIjoiQ1JNIiwidmVyc2lvbiI6IjEuMCJ9LCJzZXJ2ZXJzIjpbeyJ1cmwiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbSJ9XSwicGF0aHMiOnt9fQ=="
+          },
+          "description": {
+            "maxLength": 1024,
+            "type": "string",
+            "description": "Optional description shown on the catalog card. At most 1024 characters.",
+            "example": "Internal CRM API tools."
+          },
+          "credentialRefSource": {
+            "$ref": "#/components/schemas/McpServerOpenApiUpsertCredentialRefSource"
+          },
+          "credentialRef": {
+            "type": "string",
+            "description": "For \u0060secret\u0060: reference to a secret stored with DigitalOcean. Set either this or \u0060api_key\u0060.",
+            "example": ""
+          },
+          "api_key": {
+            "type": "string",
+            "description": "For \u0060secret\u0060: bearer token stored by DigitalOcean. Write-only. Set either this or \u0060credentialRef\u0060.",
+            "writeOnly": true,
+            "example": "sk_live_example"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/McpServerOpenApiUpsertScope"
+          },
+          "oauthClientId": {
+            "type": "string",
+            "description": "OAuth client ID. Required on creation with \u0060connection\u0060; immutable.",
+            "example": ""
+          },
+          "oauthClientSecret": {
+            "type": "string",
+            "description": "OAuth client secret. Required on creation with \u0060connection\u0060; write-only.",
+            "writeOnly": true,
+            "example": ""
+          },
+          "oauthScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "OAuth scopes for \u0060connection\u0060 (1-64). Omit to use all scopes from the document.",
+            "example": []
+          },
+          "oauthAuthorizationTtlSeconds": {
+            "type": "string",
+            "description": "User authorization reuse window in seconds for \u0060connection\u0060 (0 = 30 days).",
+            "example": "0",
+            "x-client-original-format": "uint64"
           }
         },
-        "description": "Selects the server to discover."
+        "description": "Creates or updates an OpenAPI-sourced MCP server."
       },
       "McpServerTool": {
         "type": "object",
@@ -82242,6 +83009,33 @@
         },
         "description": "One tool discovered on an MCP server."
       },
+      "UpsertMcpServerOpenApiResponse": {
+        "type": "object",
+        "properties": {
+          "mcpServer": {
+            "$ref": "#/components/schemas/UpsertMcpServerOpenApiResponseMcpServer"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpServerTool"
+            },
+            "description": "Tools derived from the OpenAPI document, sorted by name."
+          }
+        },
+        "description": "Returns the OpenAPI-sourced MCP server and its discovered tools."
+      },
+      "McpServerResync": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "description": "Required for a server registered with \u0060credentialRefSource\u0060 connection: discovery reaches the server as this user, through their connection, because such a server has no team-wide credential. Ignored otherwise.",
+            "example": "alice"
+          }
+        },
+        "description": "Selects the server to discover."
+      },
       "ResyncMcpServerResponse": {
         "type": "object",
         "properties": {
@@ -82262,6 +83056,11 @@
           },
           "authorization": {
             "$ref": "#/components/schemas/ResyncMcpServerResponseAuthorization"
+          },
+          "reconnect_connection_id": {
+            "type": "string",
+            "description": "Connection ID to reconnect with \u0060force=true\u0060 when an existing grant needs fresh consent. Empty otherwise.",
+            "example": ""
           }
         },
         "description": "Reports the result of a discovery."
@@ -82419,7 +83218,7 @@
           "name": {
             "pattern": "^[a-z][a-z0-9_-]{0,63}$",
             "type": "string",
-            "description": "View name. Must match \u0060^\u0060[a-z]\u0060\u0060[a-z0-9_-]\u0060{0,63}$\u0060 and be unique per tool version within your team.",
+            "description": "View name. Must match \u0060^[a-z][a-z0-9_-]{0,63}$\u0060 and be unique per tool version within your team.",
             "example": "titles-and-urls"
           },
           "description": {
@@ -82491,7 +83290,7 @@
             ]
           }
         },
-        "description": "Carries the same fields as CreateOutputViewRequest. name and description are optional here: when present they are validated as on create, so a form can preview before the view is named."
+        "description": "Uses the same fields as creating an output view, except \u0060name\u0060 and \u0060description\u0060 are optional and validated when provided."
       },
       "EndpointPolicy": {
         "type": "object",
@@ -82663,6 +83462,24 @@
             "description": "Actor binding shared by every version of the endpoint; empty means no actor.",
             "example": "alice"
           },
+          "connection_selection": {
+            "$ref": "#/components/schemas/EndpointVersionConnectionSelection"
+          },
+          "additional_connection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra connection IDs explicitly added alongside the actor\u0027s own connections.",
+            "example": []
+          },
+          "connection_access_contract_version": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Output-only contract version for multi-account selection (0 when unused).",
+            "readOnly": true,
+            "example": 0
+          },
           "policy": {
             "$ref": "#/components/schemas/EndpointPolicy"
           },
@@ -82767,6 +83584,12 @@
           "insights": {
             "$ref": "#/components/schemas/EndpointInsights"
           },
+          "logs_locked": {
+            "type": "boolean",
+            "description": "True while your team requires logs on every endpoint. \u0060insights.logs\u0060 is then true even if this endpoint was stored with logs off.",
+            "readOnly": true,
+            "example": false
+          },
           "mcp_url": {
             "type": "string",
             "description": "MCP URL that resolves the highest-numbered live version on every request. Its host follows the head version\u0027s VPC region, or the default host when no version is live. It is the same value the create response returns as mcp_url. Returned in responses only.",
@@ -82837,6 +83660,18 @@
             "type": "string",
             "description": "Actor whose provider connections are used. Omitted or empty means no actor.",
             "example": "alice"
+          },
+          "connection_selection": {
+            "$ref": "#/components/schemas/EndpointVersionSpecConnectionSelection"
+          },
+          "additional_connection_ids": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor\u0027s own connections. Requires \u0060actor_id\u0060 and multiple connections enabled.",
+            "example": []
           },
           "policy": {
             "$ref": "#/components/schemas/EndpointPolicy"
@@ -83111,6 +83946,13 @@
             "type": "string",
             "description": "DigitalOcean user ID of the user who created the session, when recorded.",
             "example": "2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c"
+          },
+          "mcpUrl": {
+            "type": "string",
+            "description": "MCP URL for connecting to this session.",
+            "readOnly": true,
+            "example": "https://actions.do-ai.run/mcp/session/2b3c9f0e-1a4d-4e5f-8a7b-6c5d4e3f2a1b",
+            "x-client-original-format": "uri"
           }
         },
         "description": "A session and the tool-permission policy bound to it."
@@ -83294,7 +84136,7 @@
           "name": {
             "pattern": "^[a-z][a-z0-9_-]{0,63}$",
             "type": "string",
-            "description": "Toolbelt name, unique among your team\u0027s active toolbelts. Must match \u0060^\u0060[a-z]\u0060\u0060[a-z0-9_-]\u0060{0,63}$\u0060; \u0060search\u0060 is reserved.",
+            "description": "Toolbelt name, unique among your team\u0027s active toolbelts. Must match \u0060^[a-z][a-z0-9_-]{0,63}$\u0060; \u0060search\u0060 is reserved.",
             "example": "search-toolbelt"
           },
           "version": {
@@ -83695,7 +84537,7 @@
           },
           "providerKind": {
             "type": "string",
-            "description": "Classifies the provider: native, \u0060managed_api\u0060, \u0060customer_mcp\u0060, sandbox, or \u0060byo_mcp\u0060 (one of your team\u0027s MCP servers).",
+            "description": "Classifies the provider: \u0060native\u0060, \u0060managed_api\u0060, \u0060customer_mcp\u0060, \u0060sandbox\u0060, or \u0060byo_mcp\u0060 (one of your team\u0027s MCP servers).",
             "example": "managed_api"
           }
         },
@@ -83906,68 +84748,26 @@
         },
         "description": "One page of a tool\u0027s released versions, newest first."
       },
-      "ConnectionParameterSpec": {
+      "ProviderBaseUrlRegion": {
         "type": "object",
         "properties": {
           "key": {
             "type": "string",
-            "description": "Key of the value in \u0060connection_parameters\u0060 or \u0060credential_parameters\u0060.",
-            "example": "site_url"
+            "description": "Region key for \u0060connection_parameters.region\u0060 with DigitalOcean OAuth.",
+            "example": "eu"
           },
           "label": {
             "type": "string",
-            "description": "Display label.",
-            "example": "Jira site URL"
+            "description": "Human-readable region name.",
+            "example": "European Union"
           },
-          "description": {
+          "base_url": {
             "type": "string",
-            "description": "Help text.",
-            "example": "The HTTPS origin of the Jira Cloud site to use."
-          },
-          "input_kind": {
-            "$ref": "#/components/schemas/ConnectionParameterSpecInputKind"
-          },
-          "required": {
-            "type": "boolean",
-            "description": "Whether the value must be supplied.",
-            "example": true
-          },
-          "normalization": {
-            "type": "string",
-            "description": "How the value is normalized before it is validated and stored: trim, lowercase, uppercase, or \u0060https_origin\u0060.",
-            "example": "https_origin"
-          },
-          "allowed_values": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For enum inputs, the accepted values.",
-            "example": []
-          },
-          "allowed_host_suffixes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "For \u0060https_origin\u0060 inputs, the host suffixes the origin\u0027s host must match.",
-            "example": [
-              "atlassian.net"
-            ]
-          },
-          "max_length": {
-            "type": "integer",
-            "description": "Maximum length of the value. 0 means the default maximum of 4096.",
-            "format": "int32",
-            "example": 255
-          },
-          "pattern": {
-            "type": "string",
-            "description": "Optional RE2 expression matched against the whole normalized value.",
-            "example": ""
+            "description": "HTTPS origin for a provider credential\u0027s \u0060base_url\u0060. Empty for the provider\u0027s default host.",
+            "example": "https://api.eu.example.com"
           }
         },
-        "description": "Describes one non-sensitive value collected while configuring a provider connection. Clients can render these specifications generically."
+        "description": "One hosted region supported by a provider."
       },
       "ProviderSummary": {
         "type": "object",
@@ -84036,6 +84836,43 @@
             "type": "string",
             "description": "HTTPS page at the provider where a team creates that OAuth client, such as its developer console or setup guide. Empty unless \u0060auth_types\u0060 contains \u0060user_oauth_app\u0060 and the provider declares one.",
             "example": "https://developer.atlassian.com/console/myapps/"
+          },
+          "vpc_connections": {
+            "type": "boolean",
+            "description": "True when the provider accepts a connection-scoped VPC destination.",
+            "example": false
+          },
+          "scope_tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderScope"
+            },
+            "description": "Tools requiring each scope, in the same order as \u0060scopes\u0060."
+          },
+          "base_url_regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderBaseUrlRegion"
+            },
+            "description": "Regions the provider hosts teams in. Empty unless the provider declares regions."
+          },
+          "oauth_client_setup_steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ordered plain-text steps for configuring this provider\u0027s OAuth client. Render as plain text, never HTML.",
+            "example": []
+          },
+          "default_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Scopes requested when a new OAuth connection omits \u0060scopes\u0060. Empty means the provider uses all \u0060scopes\u0060 by default.",
+            "example": [
+              "write:jira-work"
+            ]
           }
         },
         "description": "Describes a catalog provider and how to authenticate to it."
@@ -84048,10 +84885,10 @@
             "items": {
               "$ref": "#/components/schemas/ProviderSummary"
             },
-            "description": "Providers sorted by display name."
+            "description": "Active catalog providers, sorted by display name or featured order."
           }
         },
-        "description": "Lists the catalog providers."
+        "description": "Lists active catalog providers."
       },
       "SearchProvidersResponse": {
         "type": "object",
@@ -84168,8 +85005,14 @@
           },
           "provider_kind": {
             "type": "string",
-            "description": "Classifies the provider, for example \u0060managed_api\u0060 or \u0060byo_mcp\u0060 (one of your team\u0027s MCP servers). It is the same value as PublicToolDefinition.provider_kind for the provider\u0027s tools.",
+            "description": "Classifies the provider, for example \u0060managed_api\u0060 or \u0060byo_mcp\u0060 (one of your team\u0027s MCP servers). Matches \u0060providerKind\u0060 on the provider\u0027s tools.",
             "example": "managed_api"
+          },
+          "tool_count": {
+            "type": "integer",
+            "description": "Number of released tools offered by this provider.",
+            "format": "int32",
+            "example": 4
           }
         },
         "description": "Provider of tools."
@@ -106601,174 +107444,6 @@
           ]
         }
       },
-      "Sandbox": {
-        "required": [
-          "sandbox_id",
-          "template",
-          "state",
-          "created_at"
-        ],
-        "type": "object",
-        "properties": {
-          "sandbox_id": {
-            "type": "string",
-            "description": "The ID of the sandbox.",
-            "readOnly": true,
-            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
-          },
-          "template": {
-            "type": "string",
-            "description": "The name of the template the sandbox was created from.",
-            "readOnly": true,
-            "example": "base"
-          },
-          "state": {
-            "$ref": "#/components/schemas/SandboxState"
-          },
-          "size_slug": {
-            "type": "string",
-            "description": "The size of the sandbox, as a size slug.",
-            "readOnly": true,
-            "example": "mars-2vcpu-4gb"
-          },
-          "created_at": {
-            "type": "string",
-            "description": "The time the sandbox was created, in ISO 8601 format.",
-            "format": "date-time",
-            "readOnly": true,
-            "example": "2026-11-20T12:00:00Z"
-          },
-          "workspace_id": {
-            "type": "string",
-            "description": "The persistent workspace attached to the sandbox, if any.",
-            "readOnly": true,
-            "example": "44444444-5555-4666-8777-888888888888"
-          },
-          "restored_from_snapshot_id": {
-            "type": "string",
-            "description": "The snapshot the sandbox was started from, if any.",
-            "readOnly": true,
-            "example": "0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10"
-          },
-          "ingress_ports": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "description": "Guest ports the sandbox may publish as preview URLs (see \u0060GET /v2/sandboxes/{sandbox_id}/ingress\u0060). Fixed at create. Empty when the sandbox publishes none (for example \u0060openhands\u0060) or when it was created before ports were recorded. Defaults when create named none: 8642, 8080, 9090, 8000, 9000.",
-            "readOnly": true,
-            "example": [
-              8080,
-              8642
-            ]
-          }
-        },
-        "description": "A sandbox."
-      },
-      "Error2": {
-        "required": [
-          "id",
-          "message"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "A short, stable ID for the error, for example \u0060not_found\u0060.",
-            "example": "not_found"
-          },
-          "message": {
-            "type": "string",
-            "description": "A message that explains the error.",
-            "example": "Sandbox not found for your team."
-          },
-          "request_id": {
-            "type": "string",
-            "description": "The ID of the request. Give it to support when you report a problem.",
-            "example": "4851a473-1621-42ea-b2f9-5071c0ea8414"
-          }
-        },
-        "description": "The DigitalOcean-standard error body (\u0060id\u0060, \u0060message\u0060, \u0060request_id\u0060). The gateway builds it from the gRPC status."
-      },
-      "SandboxNetwork": {
-        "type": "object",
-        "properties": {
-          "allow_hosts": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Domains allowed through the forward proxy, for example \u0060api.github.com\u0060, or \u0060*.example.com\u0060 with a two-label base. Hostnames are lowercased. Do not use IP literals, URLs, or \u0060host:port\u0060; put IPs in \u0060allow_ips\u0060. A non-empty \u0060allow_hosts\u0060 or \u0060allow_ips\u0060 turns on a default-deny proxy. The platform file-transfer host stays allowed when the proxy is on.",
-            "example": [
-              "api.github.com",
-              "*.example.com"
-            ]
-          },
-          "allow_ips": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Exact IPv4 or IPv6 addresses only. CIDRs and hostnames are not accepted.",
-            "example": [
-              "203.0.113.10"
-            ]
-          },
-          "vpc_uuid": {
-            "type": "string",
-            "description": "The ID of a customer VPC to route the sandbox\u0027s egress through. When empty, egress uses shared public NAT. The VPC must belong to your team and be in the sandbox\u0027s region. Set at create time only.",
-            "example": "4de7ac8b-495b-4884-9a69-1050c6793cd6"
-          },
-          "subnet_uuid": {
-            "type": "string",
-            "description": "The ID of a subnet within \u0060vpc_uuid\u0060. When empty, the VPC\u0027s default subnet is used. It is invalid without \u0060vpc_uuid\u0060.",
-            "example": "5a4981aa-9653-4bd1-bef5-d6bff52042e4"
-          }
-        },
-        "description": "Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When \u0060network\u0060 is set, at least one of \u0060allow_hosts\u0060, \u0060allow_ips\u0060, or \u0060vpc_uuid\u0060 is required."
-      },
-      "SandboxMount": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "description": "Absolute guest path the mount appears at (for example \u0060/workspace/data\u0060). Must be a plain path below \u0060/workspace\u0060; cannot be \u0060/workspace\u0060 itself.",
-            "example": "/workspace/data"
-          },
-          "bucket": {
-            "type": "string",
-            "description": "Object-storage bucket name only (not a path or prefix).",
-            "example": "my-bucket"
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "Storage endpoint as an \u0060https://\u0060 URL, for example \u0060https://nyc3.digitaloceanspaces.com\u0060. May name the bucket in the host or first path segment; that form is normalized before mount.",
-            "example": "https://nyc3.digitaloceanspaces.com"
-          },
-          "access_key": {
-            "type": "string",
-            "description": "Access key for the bucket. Sensitive; never echoed on get.",
-            "example": "DO00EXAMPLEKEY"
-          },
-          "secret_key": {
-            "type": "string",
-            "description": "Secret key for the bucket. Sensitive; never echoed on get.",
-            "example": "example-secret-key"
-          },
-          "prefix": {
-            "type": "string",
-            "description": "Optional folder inside the bucket (for example \u0060data/2026\u0060).",
-            "example": "data/2026"
-          },
-          "read_only": {
-            "type": "boolean",
-            "description": "When true, the mount is read-only.",
-            "example": true
-          }
-        },
-        "description": "One Spaces/S3 FUSE mount attached during create. The key pair is stored outside the sandbox and used to sign the mount\u0027s requests; it never enters the sandbox. Deleting the sandbox removes the stored pair. Bucket names with a dot are not supported, and mounts of the same bucket must use the same key pair. Paths must be plain absolute paths below \u0060/workspace\u0060. Cannot be combined with \u0060restore_from_snapshot_id\u0060."
-      },
       "SandboxAgentPermissionRule": {
         "required": [
           "tool",
@@ -106928,6 +107603,191 @@
         },
         "description": "Either a DigitalOcean catalog ref (when \u0060url\u0060 is empty, for example \u0060name=do.actions\u0060) or an inline MCP server (when \u0060url\u0060 is set)."
       },
+      "Sandbox": {
+        "required": [
+          "sandbox_id",
+          "template",
+          "state",
+          "created_at"
+        ],
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "description": "The ID of the sandbox.",
+            "readOnly": true,
+            "example": "01a0ef1a-d873-793d-ae6a-5dd6239be62a"
+          },
+          "template": {
+            "type": "string",
+            "description": "The name of the template the sandbox was created from.",
+            "readOnly": true,
+            "example": "base"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SandboxState"
+          },
+          "size_slug": {
+            "type": "string",
+            "description": "The size of the sandbox, as a size slug.",
+            "readOnly": true,
+            "example": "mars-2vcpu-4gb"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The time the sandbox was created, in ISO 8601 format.",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2026-11-20T12:00:00Z"
+          },
+          "workspace_id": {
+            "type": "string",
+            "description": "The persistent workspace attached to the sandbox, if any.",
+            "readOnly": true,
+            "example": "44444444-5555-4666-8777-888888888888"
+          },
+          "restored_from_snapshot_id": {
+            "type": "string",
+            "description": "The snapshot the sandbox was started from, if any.",
+            "readOnly": true,
+            "example": "0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10"
+          },
+          "ingress_ports": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Guest ports the sandbox may publish as preview URLs (see \u0060GET /v2/sandboxes/{sandbox_id}/ingress\u0060). Fixed at create. Empty when the sandbox publishes none (for example \u0060openhands\u0060) or when it was created before ports were recorded. Defaults when create named none: 8642, 8080, 9090, 8000, 9000.",
+            "readOnly": true,
+            "example": [
+              8080,
+              8642
+            ]
+          },
+          "max_timeout_seconds": {
+            "type": "integer",
+            "description": "How long the sandbox may live, in seconds, before it is automatically deleted, if configured at creation. Pausing and resuming do not change it.",
+            "format": "int32",
+            "readOnly": true,
+            "example": 3600
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the sandbox will be automatically deleted, running or paused. Set while state is \u0060SANDBOX_STATE_RUNNING\u0060 or \u0060SANDBOX_STATE_PAUSED\u0060 and \u0060max_timeout_seconds\u0060 is configured. Pausing, resuming and rolling back do not move it; only \u0060PATCH /v2/sandboxes/{sandbox_id}\u0060 does.",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2026-11-20T13:00:00Z"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/SandboxAgentComposed"
+          }
+        },
+        "description": "A sandbox."
+      },
+      "Error2": {
+        "required": [
+          "id",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A short, stable ID for the error, for example \u0060not_found\u0060.",
+            "example": "not_found"
+          },
+          "message": {
+            "type": "string",
+            "description": "A message that explains the error.",
+            "example": "Sandbox not found for your team."
+          },
+          "request_id": {
+            "type": "string",
+            "description": "The ID of the request. Give it to support when you report a problem.",
+            "example": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+          }
+        },
+        "description": "The DigitalOcean-standard error body (\u0060id\u0060, \u0060message\u0060, \u0060request_id\u0060). The gateway builds it from the gRPC status."
+      },
+      "SandboxNetwork": {
+        "type": "object",
+        "properties": {
+          "allow_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Domains allowed through the forward proxy, for example \u0060api.github.com\u0060, or \u0060*.example.com\u0060 with a two-label base. Hostnames are lowercased. Do not use IP literals, URLs, or \u0060host:port\u0060; put IPs in \u0060allow_ips\u0060. A non-empty \u0060allow_hosts\u0060 or \u0060allow_ips\u0060 turns on a default-deny proxy. The platform file-transfer host stays allowed when the proxy is on.",
+            "example": [
+              "api.github.com",
+              "*.example.com"
+            ]
+          },
+          "allow_ips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Exact IPv4 or IPv6 addresses only. CIDRs and hostnames are not accepted.",
+            "example": [
+              "203.0.113.10"
+            ]
+          },
+          "vpc_uuid": {
+            "type": "string",
+            "description": "The ID of a customer VPC to route the sandbox\u0027s egress through. When empty, egress uses shared public NAT. The VPC must belong to your team and be in the sandbox\u0027s region. Set at create time only.",
+            "example": "4de7ac8b-495b-4884-9a69-1050c6793cd6"
+          },
+          "subnet_uuid": {
+            "type": "string",
+            "description": "The ID of a subnet within \u0060vpc_uuid\u0060. When empty, the VPC\u0027s default subnet is used. It is invalid without \u0060vpc_uuid\u0060.",
+            "example": "5a4981aa-9653-4bd1-bef5-d6bff52042e4"
+          }
+        },
+        "description": "Create-time egress for a sandbox: optional forward-proxy allow lists and an optional customer VPC attachment. It is applied when the sandbox is created and is not returned when you get the sandbox. There is no way to change it afterward. When \u0060network\u0060 is set, at least one of \u0060allow_hosts\u0060, \u0060allow_ips\u0060, or \u0060vpc_uuid\u0060 is required."
+      },
+      "SandboxMount": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute guest path the mount appears at (for example \u0060/workspace/data\u0060). Must be a plain path below \u0060/workspace\u0060; cannot be \u0060/workspace\u0060 itself.",
+            "example": "/workspace/data"
+          },
+          "bucket": {
+            "type": "string",
+            "description": "Object-storage bucket name only (not a path or prefix).",
+            "example": "my-bucket"
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "Storage endpoint as an \u0060https://\u0060 URL, for example \u0060https://nyc3.digitaloceanspaces.com\u0060. May name the bucket in the host or first path segment; that form is normalized before mount.",
+            "example": "https://nyc3.digitaloceanspaces.com"
+          },
+          "access_key": {
+            "type": "string",
+            "description": "Access key for the bucket. Sensitive; never echoed on get.",
+            "example": "DO00EXAMPLEKEY"
+          },
+          "secret_key": {
+            "type": "string",
+            "description": "Secret key for the bucket. Sensitive; never echoed on get.",
+            "example": "example-secret-key"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Optional folder inside the bucket (for example \u0060data/2026\u0060).",
+            "example": "data/2026"
+          },
+          "read_only": {
+            "type": "boolean",
+            "description": "When true, the mount is read-only.",
+            "example": true
+          }
+        },
+        "description": "One Spaces/S3 FUSE mount attached during create. The key pair is stored outside the sandbox and used to sign the mount\u0027s requests; it never enters the sandbox. Deleting the sandbox removes the stored pair. Bucket names with a dot are not supported, and mounts of the same bucket must use the same key pair. Paths must be plain absolute paths below \u0060/workspace\u0060. Cannot be combined with \u0060restore_from_snapshot_id\u0060."
+      },
       "SandboxCreate": {
         "required": [
           "template",
@@ -106991,6 +107851,14 @@
           },
           "agent": {
             "$ref": "#/components/schemas/SandboxCreateAgent"
+          },
+          "max_timeout_seconds": {
+            "maximum": 86400,
+            "minimum": 60,
+            "type": "integer",
+            "description": "Optional lifetime of the sandbox in seconds (between 60 and 86400, for example 3600), counted from when it becomes ready. When reached, the sandbox is automatically deleted, whether it is running or paused. Traffic, pausing, resuming and rolling back do not extend it; \u0060PATCH /v2/sandboxes/{sandbox_id}\u0060 with a new \u0060max_timeout_seconds\u0060 does, on a running or paused sandbox. A forked sandbox gets its own \u0060max_timeout_seconds\u0060 lifetime, counted from when it becomes ready. When omitted, no max-timeout applies.",
+            "format": "int32",
+            "example": 3600
           }
         },
         "description": "The body of a create-sandbox request."
@@ -107459,6 +108327,20 @@
           }
         },
         "description": "A snapshot of a sandbox."
+      },
+      "SandboxUpdate": {
+        "type": "object",
+        "properties": {
+          "max_timeout_seconds": {
+            "maximum": 86400,
+            "minimum": 60,
+            "type": "integer",
+            "description": "New lifetime in seconds for a running or paused durable sandbox (between 60 and 86400, for example 3600). When set, resets \u0060expires_at\u0060 to now \u002B \u0060max_timeout_seconds\u0060. When omitted, the current timeout is left unchanged.",
+            "format": "int32",
+            "example": 3600
+          }
+        },
+        "description": "Mutable fields accepted by \u0060PATCH /v2/sandboxes/{sandbox_id}\u0060. Every field is optional. The request is rejected when no field is set."
       },
       "IngressUrlState2": {
         "enum": [
@@ -129528,7 +130410,8 @@
           "LIMIT_CATEGORY_WEB_SEARCH_REQUESTS_PER_MINUTE",
           "LIMIT_CATEGORY_WEB_FETCH_REQUESTS_PER_MINUTE",
           "LIMIT_CATEGORY_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE",
-          "LIMIT_CATEGORY_NON_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE"
+          "LIMIT_CATEGORY_NON_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE",
+          "LIMIT_CATEGORY_BRIGHTDATA_WEB_TOOLS_REQUESTS_PER_MINUTE"
         ],
         "type": "string",
         "description": "The category the limit applies to.",
@@ -129552,6 +130435,10 @@
             {
               "value": "LIMIT_CATEGORY_NON_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE",
               "name": "LimitCategoryNonNativeToolCallsRequestsPerMinute"
+            },
+            {
+              "value": "LIMIT_CATEGORY_BRIGHTDATA_WEB_TOOLS_REQUESTS_PER_MINUTE",
+              "name": "LimitCategoryBrightdataWebToolsRequestsPerMinute"
             }
           ]
         }
@@ -129581,6 +130468,12 @@
             "type": "string",
             "description": "Calls per minute to all other tools.",
             "example": "600",
+            "x-client-original-format": "uint64"
+          },
+          "brightdata_web_tools_requests_per_minute": {
+            "type": "string",
+            "description": "Calls per minute to Bright Data web tools.",
+            "example": "120",
             "x-client-original-format": "uint64"
           }
         },
@@ -129767,8 +130660,37 @@
           },
           "credential_id": {
             "type": "string",
-            "description": "Empty for \u0060digitalocean_oauth\u0060; otherwise the ID of the team provider credential the connection uses.",
+            "description": "Empty for \u0060digitalocean_oauth\u0060 and \u0060none\u0060; otherwise the ID of the team provider credential the connection uses.",
             "example": ""
+          },
+          "deletion_protected": {
+            "type": "boolean",
+            "description": "Requires \u0060force=true\u0060 to delete this connection. Defaults to false.",
+            "example": false
+          },
+          "reusable_by_team": {
+            "type": "boolean",
+            "description": "True when this connection can be used by other users in your team.",
+            "example": false
+          },
+          "source_connection_id": {
+            "type": "string",
+            "description": "Saved connection ID this actor reuses, or empty for an independently authorized account.",
+            "example": ""
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "readOnly": true,
+            "example": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Editable label, when set. Not a verified upstream account identity.",
+            "example": "Work Jira"
+          },
+          "provider_data": {
+            "$ref": "#/components/schemas/ConnectionResponseConnectionProviderData"
           },
           "network": {
             "$ref": "#/components/schemas/ConnectionNetworkComposed"
@@ -129824,7 +130746,7 @@
           },
           "expires_at": {
             "type": "string",
-            "description": "When the authorization expires. The link can stop working earlier; if the connection becomes expired, create it again for a new link.",
+            "description": "When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom \u0060redirect_url\u0060 credentials) to get a new link.",
             "format": "date-time",
             "nullable": true,
             "example": "2026-07-14T01:00:00Z"
@@ -129888,8 +130810,37 @@
           },
           "credential_id": {
             "type": "string",
-            "description": "Empty for \u0060digitalocean_oauth\u0060; otherwise the ID of the team provider credential the connection uses.",
+            "description": "Empty for \u0060digitalocean_oauth\u0060 and \u0060none\u0060; otherwise the ID of the team provider credential the connection uses.",
             "example": ""
+          },
+          "deletion_protected": {
+            "type": "boolean",
+            "description": "Requires \u0060force=true\u0060 to delete this connection. Defaults to false.",
+            "example": false
+          },
+          "reusable_by_team": {
+            "type": "boolean",
+            "description": "True when this connection can be used by other users in your team.",
+            "example": false
+          },
+          "source_connection_id": {
+            "type": "string",
+            "description": "Saved connection ID this actor reuses, or empty for an independently authorized account.",
+            "example": ""
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "readOnly": true,
+            "example": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Editable label, when set. Not a verified upstream account identity.",
+            "example": "Work Jira"
+          },
+          "provider_data": {
+            "$ref": "#/components/schemas/GetConnectionResponseConnectionProviderData"
           },
           "network": {
             "$ref": "#/components/schemas/ConnectionNetworkComposed"
@@ -129945,7 +130896,7 @@
           },
           "expires_at": {
             "type": "string",
-            "description": "When the authorization expires. The link can stop working earlier; if the connection becomes expired, create it again for a new link.",
+            "description": "When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom \u0060redirect_url\u0060 credentials) to get a new link.",
             "format": "date-time",
             "nullable": true,
             "example": "2026-07-14T01:00:00Z"
@@ -130009,8 +130960,37 @@
           },
           "credential_id": {
             "type": "string",
-            "description": "Empty for \u0060digitalocean_oauth\u0060; otherwise the ID of the team provider credential the connection uses.",
+            "description": "Empty for \u0060digitalocean_oauth\u0060 and \u0060none\u0060; otherwise the ID of the team provider credential the connection uses.",
             "example": ""
+          },
+          "deletion_protected": {
+            "type": "boolean",
+            "description": "Requires \u0060force=true\u0060 to delete this connection. Defaults to false.",
+            "example": false
+          },
+          "reusable_by_team": {
+            "type": "boolean",
+            "description": "True when this connection can be used by other users in your team.",
+            "example": false
+          },
+          "source_connection_id": {
+            "type": "string",
+            "description": "Saved connection ID this actor reuses, or empty for an independently authorized account.",
+            "example": ""
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "readOnly": true,
+            "example": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Editable label, when set. Not a verified upstream account identity.",
+            "example": "Work Jira"
+          },
+          "provider_data": {
+            "$ref": "#/components/schemas/DeleteConnectionResponseConnectionProviderData"
           },
           "network": {
             "$ref": "#/components/schemas/ConnectionNetworkComposed"
@@ -130047,6 +131027,160 @@
           }
         },
         "description": "The resulting revoked connection."
+      },
+      "ConnectionUpdateUpdateMask": {
+        "oneOf": [
+          {
+            "type": "string",
+            "example": "deletion_protected"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "deletion_protected"
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/ConnectionUpdateUpdateMaskOneOf3"
+          }
+        ],
+        "description": "Fields to update: \u0060connection_parameters\u0060, \u0060network\u0060, \u0060deletion_protected\u0060, \u0060name\u0060, or \u0060api_key\u0060 (comma-separated string, array of strings, or \u0060{\u0022paths\u0022: [...]}\u0060). Omitted defaults to \u0060connection_parameters\u0060. Pass \u0060\u0022status\u0022\u0060 alone with no other fields to check credential health."
+      },
+      "ConnectionUpdateNetwork": {
+        "type": "object",
+        "properties": {
+          "vpc": {
+            "$ref": "#/components/schemas/ConnectionNetworkVpc"
+          }
+        },
+        "description": "Replacement private network. Omit with \u0060network\u0060 in \u0060update_mask\u0060 to remove the network."
+      },
+      "UpdateConnectionResponseConnection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque connection ID.",
+            "format": "uuid",
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+          },
+          "provider": {
+            "type": "string",
+            "description": "Provider slug, for example \u0060jira\u0060.",
+            "example": "jira"
+          },
+          "provider_display_name": {
+            "type": "string",
+            "description": "Human-readable provider name, for example \u0060Jira\u0060.",
+            "example": "Jira"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "Your identifier for the user the connection acts for.",
+            "example": "alice"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConnectionStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "When the connection was created.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-07-14T00:50:00Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "When the connection was last modified.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-07-14T00:52:10Z"
+          },
+          "revoked_at": {
+            "type": "string",
+            "description": "When the connection was revoked.",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "connection_parameters": {
+            "$ref": "#/components/schemas/UpdateConnectionResponseConnectionConnectionParameters"
+          },
+          "credential_kind": {
+            "$ref": "#/components/schemas/ConnectionCredentialKind"
+          },
+          "credential_id": {
+            "type": "string",
+            "description": "Empty for \u0060digitalocean_oauth\u0060 and \u0060none\u0060; otherwise the ID of the team provider credential the connection uses.",
+            "example": ""
+          },
+          "deletion_protected": {
+            "type": "boolean",
+            "description": "Requires \u0060force=true\u0060 to delete this connection. Defaults to false.",
+            "example": false
+          },
+          "reusable_by_team": {
+            "type": "boolean",
+            "description": "True when this connection can be used by other users in your team.",
+            "example": false
+          },
+          "source_connection_id": {
+            "type": "string",
+            "description": "Saved connection ID this actor reuses, or empty for an independently authorized account.",
+            "example": ""
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "readOnly": true,
+            "example": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Editable label, when set. Not a verified upstream account identity.",
+            "example": "Work Jira"
+          },
+          "provider_data": {
+            "$ref": "#/components/schemas/UpdateConnectionResponseConnectionProviderData"
+          },
+          "network": {
+            "$ref": "#/components/schemas/ConnectionNetworkComposed"
+          },
+          "oauth": {
+            "$ref": "#/components/schemas/ConnectionOAuth"
+          },
+          "api_key": {
+            "$ref": "#/components/schemas/UpdateConnectionResponseConnectionApiKey"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Deprecated: read \u0060oauth.scopes\u0060. Duplicated here so a reader of the pre-union shape keeps working; empty for a kind with no OAuth grant.",
+            "example": [
+              "write:jira-work"
+            ],
+            "deprecated": true
+          },
+          "granted_at": {
+            "type": "string",
+            "description": "Deprecated: read \u0060oauth.granted_at\u0060.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-07-14T00:52:10Z",
+            "deprecated": true
+          },
+          "owning_user_id": {
+            "type": "string",
+            "description": "DigitalOcean user ID of the user who created the connection, when recorded.",
+            "example": "2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c"
+          }
+        },
+        "description": "The connection after the update or health check."
       },
       "McpServerResponseMcpServer": {
         "type": "object",
@@ -130127,12 +131261,148 @@
           },
           "oauth_authorization_ttl_seconds": {
             "type": "string",
-            "description": "How long a user\u0027s authorization is reused before re-consent. Echoed so a team can read the window without re-registering to discover it.",
+            "description": "How long a user\u0027s authorization is reused before re-consent.",
             "example": "0",
             "x-client-original-format": "uint64"
+          },
+          "network": {
+            "$ref": "#/components/schemas/McpServerNetwork"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/McpServerScope"
+          },
+          "credential_id": {
+            "type": "string",
+            "description": "ID of the provider credential the server uses.",
+            "readOnly": true,
+            "example": ""
+          },
+          "access_mode": {
+            "type": "string",
+            "description": "How callers reach an unauthenticated server: \u0060none\u0060 (per-user connection) or \u0060no_auth\u0060 (no connection needed). Empty for authenticated servers.",
+            "readOnly": true,
+            "example": ""
+          },
+          "discoveries_per_minute": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Per-team, per-vendor cap on discovery operations per minute for this server\u0027s root domain. Zero means the environment default.",
+            "readOnly": true,
+            "example": 0
           }
         },
         "description": "The MCP server."
+      },
+      "UpsertMcpServerOpenApiResponseMcpServer": {
+        "type": "object",
+        "properties": {
+          "serverRef": {
+            "type": "string",
+            "description": "Server identifier, unique within your team. The server\u0027s tool slugs are \u0060\u003Cserver_ref\u003E_\u003Cname\u003E\u0060.",
+            "example": "docs"
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS URL of the server\u0027s MCP endpoint.",
+            "example": "https://mcp.example.com/mcp"
+          },
+          "transport": {
+            "$ref": "#/components/schemas/StreamableHttpTransport"
+          },
+          "credentialRefSource": {
+            "$ref": "#/components/schemas/McpServerCredentialRefSource"
+          },
+          "credentialRef": {
+            "type": "string",
+            "description": "The secret reference supplied at registration when source=secret, or the team\u0027s OAuth credential ID when source=connection. Empty when the server was registered with an \u0060api_key\u0060, whose storage DigitalOcean manages.",
+            "example": "action-infra/tool-credentials/mcp/docs/3f5b2c1e-9a7d-4e8b-b6c4-2d1f0e9a8b7c"
+          },
+          "syncStatus": {
+            "$ref": "#/components/schemas/McpServerSyncStatus"
+          },
+          "syncError": {
+            "type": "string",
+            "description": "Why the latest discovery failed; empty after a successful one.",
+            "example": ""
+          },
+          "lastSyncedAt": {
+            "type": "string",
+            "description": "When discovery last succeeded, in RFC 3339 format; empty until the first success.",
+            "example": "2026-09-20T15:04:05Z"
+          },
+          "protocolVersion": {
+            "type": "string",
+            "description": "MCP protocol revision negotiated with the server.",
+            "example": "2025-06-18"
+          },
+          "toolCount": {
+            "type": "integer",
+            "description": "Number of tools discovered on the server, whether enabled or not.",
+            "format": "int32",
+            "example": 3
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the server was registered, in RFC 3339 format.",
+            "example": "2026-09-20T15:00:00Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the server was last modified, in RFC 3339 format.",
+            "example": "2026-09-20T15:04:05Z"
+          },
+          "description": {
+            "maxLength": 1024,
+            "type": "string",
+            "description": "Team-authored description, shown on the server\u0027s catalog card. A resync does not replace it.",
+            "example": "Internal documentation search."
+          },
+          "oauth_authorize_url": {
+            "type": "string",
+            "description": "OAuth authorization endpoint. Set only when \u0060credentialRefSource\u0060 is connection; the client secret is never returned.",
+            "example": ""
+          },
+          "oauth_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "OAuth scopes requested from each user. Set only when \u0060credentialRefSource\u0060 is connection.",
+            "example": []
+          },
+          "oauth_authorization_ttl_seconds": {
+            "type": "string",
+            "description": "How long a user\u0027s authorization is reused before re-consent.",
+            "example": "0",
+            "x-client-original-format": "uint64"
+          },
+          "network": {
+            "$ref": "#/components/schemas/McpServerNetwork"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/McpServerScope"
+          },
+          "credential_id": {
+            "type": "string",
+            "description": "ID of the provider credential the server uses.",
+            "readOnly": true,
+            "example": ""
+          },
+          "access_mode": {
+            "type": "string",
+            "description": "How callers reach an unauthenticated server: \u0060none\u0060 (per-user connection) or \u0060no_auth\u0060 (no connection needed). Empty for authenticated servers.",
+            "readOnly": true,
+            "example": ""
+          },
+          "discoveries_per_minute": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Per-team, per-vendor cap on discovery operations per minute for this server\u0027s root domain. Zero means the environment default.",
+            "readOnly": true,
+            "example": 0
+          }
+        },
+        "description": "The created or updated MCP server."
       },
       "ResyncMcpServerResponseMcpServer": {
         "type": "object",
@@ -130213,9 +131483,34 @@
           },
           "oauth_authorization_ttl_seconds": {
             "type": "string",
-            "description": "How long a user\u0027s authorization is reused before re-consent. Echoed so a team can read the window without re-registering to discover it.",
+            "description": "How long a user\u0027s authorization is reused before re-consent.",
             "example": "0",
             "x-client-original-format": "uint64"
+          },
+          "network": {
+            "$ref": "#/components/schemas/McpServerNetwork"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/McpServerScope"
+          },
+          "credential_id": {
+            "type": "string",
+            "description": "ID of the provider credential the server uses.",
+            "readOnly": true,
+            "example": ""
+          },
+          "access_mode": {
+            "type": "string",
+            "description": "How callers reach an unauthenticated server: \u0060none\u0060 (per-user connection) or \u0060no_auth\u0060 (no connection needed). Empty for authenticated servers.",
+            "readOnly": true,
+            "example": ""
+          },
+          "discoveries_per_minute": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Per-team, per-vendor cap on discovery operations per minute for this server\u0027s root domain. Zero means the environment default.",
+            "readOnly": true,
+            "example": 0
           }
         },
         "description": "The server, including \u0060syncStatus\u0060 and \u0060syncError\u0060."
@@ -130238,13 +131533,13 @@
           },
           "expires_at": {
             "type": "string",
-            "description": "When the authorization expires. The link can stop working earlier; if the connection becomes expired, create it again for a new link.",
+            "description": "When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom \u0060redirect_url\u0060 credentials) to get a new link.",
             "format": "date-time",
             "nullable": true,
             "example": "2026-07-14T01:00:00Z"
           }
         },
-        "description": "Set when discovery could not run because \u0060user_id\u0060 has no authorized connection to this server yet. It carries the remedy \u2014 send the user to \u0060connect_url\u0060 \u2014 so the caller acts on this response rather than parsing the server\u0027s \u0060syncError\u0060."
+        "description": "Set when discovery could not run because \u0060user_id\u0060 has no authorized connection to this server yet. Send the user to \u0060connect_url\u0060 to complete consent."
       },
       "OutputViewResponseView": {
         "type": "object",
@@ -130415,6 +131710,24 @@
             "type": "string",
             "description": "Actor binding shared by every version of the endpoint; empty means no actor.",
             "example": "alice"
+          },
+          "connection_selection": {
+            "$ref": "#/components/schemas/EndpointVersionConnectionSelection"
+          },
+          "additional_connection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra connection IDs explicitly added alongside the actor\u0027s own connections.",
+            "example": []
+          },
+          "connection_access_contract_version": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Output-only contract version for multi-account selection (0 when unused).",
+            "readOnly": true,
+            "example": 0
           },
           "policy": {
             "$ref": "#/components/schemas/EndpointPolicy"
@@ -130686,6 +131999,13 @@
             "type": "string",
             "description": "DigitalOcean user ID of the user who created the session, when recorded.",
             "example": "2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c"
+          },
+          "mcpUrl": {
+            "type": "string",
+            "description": "MCP URL for connecting to this session.",
+            "readOnly": true,
+            "example": "https://actions.do-ai.run/mcp/session/2b3c9f0e-1a4d-4e5f-8a7b-6c5d4e3f2a1b",
+            "x-client-original-format": "uri"
           }
         },
         "description": "The created session."
@@ -134408,6 +135728,65 @@
         },
         "description": "For harness \u0060crewai\u0060 only. How a turn maps onto the Crew\u0027s kickoff inputs."
       },
+      "SandboxAgentComposed": {
+        "required": [
+          "harness"
+        ],
+        "type": "object",
+        "properties": {
+          "harness": {
+            "type": "string",
+            "description": "The agent to run: \u0060claude-code\u0060, \u0060opencode\u0060, \u0060codex\u0060, \u0060cursor\u0060, \u0060hermes\u0060, \u0060openhands\u0060, \u0060crewai\u0060, \u0060langgraph\u0060 or \u0060codex-agentapi\u0060. \u0060hermes\u0060 and \u0060openhands\u0060 do not pause when idle: pause or delete the sandbox when it is not in use. \u0060openhands\u0060 and \u0060crewai\u0060 are available to enrolled teams only. \u0060crewai\u0060 and \u0060langgraph\u0060 run the code that \u0060framework\u0060 names. \u0060codex-agentapi\u0060 runs its agent loop at OpenAI, so its sandbox cannot be snapshotted, forked or rolled back (\u0060FAILED_PRECONDITION\u0060).",
+            "example": "claude-code"
+          },
+          "model": {
+            "type": "string",
+            "description": "The model the agent uses, as a model id from the inference catalog (for example \u0060anthropic-claude-sonnet-4\u0060). Empty uses the agent\u0027s default.",
+            "example": "anthropic-claude-sonnet-4"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/SandboxAgentPermissionsComposed"
+          },
+          "secrets": {
+            "$ref": "#/components/schemas/SandboxAgentComposedSecrets"
+          },
+          "framework": {
+            "$ref": "#/components/schemas/SandboxAgentFrameworkComposed"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/SandboxAgentInputsComposed"
+          },
+          "runtime_config": {
+            "$ref": "#/components/schemas/SandboxAgentComposedRuntimeConfig"
+          },
+          "openai_session_id": {
+            "type": "string",
+            "description": "For harness \u0060codex-agentapi\u0060 only. The id (\u0060sess_...\u0060) of the OpenAI Agents API session you created for this sandbox.",
+            "example": "sess_01a0ef1ad873793dae6a5dd6239be62a"
+          },
+          "system_prompt": {
+            "type": "string",
+            "description": "Standing instructions given to the agent at session start.",
+            "example": "Prefer small, reviewable changes."
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SandboxAgentSkill"
+            },
+            "description": "Inline skills installed into the agent\u0027s workspace at boot."
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SandboxAgentTool"
+            },
+            "description": "MCP servers and DigitalOcean tool catalogs available to the agent."
+          }
+        },
+        "description": "The managed coding agent running in the sandbox, if it was created with one. Omitted for bare sandboxes. Sensitive fields (\u0060secrets\u0060, \u0060runtime_config\u0060) are never returned.",
+        "readOnly": true
+      },
       "SandboxCreateAgent": {
         "required": [
           "harness"
@@ -135249,6 +136628,20 @@
           }
         }
       },
+      "ConnectionUpdateUpdateMaskOneOf3": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "deletion_protected"
+            ]
+          }
+        }
+      },
       "AppServiceSpecAllOf3Cors": {
         "type": "object",
         "properties": {
@@ -135953,12 +137346,35 @@
               "write:jira-work"
             ]
           },
+          "requested_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Scopes requested for this consent flow, or empty if unrecorded.",
+            "example": [
+              "write:jira-work"
+            ]
+          },
+          "granted_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Scopes granted for this consent flow, or empty if unknown.",
+            "example": [
+              "write:jira-work"
+            ]
+          },
           "granted_at": {
             "type": "string",
             "description": "When the user completed authorization.",
             "format": "date-time",
             "nullable": true,
             "example": "2026-07-14T00:52:10Z"
+          },
+          "scope_coverage": {
+            "$ref": "#/components/schemas/ConnectionOAuthScopeCoverage"
           }
         },
         "description": "Set for \u0060digitalocean_oauth\u0060 and \u0060private_oauth\u0060 connections."
@@ -135971,9 +137387,15 @@
           },
           "team_credential": {
             "$ref": "#/components/schemas/ConnectionCreateCredentialTeamCredential"
+          },
+          "saved_oauth": {
+            "$ref": "#/components/schemas/ConnectionCreateCredentialSavedOAuth"
+          },
+          "none": {
+            "$ref": "#/components/schemas/ConnectionCreateCredentialNoneProperty"
           }
         },
-        "description": "Optional credential to connect through. Omitted uses DigitalOcean\u0027s shared OAuth application."
+        "description": "Optional credential to connect through. Omitted uses DigitalOcean\u0027s shared OAuth application (or a registered OAuth MCP server\u0027s client)."
       },
       "ConnectionCreateNetwork": {
         "type": "object",
@@ -135983,6 +137405,39 @@
           }
         },
         "description": "Optional private network for the connection\u0027s calls. Requires VPC networking to be enabled for your account (403 otherwise)."
+      },
+      "ConnectionParameterSpecChoicesItem": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Value to store in \u0060connection_parameters\u0060.",
+            "example": "https://example.atlassian.net"
+          },
+          "label": {
+            "type": "string",
+            "description": "Display label; equals \u0060value\u0060 when the provider reported no name.",
+            "example": "Example Site"
+          }
+        }
+      },
+      "McpServerNetworkVpc": {
+        "type": "object",
+        "properties": {
+          "vpc_uuid": {
+            "type": "string",
+            "description": "UUID of a VPC owned by your team.",
+            "format": "uuid",
+            "example": "5a4981aa-9653-4bd1-bef5-d6bff52042e4"
+          },
+          "region": {
+            "type": "string",
+            "description": "VPC region, set by DigitalOcean.",
+            "readOnly": true,
+            "example": "nyc3"
+          }
+        },
+        "description": "Route through a VPC."
       },
       "OutputViewAudit": {
         "type": "object",
@@ -136029,6 +137484,17 @@
           },
           "action": {
             "$ref": "#/components/schemas/EndpointPolicyRulesItemAction"
+          },
+          "connectionId": {
+            "type": "string",
+            "description": "Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or \u0060additional_connection_ids\u0060). \u0060tool\u0060 may be \u0060*\u0060 for all tools on that connection\u0027s provider. Requires multiple connections enabled.",
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+          },
+          "connectionProvider": {
+            "type": "string",
+            "description": "Output only. Provider slug (or MCP \u0060serverRef\u0060) of \u0060connectionId\u0060 when \u0060tool\u0060 is \u0060*\u0060.",
+            "readOnly": true,
+            "example": "jira"
           }
         }
       },
@@ -136154,7 +137620,7 @@
           },
           "stale": {
             "type": "boolean",
-            "description": "Means the same as HealthSnapshot.stale, for the history series. The series is refreshed independently, so a fresh snapshot can accompany an older history and vice versa.",
+            "description": "Same meaning as \u0060snapshot.stale\u0060, for the history series. The series is refreshed independently, so a fresh snapshot can accompany an older history and vice versa.",
             "example": false
           },
           "points": {
@@ -138747,6 +140213,31 @@
           }
         }
       },
+      "ConnectionOAuthScopeCoverage": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ConnectionOAuthScopeCoverageStatus"
+          },
+          "missing_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Scopes required by released tools but absent from the grant, sorted.",
+            "example": []
+          },
+          "scope_tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderScope"
+            },
+            "description": "Missing scopes and the released tools requiring each one."
+          }
+        },
+        "description": "Released-tool scope coverage, populated on GET and list responses for active OAuth connections.",
+        "nullable": true
+      },
       "ConnectionCreateCredentialTeamCredential": {
         "type": "object",
         "properties": {
@@ -138757,6 +140248,17 @@
           }
         },
         "description": "Use one of your team\u0027s provider credentials."
+      },
+      "ConnectionCreateCredentialSavedOAuth": {
+        "type": "object",
+        "properties": {
+          "source_connection_id": {
+            "type": "string",
+            "description": "Required. ID of a visible active OAuth connection for the same provider.",
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+          }
+        },
+        "description": "Reuse an existing active OAuth connection for the same provider."
       },
       "ConnectionCreateNetworkVpc": {
         "type": "object",
@@ -142767,6 +144269,12 @@
           "subdomain": "example"
         }
       },
+      "ProviderCredentialResponseScopesProperty": {
+        "type": "object",
+        "description": "Provider-reported scopes from API-key creation or rotation. Null when unavailable, when verification was skipped, or on later reads.",
+        "nullable": true,
+        "example": null
+      },
       "ProviderCredentialUpdateCredentialParameters": {
         "type": "object",
         "description": "Non-secret configuration for API-key providers that declare credential parameters. Validated against the provider\u0027s parameter definitions and used to derive base_url. Rejected for other credential kinds.",
@@ -142782,6 +144290,10 @@
           "site_url": "https://example.atlassian.net"
         }
       },
+      "ConnectionProviderDataProperty": {
+        "type": "object",
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+      },
       "ConnectionApiKeyProperty": {
         "type": "object",
         "description": "Set for \u0060team_api_key\u0060 connections."
@@ -142789,6 +144301,13 @@
       "ConnectionCreateConnectionParametersProperty": {
         "type": "object",
         "description": "Values for the provider\u0027s \u0060connection_parameters\u0060, validated against their specifications.",
+        "example": {
+          "site_url": "https://example.atlassian.net"
+        }
+      },
+      "ConnectionUpdateConnectionParametersProperty": {
+        "type": "object",
+        "description": "Replaces all existing connection parameters and validates them against the provider.",
         "example": {
           "site_url": "https://example.atlassian.net"
         }
@@ -143586,6 +145105,10 @@
           "site_url": "https://example.atlassian.net"
         }
       },
+      "ConnectionResponseConnectionProviderData": {
+        "type": "object",
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+      },
       "ConnectionResponseConnectionApiKey": {
         "type": "object",
         "description": "Set for \u0060team_api_key\u0060 connections."
@@ -143597,6 +145120,10 @@
         "example": {
           "site_url": "https://example.atlassian.net"
         }
+      },
+      "GetConnectionResponseConnectionProviderData": {
+        "type": "object",
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
       },
       "GetConnectionResponseConnectionApiKey": {
         "type": "object",
@@ -143610,7 +145137,27 @@
           "site_url": "https://example.atlassian.net"
         }
       },
+      "DeleteConnectionResponseConnectionProviderData": {
+        "type": "object",
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+      },
       "DeleteConnectionResponseConnectionApiKey": {
+        "type": "object",
+        "description": "Set for \u0060team_api_key\u0060 connections."
+      },
+      "UpdateConnectionResponseConnectionConnectionParameters": {
+        "type": "object",
+        "description": "Non-sensitive provider configuration.",
+        "nullable": true,
+        "example": {
+          "site_url": "https://example.atlassian.net"
+        }
+      },
+      "UpdateConnectionResponseConnectionProviderData": {
+        "type": "object",
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+      },
+      "UpdateConnectionResponseConnectionApiKey": {
         "type": "object",
         "description": "Set for \u0060team_api_key\u0060 connections."
       },
@@ -143649,6 +145196,17 @@
         },
         "description": "The inputs the Crew reads, by name. When set, a turn may carry only these."
       },
+      "SandboxAgentComposedSecrets": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/SandboxAgentSecret"
+        },
+        "description": "Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and \u0060_\u0060, starting with a letter). A name cannot also be in \u0060env_vars\u0060. Values are stored in Secrets Manager and never returned."
+      },
+      "SandboxAgentComposedRuntimeConfig": {
+        "type": "object",
+        "description": "For harness \u0060codex-agentapi\u0060 only. The OpenAI Agents API create-session body (\u0060agent\u0060, \u0060environment\u0060, \u0060input\u0060), stored and passed on unchanged."
+      },
       "SandboxCreateAgentSecrets": {
         "type": "object",
         "additionalProperties": {
@@ -143663,6 +145221,10 @@
       "ConnectionCreateCredentialDigitaloceanOAuthProperty": {
         "type": "object",
         "description": "Use DigitalOcean\u0027s shared OAuth application."
+      },
+      "ConnectionCreateCredentialNoneProperty": {
+        "type": "object",
+        "description": "Use no authentication (for an unauthenticated private MCP server transport)."
       },
       "EndpointPolicyRulesItemMatchProperty": {
         "type": "object",
@@ -144005,10 +145567,11 @@
         "enum": [
           "digitalocean_oauth",
           "private_oauth",
-          "team_api_key"
+          "team_api_key",
+          "none"
         ],
         "type": "string",
-        "description": "\u0060digitalocean_oauth\u0060, \u0060private_oauth\u0060, or \u0060team_api_key\u0060.",
+        "description": "\u0060digitalocean_oauth\u0060, \u0060private_oauth\u0060, \u0060team_api_key\u0060, or \u0060none\u0060.",
         "example": "digitalocean_oauth",
         "x-ms-enum": {
           "name": "ConnectionCredentialKind",
@@ -144025,6 +145588,10 @@
             {
               "value": "team_api_key",
               "name": "TeamApiKey"
+            },
+            {
+              "value": "none",
+              "name": "None"
             }
           ]
         }
@@ -144043,6 +145610,67 @@
             {
               "value": "requires_authorization",
               "name": "RequiresAuthorization"
+            }
+          ]
+        }
+      },
+      "ConnectionParameterSpecInputKind": {
+        "enum": [
+          "string",
+          "https_origin",
+          "enum"
+        ],
+        "type": "string",
+        "description": "How the value is entered: string, \u0060https_origin\u0060, or enum.",
+        "example": "https_origin",
+        "x-ms-enum": {
+          "name": "ConnectionParameterSpecInputKind",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "string",
+              "name": "StringValue"
+            },
+            {
+              "value": "https_origin",
+              "name": "HttpsOrigin"
+            },
+            {
+              "value": "enum",
+              "name": "EnumValue"
+            }
+          ]
+        }
+      },
+      "UpdateConnectionResponseTokenHealth": {
+        "enum": [
+          "active",
+          "inactive",
+          "unknown",
+          "not_checked"
+        ],
+        "type": "string",
+        "description": "Token health after a \u0060status\u0060 check.",
+        "example": "active",
+        "x-ms-enum": {
+          "name": "UpdateConnectionResponseTokenHealth",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "active",
+              "name": "Active"
+            },
+            {
+              "value": "inactive",
+              "name": "Inactive"
+            },
+            {
+              "value": "unknown",
+              "name": "Unknown"
+            },
+            {
+              "value": "not_checked",
+              "name": "NotChecked"
             }
           ]
         }
@@ -144069,10 +145697,11 @@
         "enum": [
           "none",
           "secret",
-          "connection"
+          "connection",
+          "user_api_key"
         ],
         "type": "string",
-        "description": "How requests to the server authenticate: none, secret (a key or token sent in the Authorization header), or connection (each user\u0027s own OAuth authorization).",
+        "description": "How requests to the server authenticate: \u0060none\u0060, \u0060secret\u0060 (key or token in Authorization header), \u0060connection\u0060 (per-user OAuth), or \u0060user_api_key\u0060 (per-user API key on OpenAPI servers).",
         "example": "secret",
         "x-ms-enum": {
           "name": "McpServerCredentialRefSource",
@@ -144089,6 +145718,10 @@
             {
               "value": "connection",
               "name": "Connection"
+            },
+            {
+              "value": "user_api_key",
+              "name": "UserApiKey"
             }
           ]
         }
@@ -144126,6 +145759,30 @@
           ]
         }
       },
+      "McpServerScope": {
+        "enum": [
+          "team",
+          "user"
+        ],
+        "type": "string",
+        "description": "Who can use the server: \u0060team\u0060 or \u0060user\u0060.",
+        "readOnly": true,
+        "example": "user",
+        "x-ms-enum": {
+          "name": "McpServerScope",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "team",
+              "name": "Team"
+            },
+            {
+              "value": "user",
+              "name": "User"
+            }
+          ]
+        }
+      },
       "McpServerCreateCredentialRefSource": {
         "enum": [
           "none",
@@ -144133,7 +145790,7 @@
           "connection"
         ],
         "type": "string",
-        "description": "How requests to the server authenticate: none (the default), secret, or connection. With secret, the value from \u0060credentialRef\u0060 or \u0060api_key\u0060 is sent in the Authorization header, prefixed with \u0022Bearer \u0022 unless it already contains a space.",
+        "description": "How requests to the server authenticate: \u0060none\u0060 (default), \u0060secret\u0060, or \u0060connection\u0060. With \u0060secret\u0060, \u0060credentialRef\u0060 or \u0060api_key\u0060 is sent in the Authorization header (prefixed with \u0060Bearer \u0060 unless it already contains a space).",
         "example": "secret",
         "x-ms-enum": {
           "name": "McpServerCreateCredentialRefSource",
@@ -144150,6 +145807,108 @@
             {
               "value": "connection",
               "name": "Connection"
+            }
+          ]
+        }
+      },
+      "McpServerCreateScope": {
+        "enum": [
+          "team",
+          "user"
+        ],
+        "type": "string",
+        "description": "\u0060team\u0060 (requires team owner role) or \u0060user\u0060. Defaults to \u0060team\u0060 for owners and \u0060user\u0060 for other members.",
+        "example": "user",
+        "x-ms-enum": {
+          "name": "McpServerCreateScope",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "team",
+              "name": "Team"
+            },
+            {
+              "value": "user",
+              "name": "User"
+            }
+          ]
+        }
+      },
+      "McpServerCreateAccessMode": {
+        "enum": [
+          "none",
+          "no_auth"
+        ],
+        "type": "string",
+        "description": "For public servers with \u0060credentialRefSource: none\u0060: \u0060none\u0060 (default; per-user connection) or \u0060no_auth\u0060 (no connection required).",
+        "example": "none",
+        "x-ms-enum": {
+          "name": "McpServerCreateAccessMode",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "none",
+              "name": "None"
+            },
+            {
+              "value": "no_auth",
+              "name": "NoAuth"
+            }
+          ]
+        }
+      },
+      "McpServerOpenApiUpsertCredentialRefSource": {
+        "enum": [
+          "none",
+          "secret",
+          "user_api_key",
+          "connection"
+        ],
+        "type": "string",
+        "description": "How tool calls authenticate: \u0060none\u0060 (default), \u0060secret\u0060, \u0060user_api_key\u0060, or \u0060connection\u0060 (per-user OAuth). Immutable once scoped.",
+        "example": "secret",
+        "x-ms-enum": {
+          "name": "McpServerOpenApiUpsertCredentialRefSource",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "none",
+              "name": "None"
+            },
+            {
+              "value": "secret",
+              "name": "Secret"
+            },
+            {
+              "value": "user_api_key",
+              "name": "UserApiKey"
+            },
+            {
+              "value": "connection",
+              "name": "Connection"
+            }
+          ]
+        }
+      },
+      "McpServerOpenApiUpsertScope": {
+        "enum": [
+          "team",
+          "user"
+        ],
+        "type": "string",
+        "description": "\u0060team\u0060 (owner role required) or \u0060user\u0060. Immutable on update.",
+        "example": "user",
+        "x-ms-enum": {
+          "name": "McpServerOpenApiUpsertScope",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "team",
+              "name": "Team"
+            },
+            {
+              "value": "user",
+              "name": "User"
             }
           ]
         }
@@ -144217,6 +145976,57 @@
         "type": "boolean",
         "description": "Enables caching for every called tool version with a catalog cache policy, including tools that become eligible after session creation. Do not combine with tools.",
         "example": true
+      },
+      "EndpointVersionConnectionSelection": {
+        "enum": [
+          "connectionSelectionUnspecified",
+          "single",
+          "multiple"
+        ],
+        "type": "string",
+        "description": "Account selection mode for this version (\u0060single\u0060 or \u0060multiple\u0060).",
+        "example": "single",
+        "x-ms-enum": {
+          "name": "EndpointVersionConnectionSelection",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "connectionSelectionUnspecified",
+              "name": "ConnectionSelectionUnspecified"
+            },
+            {
+              "value": "single",
+              "name": "Single"
+            },
+            {
+              "value": "multiple",
+              "name": "Multiple"
+            }
+          ]
+        }
+      },
+      "EndpointVersionSpecConnectionSelection": {
+        "enum": [
+          "single",
+          "multiple"
+        ],
+        "type": "string",
+        "description": "Account selection mode: \u0060single\u0060 (default) or \u0060multiple\u0060. Requires \u0060actor_id\u0060 and multiple connections enabled on your account.",
+        "example": "single",
+        "x-ms-enum": {
+          "name": "EndpointVersionSpecConnectionSelection",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "single",
+              "name": "Single"
+            },
+            {
+              "value": "multiple",
+              "name": "Multiple"
+            }
+          ]
+        }
       },
       "SessionPolicyDefaultAction": {
         "enum": [
@@ -144404,34 +146214,6 @@
             {
               "value": "requiredScopesRemoved",
               "name": "RequiredScopesRemoved"
-            }
-          ]
-        }
-      },
-      "ConnectionParameterSpecInputKind": {
-        "enum": [
-          "string",
-          "https_origin",
-          "enum"
-        ],
-        "type": "string",
-        "description": "How the value is entered: string, \u0060https_origin\u0060, or enum.",
-        "example": "https_origin",
-        "x-ms-enum": {
-          "name": "ConnectionParameterSpecInputKind",
-          "modelAsString": false,
-          "values": [
-            {
-              "value": "string",
-              "name": "StringValue"
-            },
-            {
-              "value": "https_origin",
-              "name": "HttpsOrigin"
-            },
-            {
-              "value": "enum",
-              "name": "EnumValue"
             }
           ]
         }
@@ -154282,6 +156064,29 @@
           ]
         }
       },
+      "ConnectionOAuthScopeCoverageStatus": {
+        "enum": [
+          "ready",
+          "needs_reauth"
+        ],
+        "type": "string",
+        "description": "\u0060ready\u0060 or \u0060needs_reauth\u0060. Covered tools remain usable.",
+        "example": "ready",
+        "x-ms-enum": {
+          "name": "ConnectionOAuthScopeCoverageStatus",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "ready",
+              "name": "Ready"
+            },
+            {
+              "value": "needs_reauth",
+              "name": "NeedsReauth"
+            }
+          ]
+        }
+      },
       "SessionToolsReferencesItemKind": {
         "enum": [
           "SESSION_TOOL_REFERENCE_KIND_TOOL",
@@ -154807,6 +156612,22 @@
             {
               "value": "HEALTH_WINDOW_THIRTY_DAYS",
               "name": "HealthWindowThirtyDays"
+            }
+          ]
+        }
+      },
+      "FeaturedSort": {
+        "enum": [
+          "featured"
+        ],
+        "type": "string",
+        "x-ms-enum": {
+          "name": "FeaturedSort",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "featured",
+              "name": "Featured"
             }
           ]
         }
@@ -157443,6 +159264,12 @@
             "type": "string",
             "description": "OAuth clients only. Optional absolute HTTPS redirect URI registered at the provider, with no user information or fragment. Requires custom OAuth redirects to be enabled for the account. Omit to use DigitalOcean\u0027s callback. Cannot be changed after registration.",
             "example": "https://app.example.com/oauth/callback"
+          },
+          "skip_api_key_verification": {
+            "type": "boolean",
+            "description": "API key credentials only. When true, stores the key without running provider key verification. Ignored when the provider has no verification check; rejected for other credential kinds.",
+            "default": false,
+            "example": false
           }
         },
         "required": [
@@ -157541,6 +159368,12 @@
             "type": "string",
             "description": "OAuth clients only. Optional absolute HTTPS redirect URI registered at the provider, with no user information or fragment. Requires custom OAuth redirects to be enabled for the account. Omit to use DigitalOcean\u0027s callback. Cannot be changed after registration.",
             "example": "https://app.example.com/oauth/callback"
+          },
+          "skip_api_key_verification": {
+            "type": "boolean",
+            "description": "API key credentials only. When true, stores the key without running provider key verification. Ignored when the provider has no verification check; rejected for other credential kinds.",
+            "default": false,
+            "example": false
           }
         },
         "required": [
@@ -157655,6 +159488,12 @@
             "type": "string",
             "description": "OAuth clients only. Optional absolute HTTPS redirect URI registered at the provider, with no user information or fragment. Requires custom OAuth redirects to be enabled for the account. Omit to use DigitalOcean\u0027s callback. Cannot be changed after registration.",
             "example": "https://app.example.com/oauth/callback"
+          },
+          "skip_api_key_verification": {
+            "type": "boolean",
+            "description": "API key credentials only. When true, stores the key without running provider key verification. Ignored when the provider has no verification check; rejected for other credential kinds.",
+            "default": false,
+            "example": false
           }
         },
         "required": [
@@ -172558,6 +174397,32 @@
           }
         }
       },
+      "watch_unavailable": {
+        "description": "The directory watch could not be started. Retry.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error2"
+            },
+            "example": {
+              "id": "service_unavailable",
+              "message": "the directory watch was interrupted; retry",
+              "request_id": "4851a473-1621-42ea-b2f9-5071c0ea8414"
+            }
+          }
+        }
+      },
       "scans": {
         "description": "The response will be a JSON object with a key called \u0060scans\u0060. This will be set to an array of objects, each of which will contain the standard attributes associated with a scan.",
         "headers": {
@@ -174042,11 +175907,21 @@
       "connection_status": {
         "name": "status",
         "in": "query",
-        "description": "pending|active|revoked|expired. List results always omit revoked connections, including when this filter is revoked.",
+        "description": "\u0060pending\u0060, \u0060active\u0060, \u0060revoked\u0060, or \u0060expired\u0060. List results always omit revoked connections, including when this filter is \u0060revoked\u0060.",
         "schema": {
           "$ref": "#/components/schemas/ConnectionStatusEnum"
         },
         "example": "active"
+      },
+      "connection_addable_for_actor_id": {
+        "name": "addable_for_actor_id",
+        "in": "query",
+        "description": "When set, returns connections that can be added to an endpoint version\u0027s \u0060additional_connection_ids\u0060 for the named actor.",
+        "schema": {
+          "pattern": "^[A-Za-z0-9._-]{1,64}$",
+          "type": "string"
+        },
+        "example": "alice"
       },
       "connection_sort": {
         "name": "sort",
@@ -174098,6 +175973,16 @@
           "type": "string"
         },
         "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+      },
+      "connection_force": {
+        "name": "force",
+        "in": "query",
+        "description": "Set to true to delete a connection with \u0060deletion_protected: true\u0060.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        },
+        "example": true
       },
       "server_ref": {
         "name": "server_ref",
@@ -174196,6 +176081,16 @@
           "type": "string"
         },
         "example": "alice"
+      },
+      "default_only": {
+        "name": "default_only",
+        "in": "query",
+        "description": "When true, returns only your own default endpoint (the one with \u0060is_default: true\u0060), at most one entry. Combines with other filters.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        },
+        "example": true
       },
       "search_query": {
         "name": "query",
@@ -174501,6 +176396,15 @@
           "default": false
         },
         "example": true
+      },
+      "catalog_sort": {
+        "name": "sort",
+        "in": "query",
+        "description": "Sort order. Omit to sort by display name, or set \u0060featured\u0060 to list featured catalog providers first.",
+        "schema": {
+          "$ref": "#/components/schemas/FeaturedSort"
+        },
+        "example": "featured"
       },
       "search_query_tools_providers_search": {
         "name": "query",
@@ -176974,6 +178878,7 @@
         "name": "path",
         "in": "query",
         "description": "The directory to watch, relative to the workspace or absolute inside it.",
+        "required": true,
         "schema": {
           "type": "string"
         },
@@ -185905,7 +187810,7 @@
     },
     {
       "name": "Sandboxes",
-      "description": "Sandboxes are isolated microVMs that run your code. By sending requests\nto the \u0060/v2/sandboxes\u0060 endpoints, you can create, list, retrieve, pause,\nresume, fork, roll back, and delete sandboxes; optionally create a\nsandbox with a managed coding agent (\u0060agent\u0060 on create) and drive it\nthrough \u0060/agent/runs\u0060, \u0060/agent/approvals/{request_id}\u0060, \u0060/agent/cancel\u0060,\nand \u0060/agent/events\u0060; start,\nlist, signal, write stdin to, and attach to commands inside a sandbox;\nstart exec sessions with streaming output, list and reattach keep-alive\nPTYs, resize, stdin, and kill; upload, download, list, watch, and manage\nfiles; create, list, update, and delete team custom templates and poll\ntheir builds; create, list, retrieve, and delete sandbox snapshots;\ncreate, list, retrieve, and delete persistent workspaces that outlive\nany one sandbox and attach to a sandbox on create; and retrieve HTTPS\npreview URLs for guest ports published on create (\u0060ingress_ports\u0060)."
+      "description": "Sandboxes are isolated microVMs that run your code. By sending requests\nto the \u0060/v2/sandboxes\u0060 endpoints, you can create, list, retrieve, update\n(for example \u0060max_timeout_seconds\u0060), pause, resume, fork, roll back, and\ndelete sandboxes; optionally create a sandbox with a managed coding\nagent (\u0060agent\u0060 on create) and drive it through \u0060/agent/runs\u0060,\n\u0060/agent/approvals/{request_id}\u0060, \u0060/agent/cancel\u0060, and \u0060/agent/events\u0060;\nstart,\nlist, signal, write stdin to, and attach to commands inside a sandbox;\nstart exec sessions with streaming output, list and reattach keep-alive\nPTYs, resize, stdin, and kill; upload, download, list, watch, and manage\nfiles; create, list, update, and delete team custom templates and poll\ntheir builds; create, list, retrieve, and delete sandbox snapshots;\ncreate, list, retrieve, and delete persistent workspaces that outlive\nany one sandbox and attach to a sandbox on create; and retrieve HTTPS\npreview URLs for guest ports published on create (\u0060ingress_ports\u0060)."
     },
     {
       "name": "Security",
@@ -186089,6 +187994,12 @@
           "description": "Calls per minute to all other tools.",
           "example": "600",
           "x-client-original-format": "uint64"
+        },
+        "brightdata_web_tools_requests_per_minute": {
+          "type": "string",
+          "description": "Calls per minute to Bright Data web tools.",
+          "example": "120",
+          "x-client-original-format": "uint64"
         }
       },
       "description": "Per-minute call limits by category."
@@ -186183,7 +188094,7 @@
         },
         "expires_at": {
           "type": "string",
-          "description": "When the authorization expires. The link can stop working earlier; if the connection becomes expired, create it again for a new link.",
+          "description": "When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom \u0060redirect_url\u0060 credentials) to get a new link.",
           "format": "date-time",
           "nullable": true,
           "example": "2026-07-14T01:00:00Z"
@@ -191540,6 +193451,12 @@
         "subdomain": "example"
       }
     },
+    "ProviderCredentialResponseScopes": {
+      "type": "object",
+      "description": "Provider-reported scopes from API-key creation or rotation. Null when unavailable, when verification was skipped, or on later reads.",
+      "nullable": true,
+      "example": null
+    },
     "ConnectionConnectionParameters": {
       "type": "object",
       "description": "Non-sensitive provider configuration.",
@@ -191548,6 +193465,10 @@
         "site_url": "https://example.atlassian.net"
       }
     },
+    "ConnectionProviderData": {
+      "type": "object",
+      "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+    },
     "ConnectionApiKey": {
       "type": "object",
       "description": "Set for \u0060team_api_key\u0060 connections."
@@ -191555,6 +193476,13 @@
     "ConnectionCreateConnectionParameters": {
       "type": "object",
       "description": "Values for the provider\u0027s \u0060connection_parameters\u0060, validated against their specifications.",
+      "example": {
+        "site_url": "https://example.atlassian.net"
+      }
+    },
+    "ConnectionUpdateConnectionParameters": {
+      "type": "object",
+      "description": "Replaces all existing connection parameters and validates them against the provider.",
       "example": {
         "site_url": "https://example.atlassian.net"
       }
@@ -192447,6 +194375,10 @@
     "ConnectionCreateCredentialDigitaloceanOAuth": {
       "type": "object",
       "description": "Use DigitalOcean\u0027s shared OAuth application."
+    },
+    "ConnectionCreateCredentialNone": {
+      "type": "object",
+      "description": "Use no authentication (for an unauthenticated private MCP server transport)."
     },
     "EndpointPolicyRulesItemMatch": {
       "type": "object",

@@ -28,10 +28,14 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("credential_id") is { } nullNodeCredentialId && nullNodeCredentialId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CredentialId = null;
             if (parseNode.GetChildNode("credential_kind") is null) { _explicitNullValueCredentialKind = default!; _explicitNullProperties?.Remove("credential_kind"); }
             else if (parseNode.GetChildNode("credential_kind") is { } nullNodeCredentialKind && nullNodeCredentialKind.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CredentialKind = null;
+            if (parseNode.GetChildNode("deletion_protected") is null) { _explicitNullValueDeletionProtected = default!; _explicitNullProperties?.Remove("deletion_protected"); }
+            else if (parseNode.GetChildNode("deletion_protected") is { } nullNodeDeletionProtected && nullNodeDeletionProtected.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DeletionProtected = null;
             if (parseNode.GetChildNode("granted_at") is null) { _explicitNullValueGrantedAt = default!; _explicitNullProperties?.Remove("granted_at"); }
             else if (parseNode.GetChildNode("granted_at") is { } nullNodeGrantedAt && nullNodeGrantedAt.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) GrantedAt = null;
             if (parseNode.GetChildNode("id") is null) { _explicitNullValueId = default!; _explicitNullProperties?.Remove("id"); }
             else if (parseNode.GetChildNode("id") is { } nullNodeId && nullNodeId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Id = null;
+            if (parseNode.GetChildNode("name") is null) { _explicitNullValueName = default!; _explicitNullProperties?.Remove("name"); }
+            else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
             if (parseNode.GetChildNode("network") is null) { _explicitNullValueNetwork = default!; _explicitNullProperties?.Remove("network"); }
             else if (parseNode.GetChildNode("network") is { } nullNodeNetwork && nullNodeNetwork.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Network = null;
             if (parseNode.GetChildNode("oauth") is null) { _explicitNullValueOauth = default!; _explicitNullProperties?.Remove("oauth"); }
@@ -40,12 +44,18 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("owning_user_id") is { } nullNodeOwningUserId && nullNodeOwningUserId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) OwningUserId = null;
             if (parseNode.GetChildNode("provider") is null) { _explicitNullValueProvider = default!; _explicitNullProperties?.Remove("provider"); }
             else if (parseNode.GetChildNode("provider") is { } nullNodeProvider && nullNodeProvider.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Provider = null;
+            if (parseNode.GetChildNode("provider_data") is null) { _explicitNullValueProviderData = default!; _explicitNullProperties?.Remove("provider_data"); }
+            else if (parseNode.GetChildNode("provider_data") is { } nullNodeProviderData && nullNodeProviderData.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ProviderData = null;
             if (parseNode.GetChildNode("provider_display_name") is null) { _explicitNullValueProviderDisplayName = default!; _explicitNullProperties?.Remove("provider_display_name"); }
             else if (parseNode.GetChildNode("provider_display_name") is { } nullNodeProviderDisplayName && nullNodeProviderDisplayName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ProviderDisplayName = null;
+            if (parseNode.GetChildNode("reusable_by_team") is null) { _explicitNullValueReusableByTeam = default!; _explicitNullProperties?.Remove("reusable_by_team"); }
+            else if (parseNode.GetChildNode("reusable_by_team") is { } nullNodeReusableByTeam && nullNodeReusableByTeam.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ReusableByTeam = null;
             if (parseNode.GetChildNode("revoked_at") is null) { _explicitNullValueRevokedAt = default!; _explicitNullProperties?.Remove("revoked_at"); }
             else if (parseNode.GetChildNode("revoked_at") is { } nullNodeRevokedAt && nullNodeRevokedAt.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RevokedAt = null;
             if (parseNode.GetChildNode("scopes") is null) { _explicitNullValueScopes = default!; _explicitNullProperties?.Remove("scopes"); }
             else if (parseNode.GetChildNode("scopes") is { } nullNodeScopes && nullNodeScopes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Scopes = null;
+            if (parseNode.GetChildNode("source_connection_id") is null) { _explicitNullValueSourceConnectionId = default!; _explicitNullProperties?.Remove("source_connection_id"); }
+            else if (parseNode.GetChildNode("source_connection_id") is { } nullNodeSourceConnectionId && nullNodeSourceConnectionId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) SourceConnectionId = null;
             if (parseNode.GetChildNode("status") is null) { _explicitNullValueStatus = default!; _explicitNullProperties?.Remove("status"); }
             else if (parseNode.GetChildNode("status") is { } nullNodeStatus && nullNodeStatus.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Status = null;
             if (parseNode.GetChildNode("updated_at") is null) { _explicitNullValueUpdatedAt = default!; _explicitNullProperties?.Remove("updated_at"); }
@@ -79,7 +89,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>When the connection was created.</summary>
         public DateTimeOffset? CreatedAt { get => _explicitNullValueCreatedAt; set { _explicitNullValueCreatedAt = value; AdditionalData?.Remove("created_at"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("created_at"); else _explicitNullProperties?.Remove("created_at"); } }
         private DateTimeOffset? _explicitNullValueCreatedAt = default!;
-        /// <summary>Empty for `digitalocean_oauth`; otherwise the ID of the team provider credential the connection uses.</summary>
+        /// <summary>Empty for `digitalocean_oauth` and `none`; otherwise the ID of the team provider credential the connection uses.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? CredentialId { get => _explicitNullValueCredentialId; set { _explicitNullValueCredentialId = value; AdditionalData?.Remove("credential_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credential_id"); else _explicitNullProperties?.Remove("credential_id"); } }
@@ -89,9 +99,12 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string CredentialId { get => _explicitNullValueCredentialId; set { _explicitNullValueCredentialId = value; AdditionalData?.Remove("credential_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credential_id"); else _explicitNullProperties?.Remove("credential_id"); } }
         private string _explicitNullValueCredentialId = default!;
 #endif
-        /// <summary>`digitalocean_oauth`, `private_oauth`, or `team_api_key`.</summary>
+        /// <summary>`digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`.</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCredentialKind? CredentialKind { get => _explicitNullValueCredentialKind; set { _explicitNullValueCredentialKind = value; AdditionalData?.Remove("credential_kind"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credential_kind"); else _explicitNullProperties?.Remove("credential_kind"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCredentialKind? _explicitNullValueCredentialKind = default!;
+        /// <summary>Requires `force=true` to delete this connection. Defaults to false.</summary>
+        public bool? DeletionProtected { get => _explicitNullValueDeletionProtected; set { _explicitNullValueDeletionProtected = value; AdditionalData?.Remove("deletion_protected"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("deletion_protected"); else _explicitNullProperties?.Remove("deletion_protected"); } }
+        private bool? _explicitNullValueDeletionProtected = default!;
         /// <summary>Deprecated: read `oauth.granted_at`.</summary>
         [Obsolete("")]
         public DateTimeOffset? GrantedAt { get => _explicitNullValueGrantedAt; set { _explicitNullValueGrantedAt = value; AdditionalData?.Remove("granted_at"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("granted_at"); else _explicitNullProperties?.Remove("granted_at"); } }
@@ -99,6 +112,18 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Opaque connection ID.</summary>
         public Guid? Id { get => _explicitNullValueId; set { _explicitNullValueId = value; AdditionalData?.Remove("id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("id"); else _explicitNullProperties?.Remove("id"); } }
         private Guid? _explicitNullValueId = default!;
+        /// <summary>True for your oldest active connection for this provider and `user_id` (used when no specific connection is selected). Never true for team-shared connections.</summary>
+        public bool? IsDefault { get; private set; }
+        /// <summary>Editable label, when set. Not a verified upstream account identity.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Name { get => _explicitNullValueName; set { _explicitNullValueName = value; AdditionalData?.Remove("name"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("name"); else _explicitNullProperties?.Remove("name"); } }
+        private string? _explicitNullValueName = default!;
+#nullable restore
+#else
+        public string Name { get => _explicitNullValueName; set { _explicitNullValueName = value; AdditionalData?.Remove("name"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("name"); else _explicitNullProperties?.Remove("name"); } }
+        private string _explicitNullValueName = default!;
+#endif
         /// <summary>Private network the connection&apos;s calls use, when configured.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -139,6 +164,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string Provider { get => _explicitNullValueProvider; set { _explicitNullValueProvider = value; AdditionalData?.Remove("provider"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("provider"); else _explicitNullProperties?.Remove("provider"); } }
         private string _explicitNullValueProvider = default!;
 #endif
+        /// <summary>Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionProviderDataProperty? ProviderData { get => _explicitNullValueProviderData; set { _explicitNullValueProviderData = value; AdditionalData?.Remove("provider_data"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("provider_data"); else _explicitNullProperties?.Remove("provider_data"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionProviderDataProperty? _explicitNullValueProviderData = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionProviderDataProperty ProviderData { get => _explicitNullValueProviderData; set { _explicitNullValueProviderData = value; AdditionalData?.Remove("provider_data"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("provider_data"); else _explicitNullProperties?.Remove("provider_data"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionProviderDataProperty _explicitNullValueProviderData = default!;
+#endif
         /// <summary>Human-readable provider name, for example `Jira`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -149,6 +184,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string ProviderDisplayName { get => _explicitNullValueProviderDisplayName; set { _explicitNullValueProviderDisplayName = value; AdditionalData?.Remove("provider_display_name"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("provider_display_name"); else _explicitNullProperties?.Remove("provider_display_name"); } }
         private string _explicitNullValueProviderDisplayName = default!;
 #endif
+        /// <summary>True when this connection can be used by other users in your team.</summary>
+        public bool? ReusableByTeam { get => _explicitNullValueReusableByTeam; set { _explicitNullValueReusableByTeam = value; AdditionalData?.Remove("reusable_by_team"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("reusable_by_team"); else _explicitNullProperties?.Remove("reusable_by_team"); } }
+        private bool? _explicitNullValueReusableByTeam = default!;
         /// <summary>When the connection was revoked.</summary>
         public DateTimeOffset? RevokedAt { get => _explicitNullValueRevokedAt; set { _explicitNullValueRevokedAt = value; AdditionalData?.Remove("revoked_at"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("revoked_at"); else _explicitNullProperties?.Remove("revoked_at"); } }
         private DateTimeOffset? _explicitNullValueRevokedAt = default!;
@@ -162,6 +200,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public List<string> Scopes { get => _explicitNullValueScopes; set { _explicitNullValueScopes = value; AdditionalData?.Remove("scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("scopes"); else _explicitNullProperties?.Remove("scopes"); } }
         private List<string> _explicitNullValueScopes = default!;
+#endif
+        /// <summary>Saved connection ID this actor reuses, or empty for an independently authorized account.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? SourceConnectionId { get => _explicitNullValueSourceConnectionId; set { _explicitNullValueSourceConnectionId = value; AdditionalData?.Remove("source_connection_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("source_connection_id"); else _explicitNullProperties?.Remove("source_connection_id"); } }
+        private string? _explicitNullValueSourceConnectionId = default!;
+#nullable restore
+#else
+        public string SourceConnectionId { get => _explicitNullValueSourceConnectionId; set { _explicitNullValueSourceConnectionId = value; AdditionalData?.Remove("source_connection_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("source_connection_id"); else _explicitNullProperties?.Remove("source_connection_id"); } }
+        private string _explicitNullValueSourceConnectionId = default!;
 #endif
         /// <summary>pending, active, revoked, or expired.</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionStatus? Status { get => _explicitNullValueStatus; set { _explicitNullValueStatus = value; AdditionalData?.Remove("status"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("status"); else _explicitNullProperties?.Remove("status"); } }
@@ -202,22 +250,28 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(17)
+            return new Dictionary<string, Action<IParseNode>>(23)
             {
                 { "api_key", n => { ApiKey = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionApiKeyProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionApiKeyProperty.CreateFromDiscriminatorValue); } },
                 { "connection_parameters", n => { ConnectionParameters = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionConnectionParametersProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionConnectionParametersProperty.CreateFromDiscriminatorValue); } },
                 { "created_at", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "credential_id", n => { CredentialId = n.GetStringValue(); } },
                 { "credential_kind", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCredentialKind>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueCredentialKind = default; _explicitNullProperties?.Remove("credential_kind"); AdditionalData["credential_kind"] = unknown; } else { CredentialKind = parsed; AdditionalData.Remove("credential_kind"); } } },
+                { "deletion_protected", n => { DeletionProtected = n.GetBoolValue(); } },
                 { "granted_at", n => { GrantedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetGuidValue(); } },
+                { "is_default", n => { IsDefault = n.GetBoolValue(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
                 { "network", n => { Network = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionNetworkComposed>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionNetworkComposed.CreateFromDiscriminatorValue); } },
                 { "oauth", n => { Oauth = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuth>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuth.CreateFromDiscriminatorValue); } },
                 { "owning_user_id", n => { OwningUserId = n.GetStringValue(); } },
                 { "provider", n => { Provider = n.GetStringValue(); } },
+                { "provider_data", n => { ProviderData = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionProviderDataProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionProviderDataProperty.CreateFromDiscriminatorValue); } },
                 { "provider_display_name", n => { ProviderDisplayName = n.GetStringValue(); } },
+                { "reusable_by_team", n => { ReusableByTeam = n.GetBoolValue(); } },
                 { "revoked_at", n => { RevokedAt = n.GetDateTimeOffsetValue(); } },
                 { "scopes", n => { Scopes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "source_connection_id", n => { SourceConnectionId = n.GetStringValue(); } },
                 { "status", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionStatus>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueStatus = default; _explicitNullProperties?.Remove("status"); AdditionalData["status"] = unknown; } else { Status = parsed; AdditionalData.Remove("status"); } } },
                 { "updated_at", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
                 { "user_id", n => { UserId = n.GetStringValue(); } },
@@ -235,15 +289,20 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteDateTimeOffsetValue("created_at", CreatedAt);
             writer.WriteStringValue("credential_id", CredentialId);
             writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionCredentialKind>("credential_kind", CredentialKind);
+            writer.WriteBoolValue("deletion_protected", DeletionProtected);
             writer.WriteDateTimeOffsetValue("granted_at", GrantedAt);
             writer.WriteGuidValue("id", Id);
+            writer.WriteStringValue("name", Name);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionNetworkComposed>("network", Network);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuth>("oauth", Oauth);
             writer.WriteStringValue("owning_user_id", OwningUserId);
             writer.WriteStringValue("provider", Provider);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionProviderDataProperty>("provider_data", ProviderData);
             writer.WriteStringValue("provider_display_name", ProviderDisplayName);
+            writer.WriteBoolValue("reusable_by_team", ReusableByTeam);
             writer.WriteDateTimeOffsetValue("revoked_at", RevokedAt);
             writer.WriteCollectionOfPrimitiveValues<string>("scopes", Scopes);
+            writer.WriteStringValue("source_connection_id", SourceConnectionId);
             writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionStatus>("status", Status);
             writer.WriteDateTimeOffsetValue("updated_at", UpdatedAt);
             writer.WriteStringValue("user_id", UserId);

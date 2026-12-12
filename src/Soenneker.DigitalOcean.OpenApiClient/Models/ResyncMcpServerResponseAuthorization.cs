@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
     /// <summary>
-    /// Set when discovery could not run because `user_id` has no authorized connection to this server yet. It carries the remedy — send the user to `connect_url` — so the caller acts on this response rather than parsing the server&apos;s `syncError`.
+    /// Set when discovery could not run because `user_id` has no authorized connection to this server yet. Send the user to `connect_url` to complete consent.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ResyncMcpServerResponseAuthorization : IAdditionalDataHolder, IParsable
@@ -40,7 +40,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string ConnectUrl { get => _explicitNullValueConnectUrl; set { _explicitNullValueConnectUrl = value; AdditionalData?.Remove("connect_url"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("connect_url"); else _explicitNullProperties?.Remove("connect_url"); } }
         private string _explicitNullValueConnectUrl = default!;
 #endif
-        /// <summary>When the authorization expires. The link can stop working earlier; if the connection becomes expired, create it again for a new link.</summary>
+        /// <summary>When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom `redirect_url` credentials) to get a new link.</summary>
         public DateTimeOffset? ExpiresAt { get => _explicitNullValueExpiresAt; set { _explicitNullValueExpiresAt = value; AdditionalData?.Remove("expires_at"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("expires_at"); else _explicitNullProperties?.Remove("expires_at"); } }
         private DateTimeOffset? _explicitNullValueExpiresAt = default!;
         /// <summary>Currently always `requires_authorization`.</summary>

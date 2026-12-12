@@ -40,7 +40,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string ConnectUrl { get => _explicitNullValueConnectUrl; set { _explicitNullValueConnectUrl = value; AdditionalData?.Remove("connect_url"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("connect_url"); else _explicitNullProperties?.Remove("connect_url"); } }
         private string _explicitNullValueConnectUrl = default!;
 #endif
-        /// <summary>When the authorization expires. The link can stop working earlier; if the connection becomes expired, create it again for a new link.</summary>
+        /// <summary>When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom `redirect_url` credentials) to get a new link.</summary>
         public DateTimeOffset? ExpiresAt { get => _explicitNullValueExpiresAt; set { _explicitNullValueExpiresAt = value; AdditionalData?.Remove("expires_at"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("expires_at"); else _explicitNullProperties?.Remove("expires_at"); } }
         private DateTimeOffset? _explicitNullValueExpiresAt = default!;
         /// <summary>Currently always `requires_authorization`.</summary>

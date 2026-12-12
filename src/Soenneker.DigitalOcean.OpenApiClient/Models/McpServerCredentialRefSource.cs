@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
-    /// <summary>How requests to the server authenticate: none, secret (a key or token sent in the Authorization header), or connection (each user&apos;s own OAuth authorization).</summary>
+    /// <summary>How requests to the server authenticate: `none`, `secret` (key or token in Authorization header), `connection` (per-user OAuth), or `user_api_key` (per-user API key on OpenAPI servers).</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum McpServerCredentialRefSource
     {
@@ -18,6 +18,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         [EnumMember(Value = "connection")]
         #pragma warning disable CS1591
         Connection,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "user_api_key")]
+        #pragma warning disable CS1591
+        UserApiKey,
         #pragma warning restore CS1591
     }
 }

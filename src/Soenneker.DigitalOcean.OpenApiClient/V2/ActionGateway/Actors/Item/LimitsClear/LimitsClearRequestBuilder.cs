@@ -34,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Actors.Item.Limi
         {
         }
         /// <summary>
-        /// Removes the actor&apos;s overrides for the listed categories, which then follow your team&apos;s limits again. Clearing a category without an override succeeds.
+        /// Removes overrides for the listed categories so they fall back to your team&apos;s limits. Clearing a category without an override succeeds. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.ActorLimitsDelete200Response"/></returns>
         /// <param name="body">Removes an actor&apos;s overrides.</param>
@@ -69,7 +69,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Actors.Item.Limi
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.ActorLimitsDelete200Response>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.ActorLimitsDelete200Response.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Removes the actor&apos;s overrides for the listed categories, which then follow your team&apos;s limits again. Clearing a category without an override succeeds.
+        /// Removes overrides for the listed categories so they fall back to your team&apos;s limits. Clearing a category without an override succeeds. Returns 404 if the actor has no visible sessions, connections, or existing limit overrides.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Removes an actor&apos;s overrides.</param>

@@ -18,6 +18,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         public virtual void CaptureExplicitNulls(global::Microsoft.Kiota.Abstractions.Serialization.IParseNode parseNode)
         {
+            if (parseNode.GetChildNode("brightdata_web_tools_requests_per_minute") is null) { _explicitNullValueBrightdataWebToolsRequestsPerMinute = default!; _explicitNullProperties?.Remove("brightdata_web_tools_requests_per_minute"); }
+            else if (parseNode.GetChildNode("brightdata_web_tools_requests_per_minute") is { } nullNodeBrightdataWebToolsRequestsPerMinute && nullNodeBrightdataWebToolsRequestsPerMinute.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) BrightdataWebToolsRequestsPerMinute = null;
             if (parseNode.GetChildNode("native_tool_calls_requests_per_minute") is null) { _explicitNullValueNativeToolCallsRequestsPerMinute = default!; _explicitNullProperties?.Remove("native_tool_calls_requests_per_minute"); }
             else if (parseNode.GetChildNode("native_tool_calls_requests_per_minute") is { } nullNodeNativeToolCallsRequestsPerMinute && nullNodeNativeToolCallsRequestsPerMinute.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) NativeToolCallsRequestsPerMinute = null;
             if (parseNode.GetChildNode("non_native_tool_calls_requests_per_minute") is null) { _explicitNullValueNonNativeToolCallsRequestsPerMinute = default!; _explicitNullProperties?.Remove("non_native_tool_calls_requests_per_minute"); }
@@ -30,6 +32,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>Calls per minute to Bright Data web tools.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? BrightdataWebToolsRequestsPerMinute { get => _explicitNullValueBrightdataWebToolsRequestsPerMinute; set { _explicitNullValueBrightdataWebToolsRequestsPerMinute = value; AdditionalData?.Remove("brightdata_web_tools_requests_per_minute"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("brightdata_web_tools_requests_per_minute"); else _explicitNullProperties?.Remove("brightdata_web_tools_requests_per_minute"); } }
+        private string? _explicitNullValueBrightdataWebToolsRequestsPerMinute = default!;
+#nullable restore
+#else
+        public string BrightdataWebToolsRequestsPerMinute { get => _explicitNullValueBrightdataWebToolsRequestsPerMinute; set { _explicitNullValueBrightdataWebToolsRequestsPerMinute = value; AdditionalData?.Remove("brightdata_web_tools_requests_per_minute"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("brightdata_web_tools_requests_per_minute"); else _explicitNullProperties?.Remove("brightdata_web_tools_requests_per_minute"); } }
+        private string _explicitNullValueBrightdataWebToolsRequestsPerMinute = default!;
+#endif
         /// <summary>Calls per minute to DigitalOcean tools.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -93,8 +105,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(4)
+            return new Dictionary<string, Action<IParseNode>>(5)
             {
+                { "brightdata_web_tools_requests_per_minute", n => { BrightdataWebToolsRequestsPerMinute = n.GetStringValue(); } },
                 { "native_tool_calls_requests_per_minute", n => { NativeToolCallsRequestsPerMinute = n.GetStringValue(); } },
                 { "non_native_tool_calls_requests_per_minute", n => { NonNativeToolCallsRequestsPerMinute = n.GetStringValue(); } },
                 { "web_fetch_requests_per_minute", n => { WebFetchRequestsPerMinute = n.GetStringValue(); } },
@@ -108,6 +121,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteStringValue("brightdata_web_tools_requests_per_minute", BrightdataWebToolsRequestsPerMinute);
             writer.WriteStringValue("native_tool_calls_requests_per_minute", NativeToolCallsRequestsPerMinute);
             writer.WriteStringValue("non_native_tool_calls_requests_per_minute", NonNativeToolCallsRequestsPerMinute);
             writer.WriteStringValue("web_fetch_requests_per_minute", WebFetchRequestsPerMinute);

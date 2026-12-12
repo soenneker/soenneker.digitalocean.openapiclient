@@ -20,6 +20,12 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if (parseNode.GetChildNode("granted_at") is null) { _explicitNullValueGrantedAt = default!; _explicitNullProperties?.Remove("granted_at"); }
             else if (parseNode.GetChildNode("granted_at") is { } nullNodeGrantedAt && nullNodeGrantedAt.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) GrantedAt = null;
+            if (parseNode.GetChildNode("granted_scopes") is null) { _explicitNullValueGrantedScopes = default!; _explicitNullProperties?.Remove("granted_scopes"); }
+            else if (parseNode.GetChildNode("granted_scopes") is { } nullNodeGrantedScopes && nullNodeGrantedScopes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) GrantedScopes = null;
+            if (parseNode.GetChildNode("requested_scopes") is null) { _explicitNullValueRequestedScopes = default!; _explicitNullProperties?.Remove("requested_scopes"); }
+            else if (parseNode.GetChildNode("requested_scopes") is { } nullNodeRequestedScopes && nullNodeRequestedScopes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RequestedScopes = null;
+            if (parseNode.GetChildNode("scope_coverage") is null) { _explicitNullValueScopeCoverage = default!; _explicitNullProperties?.Remove("scope_coverage"); }
+            else if (parseNode.GetChildNode("scope_coverage") is { } nullNodeScopeCoverage && nullNodeScopeCoverage.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ScopeCoverage = null;
             if (parseNode.GetChildNode("scopes") is null) { _explicitNullValueScopes = default!; _explicitNullProperties?.Remove("scopes"); }
             else if (parseNode.GetChildNode("scopes") is { } nullNodeScopes && nullNodeScopes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Scopes = null;
         }
@@ -29,6 +35,36 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>When the user completed authorization.</summary>
         public DateTimeOffset? GrantedAt { get => _explicitNullValueGrantedAt; set { _explicitNullValueGrantedAt = value; AdditionalData?.Remove("granted_at"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("granted_at"); else _explicitNullProperties?.Remove("granted_at"); } }
         private DateTimeOffset? _explicitNullValueGrantedAt = default!;
+        /// <summary>Scopes granted for this consent flow, or empty if unknown.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? GrantedScopes { get => _explicitNullValueGrantedScopes; set { _explicitNullValueGrantedScopes = value; AdditionalData?.Remove("granted_scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("granted_scopes"); else _explicitNullProperties?.Remove("granted_scopes"); } }
+        private List<string>? _explicitNullValueGrantedScopes = default!;
+#nullable restore
+#else
+        public List<string> GrantedScopes { get => _explicitNullValueGrantedScopes; set { _explicitNullValueGrantedScopes = value; AdditionalData?.Remove("granted_scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("granted_scopes"); else _explicitNullProperties?.Remove("granted_scopes"); } }
+        private List<string> _explicitNullValueGrantedScopes = default!;
+#endif
+        /// <summary>Scopes requested for this consent flow, or empty if unrecorded.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? RequestedScopes { get => _explicitNullValueRequestedScopes; set { _explicitNullValueRequestedScopes = value; AdditionalData?.Remove("requested_scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("requested_scopes"); else _explicitNullProperties?.Remove("requested_scopes"); } }
+        private List<string>? _explicitNullValueRequestedScopes = default!;
+#nullable restore
+#else
+        public List<string> RequestedScopes { get => _explicitNullValueRequestedScopes; set { _explicitNullValueRequestedScopes = value; AdditionalData?.Remove("requested_scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("requested_scopes"); else _explicitNullProperties?.Remove("requested_scopes"); } }
+        private List<string> _explicitNullValueRequestedScopes = default!;
+#endif
+        /// <summary>Released-tool scope coverage, populated on GET and list responses for active OAuth connections.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuthScopeCoverage? ScopeCoverage { get => _explicitNullValueScopeCoverage; set { _explicitNullValueScopeCoverage = value; AdditionalData?.Remove("scope_coverage"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("scope_coverage"); else _explicitNullProperties?.Remove("scope_coverage"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuthScopeCoverage? _explicitNullValueScopeCoverage = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuthScopeCoverage ScopeCoverage { get => _explicitNullValueScopeCoverage; set { _explicitNullValueScopeCoverage = value; AdditionalData?.Remove("scope_coverage"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("scope_coverage"); else _explicitNullProperties?.Remove("scope_coverage"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuthScopeCoverage _explicitNullValueScopeCoverage = default!;
+#endif
         /// <summary>Provider scopes granted, or requested while pending.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -62,9 +98,12 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>
+            return new Dictionary<string, Action<IParseNode>>(5)
             {
                 { "granted_at", n => { GrantedAt = n.GetDateTimeOffsetValue(); } },
+                { "granted_scopes", n => { GrantedScopes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "requested_scopes", n => { RequestedScopes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "scope_coverage", n => { ScopeCoverage = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuthScopeCoverage>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuthScopeCoverage.CreateFromDiscriminatorValue); } },
                 { "scopes", n => { Scopes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
             };
         }
@@ -76,6 +115,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("granted_at", GrantedAt);
+            writer.WriteCollectionOfPrimitiveValues<string>("granted_scopes", GrantedScopes);
+            writer.WriteCollectionOfPrimitiveValues<string>("requested_scopes", RequestedScopes);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionOAuthScopeCoverage>("scope_coverage", ScopeCoverage);
             writer.WriteCollectionOfPrimitiveValues<string>("scopes", Scopes);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);

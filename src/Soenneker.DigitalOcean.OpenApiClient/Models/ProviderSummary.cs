@@ -22,22 +22,32 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("auth_type") is { } nullNodeAuthType && nullNodeAuthType.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AuthType = null;
             if (parseNode.GetChildNode("auth_types") is null) { _explicitNullValueAuthTypes = default!; _explicitNullProperties?.Remove("auth_types"); }
             else if (parseNode.GetChildNode("auth_types") is { } nullNodeAuthTypes && nullNodeAuthTypes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) AuthTypes = null;
+            if (parseNode.GetChildNode("base_url_regions") is null) { _explicitNullValueBaseUrlRegions = default!; _explicitNullProperties?.Remove("base_url_regions"); }
+            else if (parseNode.GetChildNode("base_url_regions") is { } nullNodeBaseUrlRegions && nullNodeBaseUrlRegions.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) BaseUrlRegions = null;
             if (parseNode.GetChildNode("connection_parameters") is null) { _explicitNullValueConnectionParameters = default!; _explicitNullProperties?.Remove("connection_parameters"); }
             else if (parseNode.GetChildNode("connection_parameters") is { } nullNodeConnectionParameters && nullNodeConnectionParameters.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ConnectionParameters = null;
             if (parseNode.GetChildNode("credential_parameters") is null) { _explicitNullValueCredentialParameters = default!; _explicitNullProperties?.Remove("credential_parameters"); }
             else if (parseNode.GetChildNode("credential_parameters") is { } nullNodeCredentialParameters && nullNodeCredentialParameters.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CredentialParameters = null;
+            if (parseNode.GetChildNode("default_scopes") is null) { _explicitNullValueDefaultScopes = default!; _explicitNullProperties?.Remove("default_scopes"); }
+            else if (parseNode.GetChildNode("default_scopes") is { } nullNodeDefaultScopes && nullNodeDefaultScopes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DefaultScopes = null;
             if (parseNode.GetChildNode("description") is null) { _explicitNullValueDescription = default!; _explicitNullProperties?.Remove("description"); }
             else if (parseNode.GetChildNode("description") is { } nullNodeDescription && nullNodeDescription.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Description = null;
             if (parseNode.GetChildNode("display_name") is null) { _explicitNullValueDisplayName = default!; _explicitNullProperties?.Remove("display_name"); }
             else if (parseNode.GetChildNode("display_name") is { } nullNodeDisplayName && nullNodeDisplayName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DisplayName = null;
             if (parseNode.GetChildNode("name") is null) { _explicitNullValueName = default!; _explicitNullProperties?.Remove("name"); }
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
+            if (parseNode.GetChildNode("oauth_client_setup_steps") is null) { _explicitNullValueOauthClientSetupSteps = default!; _explicitNullProperties?.Remove("oauth_client_setup_steps"); }
+            else if (parseNode.GetChildNode("oauth_client_setup_steps") is { } nullNodeOauthClientSetupSteps && nullNodeOauthClientSetupSteps.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) OauthClientSetupSteps = null;
             if (parseNode.GetChildNode("oauth_client_setup_url") is null) { _explicitNullValueOauthClientSetupUrl = default!; _explicitNullProperties?.Remove("oauth_client_setup_url"); }
             else if (parseNode.GetChildNode("oauth_client_setup_url") is { } nullNodeOauthClientSetupUrl && nullNodeOauthClientSetupUrl.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) OauthClientSetupUrl = null;
             if (parseNode.GetChildNode("oauth_redirect_url") is null) { _explicitNullValueOauthRedirectUrl = default!; _explicitNullProperties?.Remove("oauth_redirect_url"); }
             else if (parseNode.GetChildNode("oauth_redirect_url") is { } nullNodeOauthRedirectUrl && nullNodeOauthRedirectUrl.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) OauthRedirectUrl = null;
             if (parseNode.GetChildNode("scopes") is null) { _explicitNullValueScopes = default!; _explicitNullProperties?.Remove("scopes"); }
             else if (parseNode.GetChildNode("scopes") is { } nullNodeScopes && nullNodeScopes.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Scopes = null;
+            if (parseNode.GetChildNode("scope_tools") is null) { _explicitNullValueScopeTools = default!; _explicitNullProperties?.Remove("scope_tools"); }
+            else if (parseNode.GetChildNode("scope_tools") is { } nullNodeScopeTools && nullNodeScopeTools.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ScopeTools = null;
+            if (parseNode.GetChildNode("vpc_connections") is null) { _explicitNullValueVpcConnections = default!; _explicitNullProperties?.Remove("vpc_connections"); }
+            else if (parseNode.GetChildNode("vpc_connections") is { } nullNodeVpcConnections && nullNodeVpcConnections.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) VpcConnections = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -63,6 +73,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public List<string> AuthTypes { get => _explicitNullValueAuthTypes; set { _explicitNullValueAuthTypes = value; AdditionalData?.Remove("auth_types"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("auth_types"); else _explicitNullProperties?.Remove("auth_types"); } }
         private List<string> _explicitNullValueAuthTypes = default!;
 #endif
+        /// <summary>Regions the provider hosts teams in. Empty unless the provider declares regions.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderBaseUrlRegion>? BaseUrlRegions { get => _explicitNullValueBaseUrlRegions; set { _explicitNullValueBaseUrlRegions = value; AdditionalData?.Remove("base_url_regions"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("base_url_regions"); else _explicitNullProperties?.Remove("base_url_regions"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderBaseUrlRegion>? _explicitNullValueBaseUrlRegions = default!;
+#nullable restore
+#else
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderBaseUrlRegion> BaseUrlRegions { get => _explicitNullValueBaseUrlRegions; set { _explicitNullValueBaseUrlRegions = value; AdditionalData?.Remove("base_url_regions"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("base_url_regions"); else _explicitNullProperties?.Remove("base_url_regions"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderBaseUrlRegion> _explicitNullValueBaseUrlRegions = default!;
+#endif
         /// <summary>Non-sensitive values collected when creating a connection. Set only when `auth_types` contains `oauth` or `user_oauth_app`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -82,6 +102,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec> CredentialParameters { get => _explicitNullValueCredentialParameters; set { _explicitNullValueCredentialParameters = value; AdditionalData?.Remove("credential_parameters"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credential_parameters"); else _explicitNullProperties?.Remove("credential_parameters"); } }
         private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec> _explicitNullValueCredentialParameters = default!;
+#endif
+        /// <summary>Scopes requested when a new OAuth connection omits `scopes`. Empty means the provider uses all `scopes` by default.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? DefaultScopes { get => _explicitNullValueDefaultScopes; set { _explicitNullValueDefaultScopes = value; AdditionalData?.Remove("default_scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("default_scopes"); else _explicitNullProperties?.Remove("default_scopes"); } }
+        private List<string>? _explicitNullValueDefaultScopes = default!;
+#nullable restore
+#else
+        public List<string> DefaultScopes { get => _explicitNullValueDefaultScopes; set { _explicitNullValueDefaultScopes = value; AdditionalData?.Remove("default_scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("default_scopes"); else _explicitNullProperties?.Remove("default_scopes"); } }
+        private List<string> _explicitNullValueDefaultScopes = default!;
 #endif
         /// <summary>Provider description.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -113,6 +143,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string Name { get => _explicitNullValueName; set { _explicitNullValueName = value; AdditionalData?.Remove("name"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("name"); else _explicitNullProperties?.Remove("name"); } }
         private string _explicitNullValueName = default!;
 #endif
+        /// <summary>Ordered plain-text steps for configuring this provider&apos;s OAuth client. Render as plain text, never HTML.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? OauthClientSetupSteps { get => _explicitNullValueOauthClientSetupSteps; set { _explicitNullValueOauthClientSetupSteps = value; AdditionalData?.Remove("oauth_client_setup_steps"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("oauth_client_setup_steps"); else _explicitNullProperties?.Remove("oauth_client_setup_steps"); } }
+        private List<string>? _explicitNullValueOauthClientSetupSteps = default!;
+#nullable restore
+#else
+        public List<string> OauthClientSetupSteps { get => _explicitNullValueOauthClientSetupSteps; set { _explicitNullValueOauthClientSetupSteps = value; AdditionalData?.Remove("oauth_client_setup_steps"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("oauth_client_setup_steps"); else _explicitNullProperties?.Remove("oauth_client_setup_steps"); } }
+        private List<string> _explicitNullValueOauthClientSetupSteps = default!;
+#endif
         /// <summary>HTTPS page at the provider where a team creates that OAuth client, such as its developer console or setup guide. Empty unless `auth_types` contains `user_oauth_app` and the provider declares one.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -143,6 +183,19 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public List<string> Scopes { get => _explicitNullValueScopes; set { _explicitNullValueScopes = value; AdditionalData?.Remove("scopes"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("scopes"); else _explicitNullProperties?.Remove("scopes"); } }
         private List<string> _explicitNullValueScopes = default!;
 #endif
+        /// <summary>Tools requiring each scope, in the same order as `scopes`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderScope>? ScopeTools { get => _explicitNullValueScopeTools; set { _explicitNullValueScopeTools = value; AdditionalData?.Remove("scope_tools"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("scope_tools"); else _explicitNullProperties?.Remove("scope_tools"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderScope>? _explicitNullValueScopeTools = default!;
+#nullable restore
+#else
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderScope> ScopeTools { get => _explicitNullValueScopeTools; set { _explicitNullValueScopeTools = value; AdditionalData?.Remove("scope_tools"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("scope_tools"); else _explicitNullProperties?.Remove("scope_tools"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderScope> _explicitNullValueScopeTools = default!;
+#endif
+        /// <summary>True when the provider accepts a connection-scoped VPC destination.</summary>
+        public bool? VpcConnections { get => _explicitNullValueVpcConnections; set { _explicitNullValueVpcConnections = value; AdditionalData?.Remove("vpc_connections"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("vpc_connections"); else _explicitNullProperties?.Remove("vpc_connections"); } }
+        private bool? _explicitNullValueVpcConnections = default!;
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderSummary"/> and sets the default values.
         /// </summary>
@@ -166,18 +219,23 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(10)
+            return new Dictionary<string, Action<IParseNode>>(15)
             {
                 { "auth_type", n => { AuthType = n.GetStringValue(); } },
                 { "auth_types", n => { AuthTypes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "base_url_regions", n => { BaseUrlRegions = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderBaseUrlRegion>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderBaseUrlRegion.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "connection_parameters", n => { ConnectionParameters = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "credential_parameters", n => { CredentialParameters = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "default_scopes", n => { DefaultScopes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "display_name", n => { DisplayName = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
+                { "oauth_client_setup_steps", n => { OauthClientSetupSteps = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "oauth_client_setup_url", n => { OauthClientSetupUrl = n.GetStringValue(); } },
                 { "oauth_redirect_url", n => { OauthRedirectUrl = n.GetStringValue(); } },
+                { "scope_tools", n => { ScopeTools = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderScope>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderScope.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "scopes", n => { Scopes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "vpc_connections", n => { VpcConnections = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -189,14 +247,19 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("auth_type", AuthType);
             writer.WriteCollectionOfPrimitiveValues<string>("auth_types", AuthTypes);
+            writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderBaseUrlRegion>("base_url_regions", BaseUrlRegions);
             writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec>("connection_parameters", ConnectionParameters);
             writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionParameterSpec>("credential_parameters", CredentialParameters);
+            writer.WriteCollectionOfPrimitiveValues<string>("default_scopes", DefaultScopes);
             writer.WriteStringValue("description", Description);
             writer.WriteStringValue("display_name", DisplayName);
             writer.WriteStringValue("name", Name);
+            writer.WriteCollectionOfPrimitiveValues<string>("oauth_client_setup_steps", OauthClientSetupSteps);
             writer.WriteStringValue("oauth_client_setup_url", OauthClientSetupUrl);
             writer.WriteStringValue("oauth_redirect_url", OauthRedirectUrl);
             writer.WriteCollectionOfPrimitiveValues<string>("scopes", Scopes);
+            writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.ProviderScope>("scope_tools", ScopeTools);
+            writer.WriteBoolValue("vpc_connections", VpcConnections);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
     /// <summary>
-    /// Carries the editable fields of a registered server.
+    /// Editable fields of a registered MCP server.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class McpServerUpdate : IAdditionalDataHolder, IParsable
@@ -20,6 +20,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if (parseNode.GetChildNode("description") is null) { _explicitNullValueDescription = default!; _explicitNullProperties?.Remove("description"); }
             else if (parseNode.GetChildNode("description") is { } nullNodeDescription && nullNodeDescription.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Description = null;
+            if (parseNode.GetChildNode("discoveries_per_minute") is null) { _explicitNullValueDiscoveriesPerMinute = default!; _explicitNullProperties?.Remove("discoveries_per_minute"); }
+            else if (parseNode.GetChildNode("discoveries_per_minute") is { } nullNodeDiscoveriesPerMinute && nullNodeDiscoveriesPerMinute.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DiscoveriesPerMinute = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -34,6 +36,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string Description { get => _explicitNullValueDescription; set { _explicitNullValueDescription = value; AdditionalData?.Remove("description"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("description"); else _explicitNullProperties?.Remove("description"); } }
         private string _explicitNullValueDescription = default!;
 #endif
+        /// <summary>Per-vendor discovery rate limit for this server&apos;s root domain. Omit to keep the current value; 0 resets to the environment default.</summary>
+        public int? DiscoveriesPerMinute { get => _explicitNullValueDiscoveriesPerMinute; set { _explicitNullValueDiscoveriesPerMinute = value; AdditionalData?.Remove("discoveries_per_minute"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("discoveries_per_minute"); else _explicitNullProperties?.Remove("discoveries_per_minute"); } }
+        private int? _explicitNullValueDiscoveriesPerMinute = default!;
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.McpServerUpdate"/> and sets the default values.
         /// </summary>
@@ -60,6 +65,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "description", n => { Description = n.GetStringValue(); } },
+                { "discoveries_per_minute", n => { DiscoveriesPerMinute = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -70,6 +76,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("description", Description);
+            writer.WriteIntValue("discoveries_per_minute", DiscoveriesPerMinute);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }
