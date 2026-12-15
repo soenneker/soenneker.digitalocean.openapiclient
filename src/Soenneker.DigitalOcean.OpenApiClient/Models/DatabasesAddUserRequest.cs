@@ -76,7 +76,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>(To be deprecated: use settings.mongo_user_settings.role instead for access controls to MongoDB databases). For MongoDB clusters, set to `true` to create a read-only user.This option is not currently supported for other database engines.           </summary>
         public bool? Readonly { get => _explicitNullValueReadonly; set { _explicitNullValueReadonly = value; AdditionalData?.Remove("readonly"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("readonly"); else _explicitNullProperties?.Remove("readonly"); } }
         private bool? _explicitNullValueReadonly = default!;
-        /// <summary>A string representing the database user&apos;s role. The value will be either&quot;primary&quot; or &quot;normal&quot;.</summary>
+        /// <summary>A string representing the database user&apos;s role. For Valkey clusters, thevalue will be either &quot;default&quot; or &quot;regular&quot;. For all other engines, thevalue will be either &quot;primary&quot; or &quot;normal&quot;.</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseUserRole? Role { get; private set; }
         /// <summary>The settings property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER

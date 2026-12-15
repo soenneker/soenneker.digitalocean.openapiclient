@@ -23,7 +23,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>User settings that can be updated via the Update a Database User endpoint.Supported for PostgreSQL, Kafka, and OpenSearch clusters. For other engines,the request returns a 422. MongoDB user roles and database access(`mongo_user_settings`) cannot be updated after creation; recreate the userto change them.</summary>
+        /// <summary>User settings that can be updated via the Update a Database User endpoint.Supported for PostgreSQL, Kafka, OpenSearch, and Valkey clusters. For otherengines, the request returns a 422. MongoDB user roles and database access(`mongo_user_settings`) cannot be updated after creation; recreate the userto change them.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettingsUpdate? Settings { get => _explicitNullValueSettings; set { _explicitNullValueSettings = value; AdditionalData?.Remove("settings"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("settings"); else _explicitNullProperties?.Remove("settings"); } }

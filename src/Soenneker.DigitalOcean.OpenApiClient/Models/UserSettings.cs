@@ -25,6 +25,14 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("opensearch_acl") is { } nullNodeOpensearchAcl && nullNodeOpensearchAcl.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) OpensearchAcl = null;
             if (parseNode.GetChildNode("pg_allow_replication") is null) { _explicitNullValuePgAllowReplication = default!; _explicitNullProperties?.Remove("pg_allow_replication"); }
             else if (parseNode.GetChildNode("pg_allow_replication") is { } nullNodePgAllowReplication && nullNodePgAllowReplication.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) PgAllowReplication = null;
+            if (parseNode.GetChildNode("valkey_acl_categories") is null) { _explicitNullValueValkeyAclCategories = default!; _explicitNullProperties?.Remove("valkey_acl_categories"); }
+            else if (parseNode.GetChildNode("valkey_acl_categories") is { } nullNodeValkeyAclCategories && nullNodeValkeyAclCategories.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ValkeyAclCategories = null;
+            if (parseNode.GetChildNode("valkey_acl_channels") is null) { _explicitNullValueValkeyAclChannels = default!; _explicitNullProperties?.Remove("valkey_acl_channels"); }
+            else if (parseNode.GetChildNode("valkey_acl_channels") is { } nullNodeValkeyAclChannels && nullNodeValkeyAclChannels.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ValkeyAclChannels = null;
+            if (parseNode.GetChildNode("valkey_acl_commands") is null) { _explicitNullValueValkeyAclCommands = default!; _explicitNullProperties?.Remove("valkey_acl_commands"); }
+            else if (parseNode.GetChildNode("valkey_acl_commands") is { } nullNodeValkeyAclCommands && nullNodeValkeyAclCommands.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ValkeyAclCommands = null;
+            if (parseNode.GetChildNode("valkey_acl_keys") is null) { _explicitNullValueValkeyAclKeys = default!; _explicitNullProperties?.Remove("valkey_acl_keys"); }
+            else if (parseNode.GetChildNode("valkey_acl_keys") is { } nullNodeValkeyAclKeys && nullNodeValkeyAclKeys.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ValkeyAclKeys = null;
         }
 
         /// <summary>ACLs (Access Control Lists) specifying permissions on topics within a Kafka cluster.</summary>
@@ -62,6 +70,46 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>For PostgreSQL clusters, set to `true` to grant the user replicationprivileges. When omitted on create or update, the value defaults to`false` and replication privileges are not granted. This option is notcurrently supported for other database engines.</summary>
         public bool? PgAllowReplication { get => _explicitNullValuePgAllowReplication; set { _explicitNullValuePgAllowReplication = value; AdditionalData?.Remove("pg_allow_replication"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("pg_allow_replication"); else _explicitNullProperties?.Remove("pg_allow_replication"); } }
         private bool? _explicitNullValuePgAllowReplication = default!;
+        /// <summary>For Valkey clusters, command categories granted to the user, written as Valkey ACL rules (for example, `+@read`). This option is not currently supported for other database engines.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? ValkeyAclCategories { get => _explicitNullValueValkeyAclCategories; set { _explicitNullValueValkeyAclCategories = value; AdditionalData?.Remove("valkey_acl_categories"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("valkey_acl_categories"); else _explicitNullProperties?.Remove("valkey_acl_categories"); } }
+        private List<string>? _explicitNullValueValkeyAclCategories = default!;
+#nullable restore
+#else
+        public List<string> ValkeyAclCategories { get => _explicitNullValueValkeyAclCategories; set { _explicitNullValueValkeyAclCategories = value; AdditionalData?.Remove("valkey_acl_categories"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("valkey_acl_categories"); else _explicitNullProperties?.Remove("valkey_acl_categories"); } }
+        private List<string> _explicitNullValueValkeyAclCategories = default!;
+#endif
+        /// <summary>For Valkey clusters, Pub/Sub channel patterns the user can access (for example, `*` or `news:*`). Write patterns without the `&amp;` prefix used in Valkey ACL rules. Defaults to `*` when omitted. This option is not currently supported for other database engines.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? ValkeyAclChannels { get => _explicitNullValueValkeyAclChannels; set { _explicitNullValueValkeyAclChannels = value; AdditionalData?.Remove("valkey_acl_channels"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("valkey_acl_channels"); else _explicitNullProperties?.Remove("valkey_acl_channels"); } }
+        private List<string>? _explicitNullValueValkeyAclChannels = default!;
+#nullable restore
+#else
+        public List<string> ValkeyAclChannels { get => _explicitNullValueValkeyAclChannels; set { _explicitNullValueValkeyAclChannels = value; AdditionalData?.Remove("valkey_acl_channels"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("valkey_acl_channels"); else _explicitNullProperties?.Remove("valkey_acl_channels"); } }
+        private List<string> _explicitNullValueValkeyAclChannels = default!;
+#endif
+        /// <summary>For Valkey clusters, individual commands granted to the user, written as Valkey ACL rules (for example, `+get`). This option is not currently supported for other database engines.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? ValkeyAclCommands { get => _explicitNullValueValkeyAclCommands; set { _explicitNullValueValkeyAclCommands = value; AdditionalData?.Remove("valkey_acl_commands"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("valkey_acl_commands"); else _explicitNullProperties?.Remove("valkey_acl_commands"); } }
+        private List<string>? _explicitNullValueValkeyAclCommands = default!;
+#nullable restore
+#else
+        public List<string> ValkeyAclCommands { get => _explicitNullValueValkeyAclCommands; set { _explicitNullValueValkeyAclCommands = value; AdditionalData?.Remove("valkey_acl_commands"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("valkey_acl_commands"); else _explicitNullProperties?.Remove("valkey_acl_commands"); } }
+        private List<string> _explicitNullValueValkeyAclCommands = default!;
+#endif
+        /// <summary>For Valkey clusters, key patterns the user can access (for example, `cache:*`). Write patterns without the `~` prefix used in Valkey ACL rules; a leading `~` is treated as part of the key name. This option is not currently supported for other database engines.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? ValkeyAclKeys { get => _explicitNullValueValkeyAclKeys; set { _explicitNullValueValkeyAclKeys = value; AdditionalData?.Remove("valkey_acl_keys"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("valkey_acl_keys"); else _explicitNullProperties?.Remove("valkey_acl_keys"); } }
+        private List<string>? _explicitNullValueValkeyAclKeys = default!;
+#nullable restore
+#else
+        public List<string> ValkeyAclKeys { get => _explicitNullValueValkeyAclKeys; set { _explicitNullValueValkeyAclKeys = value; AdditionalData?.Remove("valkey_acl_keys"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("valkey_acl_keys"); else _explicitNullProperties?.Remove("valkey_acl_keys"); } }
+        private List<string> _explicitNullValueValkeyAclKeys = default!;
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettings"/> and sets the default values.
         /// </summary>
@@ -85,12 +133,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(4)
+            return new Dictionary<string, Action<IParseNode>>(8)
             {
                 { "acl", n => { Acl = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettingsAclItem>(global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettingsAclItem.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "mongo_user_settings", n => { MongoUserSettings = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettingsMongoUserSettings>(global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettingsMongoUserSettings.CreateFromDiscriminatorValue); } },
                 { "opensearch_acl", n => { OpensearchAcl = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettingsOpensearchAclItem>(global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettingsOpensearchAclItem.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "pg_allow_replication", n => { PgAllowReplication = n.GetBoolValue(); } },
+                { "valkey_acl_categories", n => { ValkeyAclCategories = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "valkey_acl_channels", n => { ValkeyAclChannels = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "valkey_acl_commands", n => { ValkeyAclCommands = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "valkey_acl_keys", n => { ValkeyAclKeys = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
             };
         }
         /// <summary>
@@ -104,6 +156,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettingsMongoUserSettings>("mongo_user_settings", MongoUserSettings);
             writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.UserSettingsOpensearchAclItem>("opensearch_acl", OpensearchAcl);
             writer.WriteBoolValue("pg_allow_replication", PgAllowReplication);
+            writer.WriteCollectionOfPrimitiveValues<string>("valkey_acl_categories", ValkeyAclCategories);
+            writer.WriteCollectionOfPrimitiveValues<string>("valkey_acl_channels", ValkeyAclChannels);
+            writer.WriteCollectionOfPrimitiveValues<string>("valkey_acl_commands", ValkeyAclCommands);
+            writer.WriteCollectionOfPrimitiveValues<string>("valkey_acl_keys", ValkeyAclKeys);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

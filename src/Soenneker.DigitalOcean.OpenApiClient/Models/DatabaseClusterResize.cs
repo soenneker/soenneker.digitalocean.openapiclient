@@ -40,7 +40,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string Size { get => _explicitNullValueSize; set { _explicitNullValueSize = value; AdditionalData?.Remove("size"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("size"); else _explicitNullProperties?.Remove("size"); } }
         private string _explicitNullValueSize = default!;
 #endif
-        /// <summary>Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the &apos;size&apos; and any previously added additional storage.</summary>
+        /// <summary>Total storage allocated to the cluster, in MiB, including the base amount provided by the &apos;size&apos;. The value must fall within the storage range for the cluster&apos;s plan.</summary>
         public int? StorageSizeMib { get => _explicitNullValueStorageSizeMib; set { _explicitNullValueStorageSizeMib = value; AdditionalData?.Remove("storage_size_mib"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("storage_size_mib"); else _explicitNullProperties?.Remove("storage_size_mib"); } }
         private int? _explicitNullValueStorageSizeMib = default!;
         /// <summary>

@@ -12796,6 +12796,365 @@
         ]
       }
     },
+    "/v2/harness-runtime/sessions/{sessionId}/upgrade": {
+      "post": {
+        "tags": [
+          "Harness Runtime"
+        ],
+        "summary": "StartSessionUpgrade nest-swaps a session to another Agent Config.",
+        "description": "Starts a BYOT nest swap of the session\u0027s live sandbox onto the sandbox template of another Agent Config, then moves the session onto to_config_id on success. The target config must use a different sandbox template than the running session. Flipper-gated (sandbox_workload_swap; fails closed). Requires a READY or DETACHED session. The guest busy check is skipped; the caller owns timing. Poll GET \u2026/upgrades/{upgrade_id} until SUCCEEDED, FAILED, or ROLLED_BACK.",
+        "operationId": "HarnessCreateSessionUpgrade",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "description": "The session UUID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+            },
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSessionUpgradeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Upgrade accepted.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionUpgradeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request (missing to_config_id, same as the session\u0027s current config, or same sandbox template).",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "402": {
+            "description": "The team is blocked by the prepayment gate.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Flipper off for this team, or no access grant.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "409": {
+            "description": "Session is paused or not READY/DETACHED, or another session operation is in progress.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "This session is unavailable; contact support.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "501": {
+            "description": "Workload swap is not supported by this sandbox substrate.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          },
+          "200": {
+            "description": "Upgrade accepted.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionUpgradeResponse"
+                }
+              }
+            },
+            "x-client-success-response-status": "202"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "agent_harness_session:operate"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022to_config_id\u0022:\u0022019fb39c-14d9-7080-933e-b9b90e25acda\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/harness-runtime/sessions/{session_id}/upgrade\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/harness-runtime/sessions/{sessionId}/upgrades/{upgradeId}": {
+      "get": {
+        "tags": [
+          "Harness Runtime"
+        ],
+        "summary": "GetSessionUpgrade returns one nest-swap upgrade by id.",
+        "description": "Returns the harness-side upgrade saga state for a previously started nest swap.",
+        "operationId": "HarnessGetSessionUpgrade",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "description": "The session UUID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+            },
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          {
+            "name": "upgradeId",
+            "in": "path",
+            "description": "The upgrade id returned by StartSessionUpgrade.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "019a1b2c-3d4e-7f80-9abc-def012345678"
+            },
+            "example": "019a1b2c-3d4e-7f80-9abc-def012345678"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The upgrade.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionUpgradeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "description": "Flipper off for this team, or no access grant.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "501": {
+            "description": "Session upgrades are not supported by this deployment.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "agent_harness_session:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/harness-runtime/sessions/{session_id}/upgrades/{upgrade_id}\u0022"
+          }
+        ]
+      }
+    },
     "/v2/harness-runtime/sessions/{sessionId}/hitl/{requestId}": {
       "post": {
         "tags": [
@@ -23361,7 +23720,7 @@
           "Databases"
         ],
         "summary": "Create a New Database Cluster",
-        "description": "To create a database cluster, send a POST request to \u0060/v2/databases\u0060. To see a list  of options for each engine, such as available regions, size slugs, and versions, send a GET request to the \u0060/v2/databases/options\u0060 endpoint. The available sizes for  the \u0060storage_size_mib\u0060 field depends on the cluster\u0027s size. To see a list of available sizes, see [Managed Database Pricing](https://www.digitalocean.com/pricing/managed-databases).\n\nThe create response returns a JSON object with a key called \u0060database\u0060. The value of this is an object that contains the standard attributes associated with a database cluster. The initial value of the database cluster\u0027s \u0060status\u0060 attribute is \u0060creating\u0060. When the cluster is ready to receive traffic, this changes to \u0060online\u0060.\n\nThe embedded \u0060connection\u0060 and \u0060private_connection\u0060 objects contains the information needed to access the database cluster. For multi-node clusters, the \u0060standby_connection\u0060 and \u0060standby_private_connection\u0060 objects contain the information needed to connect to the cluster\u0027s standby node(s).\n\nDigitalOcean managed PostgreSQL and MySQL database clusters take automated daily backups. To create a new database cluster based on a backup of an existing cluster, send a POST request to \u0060/v2/databases\u0060. In addition to the standard database cluster attributes, the JSON body must include a key named \u0060backup_restore\u0060 with the name of the original database cluster and the timestamp of the backup to be restored. Creating a database from a backup is the same as forking a database in the control panel.\n\nPostgreSQL and MySQL Advanced Edition clusters can be provisioned by setting \u0060engine\u0060 to \u0060advanced_pg\u0060 or \u0060advanced_mysql\u0060. Advanced Edition clusters are currently in public preview and target highly available workloads. \u0060advanced_pg\u0060 supports 1-, 2-, and 3-node deployments; \u0060advanced_mysql\u0060 only supports 1- and 3-node deployments. See the [PostgreSQL Advanced Edition](https://docs.digitalocean.com/products/databases/postgresql/how-to/use-advanced-edition-clusters/) and [MySQL Advanced Edition](https://docs.digitalocean.com/products/databases/mysql/how-to/use-advanced-edition-clusters/) documentation for the feature differences vs. Standard Edition and current preview limitations.\n\nNote: Caching cluster creates are no longer supported as of 2025-04-30T00:00:00Z. Backups are also not supported for Caching or Valkey clusters.",
+        "description": "To create a database cluster, send a POST request to \u0060/v2/databases\u0060. To see a list  of options for each engine, such as available regions, size slugs, and versions, send a GET request to the \u0060/v2/databases/options\u0060 endpoint. The available sizes for  the \u0060storage_size_mib\u0060 field depends on the cluster\u0027s size. To see a list of available sizes, see [Managed Database Pricing](https://www.digitalocean.com/pricing/managed-databases).\n\nThe create response returns a JSON object with a key called \u0060database\u0060. The value of this is an object that contains the standard attributes associated with a database cluster. The initial value of the database cluster\u0027s \u0060status\u0060 attribute is \u0060creating\u0060. When the cluster is ready to receive traffic, this changes to \u0060online\u0060.\n\nThe embedded \u0060connection\u0060 and \u0060private_connection\u0060 objects contains the information needed to access the database cluster. For multi-node clusters, the \u0060standby_connection\u0060 and \u0060standby_private_connection\u0060 objects contain the information needed to connect to the cluster\u0027s standby node(s).\n\nDigitalOcean managed PostgreSQL and MySQL database clusters take automated daily backups. To create a new database cluster based on a backup of an existing cluster, send a POST request to \u0060/v2/databases\u0060. In addition to the standard database cluster attributes, the JSON body must include a key named \u0060backup_restore\u0060 with the name of the original database cluster and the timestamp of the backup to be restored. Creating a database from a backup is the same as forking a database in the control panel.\n\nPostgreSQL and MySQL Advanced Edition clusters can be provisioned by setting \u0060engine\u0060 to \u0060advanced_pg\u0060 or \u0060advanced_mysql\u0060. Advanced Edition clusters target highly available workloads. \u0060advanced_pg\u0060 supports 1-, 2-, and 3-node deployments; \u0060advanced_mysql\u0060 only supports 1- and 3-node deployments. See the [PostgreSQL Advanced Edition](https://docs.digitalocean.com/products/databases/postgresql/how-to/use-advanced-edition-clusters/) and [MySQL Advanced Edition](https://docs.digitalocean.com/products/databases/mysql/how-to/use-advanced-edition-clusters/) documentation for the feature differences vs. Standard Edition.\n\nNote: Caching cluster creates are no longer supported as of 2025-04-30T00:00:00Z. Backups are also not supported for Caching or Valkey clusters.",
         "operationId": "DatabasesCreateCluster",
         "requestBody": {
           "content": {
@@ -23473,7 +23832,7 @@
                     "engine": "advanced_pg",
                     "version": "18",
                     "region": "nyc3",
-                    "size": "db-s-2vcpu-4gb",
+                    "size": "gd-2vcpu-8gb",
                     "num_nodes": 3,
                     "storage_size_mib": 61440,
                     "tags": [
@@ -23487,7 +23846,7 @@
                     "engine": "advanced_mysql",
                     "version": "8.4.8",
                     "region": "nyc3",
-                    "size": "db-s-2vcpu-4gb",
+                    "size": "gd-2vcpu-8gb",
                     "num_nodes": 3,
                     "storage_size_mib": 61440,
                     "tags": [
@@ -25362,7 +25721,7 @@
           "Databases"
         ],
         "summary": "List all Database Users",
-        "description": "To list all of the users for your database cluster, send a GET request to\n\u0060/v2/databases/$DATABASE_ID/users\u0060.\n\nNote: User management is not supported for Caching or Valkey clusters.\n\nThe result will be a JSON object with a \u0060users\u0060 key. This will be set to an array\nof database user objects, each of which will contain the standard database user attributes.\nUser passwords will not show without the \u0060database:view_credentials\u0060 scope.\n\nFor MySQL clusters, additional options will be contained in the mysql_settings object.\n\nFor PostgreSQL clusters, additional options will be contained in the \u0060settings\u0060\nobject (for example, \u0060pg_allow_replication\u0060).\n\nFor Kafka clusters, additional options will be contained in the \u0060settings\u0060 object.\n\nFor MongoDB clusters, additional information will be contained in the mongo_user_settings object\n",
+        "description": "To list all of the users for your database cluster, send a GET request to\n\u0060/v2/databases/$DATABASE_ID/users\u0060.\n\nNote: User management is not supported for Caching clusters.\n\nThe result will be a JSON object with a \u0060users\u0060 key. This will be set to an array\nof database user objects, each of which will contain the standard database user attributes.\nUser passwords will not show without the \u0060database:view_credentials\u0060 scope.\n\nFor MySQL clusters, additional options will be contained in the mysql_settings object.\n\nFor PostgreSQL clusters, additional options will be contained in the \u0060settings\u0060\nobject (for example, \u0060pg_allow_replication\u0060).\n\nFor Kafka clusters, additional options will be contained in the \u0060settings\u0060 object.\n\nFor Valkey clusters, ACL settings will be contained in the \u0060settings\u0060 object\n(\u0060valkey_acl_categories\u0060, \u0060valkey_acl_commands\u0060, \u0060valkey_acl_keys\u0060, and\n\u0060valkey_acl_channels\u0060).\n\nFor MongoDB clusters, additional information will be contained in the mongo_user_settings object\n",
         "operationId": "DatabasesListUsers",
         "parameters": [
           {
@@ -25424,7 +25783,7 @@
           "Databases"
         ],
         "summary": "Add a Database User",
-        "description": "To add a new database user, send a POST request to \u0060/v2/databases/$DATABASE_ID/users\u0060\nwith the desired username.\n\nNote: User management is not supported for Caching or Valkey clusters.\n\nWhen adding a user to a MySQL cluster, additional options can be configured in the\n\u0060mysql_settings\u0060 object.\n\nWhen adding a user to a PostgreSQL cluster, additional options can be configured in\nthe \u0060settings\u0060 object (for example, \u0060pg_allow_replication\u0060). When\n\u0060pg_allow_replication\u0060 is omitted, it defaults to \u0060false\u0060.\n\nWhen adding a user to a Kafka cluster, additional options can be configured in\nthe \u0060settings\u0060 object.\n\nWhen adding a user to a MongoDB cluster, additional options can be configured in\nthe \u0060settings.mongo_user_settings\u0060 object.\n\nThe response will be a JSON object with a key called \u0060user\u0060. The value of this will be an\nobject that contains the standard attributes associated with a database user including\nits randomly generated password.\n",
+        "description": "To add a new database user, send a POST request to \u0060/v2/databases/$DATABASE_ID/users\u0060\nwith the desired username.\n\nNote: User management is not supported for Caching clusters.\n\nWhen adding a user to a MySQL cluster, additional options can be configured in the\n\u0060mysql_settings\u0060 object.\n\nWhen adding a user to a PostgreSQL cluster, additional options can be configured in\nthe \u0060settings\u0060 object (for example, \u0060pg_allow_replication\u0060). When\n\u0060pg_allow_replication\u0060 is omitted, it defaults to \u0060false\u0060.\n\nWhen adding a user to a Kafka cluster, additional options can be configured in\nthe \u0060settings\u0060 object.\n\nWhen adding a user to a MongoDB cluster, additional options can be configured in\nthe \u0060settings.mongo_user_settings\u0060 object.\n\nWhen adding a user to a Valkey cluster, ACL rules can be configured in the \u0060settings\u0060\nobject using \u0060valkey_acl_categories\u0060, \u0060valkey_acl_commands\u0060, \u0060valkey_acl_keys\u0060, and\n\u0060valkey_acl_channels\u0060. A user can only run the commands granted by\n\u0060valkey_acl_categories\u0060 or \u0060valkey_acl_commands\u0060, and only on keys matched by\n\u0060valkey_acl_keys\u0060. At least one of the four \u0060valkey_acl_*\u0060 lists must be non-empty;\nrequests with no Valkey ACL settings are rejected with a 422. When\n\u0060valkey_acl_channels\u0060 is omitted, it defaults to \u0060*\u0060 (all channels).\n\nThe response will be a JSON object with a key called \u0060user\u0060. The value of this will be an\nobject that contains the standard attributes associated with a database user including\nits randomly generated password.\n",
         "operationId": "DatabasesAddUser",
         "parameters": [
           {
@@ -25507,350 +25866,22 @@
                       ]
                     }
                   }
-                }
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "$ref": "#/components/responses/user"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "429": {
-            "$ref": "#/components/responses/too_many_requests"
-          },
-          "500": {
-            "$ref": "#/components/responses/server_error"
-          },
-          "default": {
-            "$ref": "#/components/responses/unexpected_error"
-          },
-          "200": {
-            "description": "A JSON object with a key of \u0060user\u0060.",
-            "headers": {
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/ratelimit-limit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/ratelimit-remaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/ratelimit-reset"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
                 },
-                "examples": {
-                  "New User": {
-                    "value": {
-                      "user": {
-                        "name": "app-01",
-                        "role": "normal",
-                        "password": "example_password"
-                      }
-                    }
-                  },
-                  "New User with MySQL Auth Plugin": {
-                    "value": {
-                      "user": {
-                        "name": "app-02",
-                        "role": "normal",
-                        "password": "example_password",
-                        "mysql_settings": {
-                          "auth_plugin": "mysql_native_password"
-                        }
-                      }
-                    }
-                  },
-                  "New User for Postgres with replication rights": {
-                    "value": {
-                      "user": {
-                        "name": "app-02",
-                        "role": "normal",
-                        "password": "example_password",
-                        "settings": {
-                          "pg_allow_replication": true
-                        }
-                      }
-                    }
-                  },
-                  "Kafka User": {
-                    "value": {
-                      "user": {
-                        "name": "app-03",
-                        "role": "normal",
-                        "password": "example_password",
-                        "access_cert": "-----BEGIN CERTIFICATE-----\nMIIEexampleCertificateNotForProductionUseOnly\n-----END CERTIFICATE-----",
-                        "access_key": "-----BEGIN PRIVATE KEY-----\nMIIEexamplePrivateKeyNotForProductionUseOnly\n-----END PRIVATE KEY-----",
-                        "settings": {
-                          "acl": [
-                            {
-                              "id": "acl128aaaa99239",
-                              "permission": "produceconsume",
-                              "topic": "customer-events"
-                            },
-                            {
-                              "id": "acl293098flskdf",
-                              "permission": "produce",
-                              "topic": "customer-events.*"
-                            },
-                            {
-                              "id": "acl128ajei20123",
-                              "permission": "consume",
-                              "topic": "customer-events"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "x-client-success-response-status": "201"
-          }
-        },
-        "security": [
-          {
-            "bearer_auth": [
-              "database:create"
-            ]
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "cURL",
-            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022name\u0022: \u0022app-01\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/databases/9cc10173-e9ea-4176-9dbc-a4cee4c4ff30/users\u0022"
-          },
-          {
-            "lang": "Go",
-            "source": "import (\n    \u0022context\u0022\n    \u0022os\u0022\n\n    \u0022github.com/digitalocean/godo\u0022\n)\n\nfunc main() {\n    token := os.Getenv(\u0022DIGITALOCEAN_TOKEN\u0022)\n\n    client := godo.NewFromToken(token)\n    ctx := context.TODO()\n\n    addUserRequest := \u0026godo.DatabaseCreateUserRequest{\n        Name: \u0022app-01\u0022,\n    }\n\n    user, _, err := client.Databases.CreateUser(ctx, \u002288055188-9e54-4f21-ab11-8a918ed79ee2\u0022, addUserRequest)\n\n}"
-          },
-          {
-            "lang": "Python",
-            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\nadd_user_resp = client.databases.add_user(database_cluster_uuid=\u0022ab7bb7a\u0022, body={\u0022name\u0022: \u0022app-01\u0022})"
-          }
-        ]
-      }
-    },
-    "/v2/databases/{databaseClusterUuid}/users/{username}": {
-      "get": {
-        "tags": [
-          "Databases"
-        ],
-        "summary": "Retrieve an Existing Database User",
-        "description": "To show information about an existing database user, send a GET request to\n\u0060/v2/databases/$DATABASE_ID/users/$USERNAME\u0060.\n\nNote: User management is not supported for Caching or Valkey clusters.\n\nThe response will be a JSON object with a \u0060user\u0060 key. This will be set to an object\ncontaining the standard database user attributes. The user\u0027s password will not show\nup unless the \u0060database:view_credentials\u0060 scope is present.\n\nFor MySQL clusters, additional options will be contained in the \u0060mysql_settings\u0060\nobject.\n\nFor PostgreSQL clusters, additional options will be contained in the \u0060settings\u0060\nobject (for example, \u0060pg_allow_replication\u0060).\n\nFor Kafka clusters, additional options will be contained in the \u0060settings\u0060 object.\n\nFor MongoDB clusters, additional information will be contained in the mongo_user_settings object\n",
-        "operationId": "DatabasesGetUser",
-        "parameters": [
-          {
-            "name": "databaseClusterUuid",
-            "in": "path",
-            "description": "A unique identifier for a database cluster.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "example": "9cc10173-e9ea-4176-9dbc-a4cee4c4ff30"
-          },
-          {
-            "name": "username",
-            "in": "path",
-            "description": "The name of the database user.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "app-01"
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/user"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "429": {
-            "$ref": "#/components/responses/too_many_requests"
-          },
-          "500": {
-            "$ref": "#/components/responses/server_error"
-          },
-          "default": {
-            "$ref": "#/components/responses/unexpected_error"
-          }
-        },
-        "security": [
-          {
-            "bearer_auth": [
-              "database:read"
-            ]
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "cURL",
-            "source": "curl -X GET \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/databases/9cc10173-e9ea-4176-9dbc-a4cee4c4ff30/users/app-01\u0022"
-          },
-          {
-            "lang": "Go",
-            "source": "import (\n    \u0022context\u0022\n    \u0022os\u0022\n\n    \u0022github.com/digitalocean/godo\u0022\n)\n\nfunc main() {\n    token := os.Getenv(\u0022DIGITALOCEAN_TOKEN\u0022)\n\n    client := godo.NewFromToken(token)\n    ctx := context.TODO()\n\n    user, _, err := client.Databases.GetUser(ctx, \u00229cc10173-e9ea-4176-9dbc-a4cee4c4ff30\u0022, \u0022app-01\u0022)\n}"
-          },
-          {
-            "lang": "Python",
-            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\nget_resp = client.databases.get_user(database_cluster_uuid=\u00229a9aba\u0022, username=\u0022admin\u0022)"
-          }
-        ]
-      },
-      "delete": {
-        "tags": [
-          "Databases"
-        ],
-        "summary": "Remove a Database User",
-        "description": "To remove a specific database user, send a DELETE request to\n\u0060/v2/databases/$DATABASE_ID/users/$USERNAME\u0060.\n\nA status of 204 will be given. This indicates that the request was processed\nsuccessfully, but that no response body is needed.\n\nNote: User management is not supported for Caching or Valkey clusters.\n",
-        "operationId": "DatabasesDeleteUser",
-        "parameters": [
-          {
-            "name": "databaseClusterUuid",
-            "in": "path",
-            "description": "A unique identifier for a database cluster.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "example": "9cc10173-e9ea-4176-9dbc-a4cee4c4ff30"
-          },
-          {
-            "name": "username",
-            "in": "path",
-            "description": "The name of the database user.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "app-01"
-          }
-        ],
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/no_content"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "429": {
-            "$ref": "#/components/responses/too_many_requests"
-          },
-          "500": {
-            "$ref": "#/components/responses/server_error"
-          },
-          "default": {
-            "$ref": "#/components/responses/unexpected_error"
-          }
-        },
-        "security": [
-          {
-            "bearer_auth": [
-              "database:delete"
-            ]
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "cURL",
-            "source": "curl -X DELETE \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/databases/9cc10173-e9ea-4176-9dbc-a4cee4c4ff30/users/app-01\u0022"
-          },
-          {
-            "lang": "Go",
-            "source": "import (\n    \u0022context\u0022\n    \u0022os\u0022\n\n    \u0022github.com/digitalocean/godo\u0022\n)\n\nfunc main() {\n    token := os.Getenv(\u0022DIGITALOCEAN_TOKEN\u0022)\n\n    client := godo.NewFromToken(token)\n    ctx := context.TODO()\n\n    _, err := client.Databases.DeleteUser(ctx, \u00229cc10173-e9ea-4176-9dbc-a4cee4c4ff30\u0022, \u0022app-01\u0022)\n}"
-          },
-          {
-            "lang": "Python",
-            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\ndelete_resp = client.databases.delete_user(database_cluster_uuid=\u0022aba134a\u0022, username=\u0022backend_user1\u0022)"
-          }
-        ]
-      },
-      "put": {
-        "tags": [
-          "Databases"
-        ],
-        "summary": "Update a Database User",
-        "description": "To update an existing database user, send a PUT request to \u0060/v2/databases/$DATABASE_ID/users/$USERNAME\u0060\nwith the desired settings.\n\n**Note**: only \u0060settings\u0060 can be updated via this type of request. If you wish to change the name of a user,\nyou must recreate a new user.\n\nFor PostgreSQL clusters, you can update \u0060settings.pg_allow_replication\u0060 to enable or\ndisable replication privileges for the user. When omitted, the value defaults to \u0060false\u0060.\n\nFor Kafka and OpenSearch clusters, additional options can be configured in the\n\u0060settings\u0060 object (for example, topic or index ACLs).\n\nUpdating users is supported for PostgreSQL, Kafka, and OpenSearch clusters. For\nother engines, the request returns a 422. MongoDB roles and database access are\nset with \u0060settings.mongo_user_settings\u0060 when creating a user and cannot be\nchanged afterward; recreate the user to apply different roles or databases.\n\nThe response will be a JSON object with a key called \u0060user\u0060. The value of this will be an\nobject that contains the name of the updated database user, along with the \u0060settings\u0060 object that\nhas been updated.\n",
-        "operationId": "DatabasesUpdateUser",
-        "parameters": [
-          {
-            "name": "databaseClusterUuid",
-            "in": "path",
-            "description": "A unique identifier for a database cluster.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "example": "9cc10173-e9ea-4176-9dbc-a4cee4c4ff30"
-          },
-          {
-            "name": "username",
-            "in": "path",
-            "description": "The name of the database user.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "app-01"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DatabasesUpdateUserRequest"
-              },
-              "examples": {
-                "Update User Postgres Replication Rights": {
+                "Add New Read-Only User with Valkey ACLs": {
                   "value": {
+                    "name": "app-04",
                     "settings": {
-                      "pg_allow_replication": true
-                    }
-                  }
-                },
-                "Update User Kafka ACLs": {
-                  "value": {
-                    "settings": {
-                      "acl": [
-                        {
-                          "id": "acl128aaaa99239",
-                          "permission": "produceconsume",
-                          "topic": "customer-events"
-                        },
-                        {
-                          "id": "acl293098flskdf",
-                          "permission": "produce",
-                          "topic": "customer-events.*"
-                        },
-                        {
-                          "id": "acl128ajei20123",
-                          "permission": "consume",
-                          "topic": "customer-events"
-                        }
+                      "valkey_acl_categories": [
+                        "\u002B@read"
+                      ],
+                      "valkey_acl_commands": [
+                        "\u002Bping"
+                      ],
+                      "valkey_acl_keys": [
+                        "cache:*"
+                      ],
+                      "valkey_acl_channels": [
+                        "*"
                       ]
                     }
                   }
@@ -25930,6 +25961,420 @@
                         "password": "example_password",
                         "settings": {
                           "pg_allow_replication": true
+                        }
+                      }
+                    }
+                  },
+                  "Valkey User with ACLs": {
+                    "value": {
+                      "user": {
+                        "name": "app-04",
+                        "role": "regular",
+                        "password": "example_password",
+                        "settings": {
+                          "valkey_acl_categories": [
+                            "\u002B@read"
+                          ],
+                          "valkey_acl_commands": [
+                            "\u002Bping"
+                          ],
+                          "valkey_acl_keys": [
+                            "cache:*"
+                          ],
+                          "valkey_acl_channels": [
+                            "*"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "Kafka User": {
+                    "value": {
+                      "user": {
+                        "name": "app-03",
+                        "role": "normal",
+                        "password": "example_password",
+                        "access_cert": "-----BEGIN CERTIFICATE-----\nMIIEexampleCertificateNotForProductionUseOnly\n-----END CERTIFICATE-----",
+                        "access_key": "-----BEGIN PRIVATE KEY-----\nMIIEexamplePrivateKeyNotForProductionUseOnly\n-----END PRIVATE KEY-----",
+                        "settings": {
+                          "acl": [
+                            {
+                              "id": "acl128aaaa99239",
+                              "permission": "produceconsume",
+                              "topic": "customer-events"
+                            },
+                            {
+                              "id": "acl293098flskdf",
+                              "permission": "produce",
+                              "topic": "customer-events.*"
+                            },
+                            {
+                              "id": "acl128ajei20123",
+                              "permission": "consume",
+                              "topic": "customer-events"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "x-client-success-response-status": "201"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "database:create"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -d \u0027{\u0022name\u0022: \u0022app-01\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/databases/9cc10173-e9ea-4176-9dbc-a4cee4c4ff30/users\u0022"
+          },
+          {
+            "lang": "Go",
+            "source": "import (\n    \u0022context\u0022\n    \u0022os\u0022\n\n    \u0022github.com/digitalocean/godo\u0022\n)\n\nfunc main() {\n    token := os.Getenv(\u0022DIGITALOCEAN_TOKEN\u0022)\n\n    client := godo.NewFromToken(token)\n    ctx := context.TODO()\n\n    addUserRequest := \u0026godo.DatabaseCreateUserRequest{\n        Name: \u0022app-01\u0022,\n    }\n\n    user, _, err := client.Databases.CreateUser(ctx, \u002288055188-9e54-4f21-ab11-8a918ed79ee2\u0022, addUserRequest)\n\n}"
+          },
+          {
+            "lang": "Python",
+            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\nadd_user_resp = client.databases.add_user(database_cluster_uuid=\u0022ab7bb7a\u0022, body={\u0022name\u0022: \u0022app-01\u0022})"
+          }
+        ]
+      }
+    },
+    "/v2/databases/{databaseClusterUuid}/users/{username}": {
+      "get": {
+        "tags": [
+          "Databases"
+        ],
+        "summary": "Retrieve an Existing Database User",
+        "description": "To show information about an existing database user, send a GET request to\n\u0060/v2/databases/$DATABASE_ID/users/$USERNAME\u0060.\n\nNote: User management is not supported for Caching clusters.\n\nThe response will be a JSON object with a \u0060user\u0060 key. This will be set to an object\ncontaining the standard database user attributes. The user\u0027s password will not show\nup unless the \u0060database:view_credentials\u0060 scope is present.\n\nFor MySQL clusters, additional options will be contained in the \u0060mysql_settings\u0060\nobject.\n\nFor PostgreSQL clusters, additional options will be contained in the \u0060settings\u0060\nobject (for example, \u0060pg_allow_replication\u0060).\n\nFor Kafka clusters, additional options will be contained in the \u0060settings\u0060 object.\n\nFor Valkey clusters, ACL settings will be contained in the \u0060settings\u0060 object\n(\u0060valkey_acl_categories\u0060, \u0060valkey_acl_commands\u0060, \u0060valkey_acl_keys\u0060, and\n\u0060valkey_acl_channels\u0060).\n\nFor MongoDB clusters, additional information will be contained in the mongo_user_settings object\n",
+        "operationId": "DatabasesGetUser",
+        "parameters": [
+          {
+            "name": "databaseClusterUuid",
+            "in": "path",
+            "description": "A unique identifier for a database cluster.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "9cc10173-e9ea-4176-9dbc-a4cee4c4ff30"
+          },
+          {
+            "name": "username",
+            "in": "path",
+            "description": "The name of the database user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "app-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/user"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "database:read"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X GET \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/databases/9cc10173-e9ea-4176-9dbc-a4cee4c4ff30/users/app-01\u0022"
+          },
+          {
+            "lang": "Go",
+            "source": "import (\n    \u0022context\u0022\n    \u0022os\u0022\n\n    \u0022github.com/digitalocean/godo\u0022\n)\n\nfunc main() {\n    token := os.Getenv(\u0022DIGITALOCEAN_TOKEN\u0022)\n\n    client := godo.NewFromToken(token)\n    ctx := context.TODO()\n\n    user, _, err := client.Databases.GetUser(ctx, \u00229cc10173-e9ea-4176-9dbc-a4cee4c4ff30\u0022, \u0022app-01\u0022)\n}"
+          },
+          {
+            "lang": "Python",
+            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\nget_resp = client.databases.get_user(database_cluster_uuid=\u00229a9aba\u0022, username=\u0022admin\u0022)"
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Databases"
+        ],
+        "summary": "Remove a Database User",
+        "description": "To remove a specific database user, send a DELETE request to\n\u0060/v2/databases/$DATABASE_ID/users/$USERNAME\u0060.\n\nA status of 204 will be given. This indicates that the request was processed\nsuccessfully, but that no response body is needed.\n\nNote: User management is not supported for Caching clusters.\n",
+        "operationId": "DatabasesDeleteUser",
+        "parameters": [
+          {
+            "name": "databaseClusterUuid",
+            "in": "path",
+            "description": "A unique identifier for a database cluster.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "9cc10173-e9ea-4176-9dbc-a4cee4c4ff30"
+          },
+          {
+            "name": "username",
+            "in": "path",
+            "description": "The name of the database user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "app-01"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/no_content"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "database:delete"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X DELETE \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/databases/9cc10173-e9ea-4176-9dbc-a4cee4c4ff30/users/app-01\u0022"
+          },
+          {
+            "lang": "Go",
+            "source": "import (\n    \u0022context\u0022\n    \u0022os\u0022\n\n    \u0022github.com/digitalocean/godo\u0022\n)\n\nfunc main() {\n    token := os.Getenv(\u0022DIGITALOCEAN_TOKEN\u0022)\n\n    client := godo.NewFromToken(token)\n    ctx := context.TODO()\n\n    _, err := client.Databases.DeleteUser(ctx, \u00229cc10173-e9ea-4176-9dbc-a4cee4c4ff30\u0022, \u0022app-01\u0022)\n}"
+          },
+          {
+            "lang": "Python",
+            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\ndelete_resp = client.databases.delete_user(database_cluster_uuid=\u0022aba134a\u0022, username=\u0022backend_user1\u0022)"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Databases"
+        ],
+        "summary": "Update a Database User",
+        "description": "To update an existing database user, send a PUT request to \u0060/v2/databases/$DATABASE_ID/users/$USERNAME\u0060\nwith the desired settings.\n\n**Note**: only \u0060settings\u0060 can be updated via this type of request. If you wish to change the name of a user,\nyou must recreate a new user.\n\nFor PostgreSQL clusters, you can update \u0060settings.pg_allow_replication\u0060 to enable or\ndisable replication privileges for the user. When omitted, the value defaults to \u0060false\u0060.\n\nFor Kafka and OpenSearch clusters, additional options can be configured in the\n\u0060settings\u0060 object (for example, topic or index ACLs).\n\nUpdating users is supported for PostgreSQL, Kafka, OpenSearch, and Valkey clusters. For\nother engines, the request returns a 422.\n\nFor Valkey clusters, set one or more of \u0060settings.valkey_acl_categories\u0060,\n\u0060settings.valkey_acl_commands\u0060, \u0060settings.valkey_acl_keys\u0060, or\n\u0060settings.valkey_acl_channels\u0060 to a non-empty list. Each list in the request\nreplaces the user\u0027s existing list of that type, and lists that are omitted are\nleft unchanged. Requests with no Valkey ACL settings are rejected.\n\nMongoDB roles and database access are set with \u0060settings.mongo_user_settings\u0060\nwhen creating a user and cannot be changed afterward; recreate the user to\napply different roles or databases.\n\nThe response will be a JSON object with a key called \u0060user\u0060. The value of this will be an\nobject that contains the name of the updated database user, along with the \u0060settings\u0060 object that\nhas been updated.\n",
+        "operationId": "DatabasesUpdateUser",
+        "parameters": [
+          {
+            "name": "databaseClusterUuid",
+            "in": "path",
+            "description": "A unique identifier for a database cluster.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "9cc10173-e9ea-4176-9dbc-a4cee4c4ff30"
+          },
+          {
+            "name": "username",
+            "in": "path",
+            "description": "The name of the database user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "app-01"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatabasesUpdateUserRequest"
+              },
+              "examples": {
+                "Update User Postgres Replication Rights": {
+                  "value": {
+                    "settings": {
+                      "pg_allow_replication": true
+                    }
+                  }
+                },
+                "Update User Kafka ACLs": {
+                  "value": {
+                    "settings": {
+                      "acl": [
+                        {
+                          "id": "acl128aaaa99239",
+                          "permission": "produceconsume",
+                          "topic": "customer-events"
+                        },
+                        {
+                          "id": "acl293098flskdf",
+                          "permission": "produce",
+                          "topic": "customer-events.*"
+                        },
+                        {
+                          "id": "acl128ajei20123",
+                          "permission": "consume",
+                          "topic": "customer-events"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "Update Valkey User ACLs": {
+                  "value": {
+                    "settings": {
+                      "valkey_acl_categories": [
+                        "\u002B@read"
+                      ],
+                      "valkey_acl_commands": [
+                        "\u002Bping"
+                      ],
+                      "valkey_acl_keys": [
+                        "cache:*"
+                      ],
+                      "valkey_acl_channels": [
+                        "*"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/user"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable_entity"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          },
+          "200": {
+            "description": "A JSON object with a key of \u0060user\u0060.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                },
+                "examples": {
+                  "New User": {
+                    "value": {
+                      "user": {
+                        "name": "app-01",
+                        "role": "normal",
+                        "password": "example_password"
+                      }
+                    }
+                  },
+                  "New User with MySQL Auth Plugin": {
+                    "value": {
+                      "user": {
+                        "name": "app-02",
+                        "role": "normal",
+                        "password": "example_password",
+                        "mysql_settings": {
+                          "auth_plugin": "mysql_native_password"
+                        }
+                      }
+                    }
+                  },
+                  "New User for Postgres with replication rights": {
+                    "value": {
+                      "user": {
+                        "name": "app-02",
+                        "role": "normal",
+                        "password": "example_password",
+                        "settings": {
+                          "pg_allow_replication": true
+                        }
+                      }
+                    }
+                  },
+                  "Valkey User with ACLs": {
+                    "value": {
+                      "user": {
+                        "name": "app-04",
+                        "role": "regular",
+                        "password": "example_password",
+                        "settings": {
+                          "valkey_acl_categories": [
+                            "\u002B@read"
+                          ],
+                          "valkey_acl_commands": [
+                            "\u002Bping"
+                          ],
+                          "valkey_acl_keys": [
+                            "cache:*"
+                          ],
+                          "valkey_acl_channels": [
+                            "*"
+                          ]
                         }
                       }
                     }
@@ -87914,6 +88359,118 @@
           }
         }
       },
+      "StartSessionUpgradeRequest": {
+        "required": [
+          "to_config_id"
+        ],
+        "type": "object",
+        "properties": {
+          "to_config_id": {
+            "type": "string",
+            "description": "Target Agent Config id.",
+            "example": "019fb39d-25ea-7191-a44f-c0ca1f36bdbe"
+          }
+        }
+      },
+      "SessionUpgradeState": {
+        "enum": [
+          "PENDING",
+          "RUNNING",
+          "SUCCEEDED",
+          "FAILED",
+          "ROLLED_BACK"
+        ],
+        "type": "string",
+        "description": "Harness-side nest-swap upgrade saga state.",
+        "example": "SUCCEEDED",
+        "x-ms-enum": {
+          "name": "SessionUpgradeState",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "PENDING",
+              "name": "Pending"
+            },
+            {
+              "value": "RUNNING",
+              "name": "Running"
+            },
+            {
+              "value": "SUCCEEDED",
+              "name": "Succeeded"
+            },
+            {
+              "value": "FAILED",
+              "name": "Failed"
+            },
+            {
+              "value": "ROLLED_BACK",
+              "name": "RolledBack"
+            }
+          ]
+        }
+      },
+      "SessionUpgrade": {
+        "type": "object",
+        "properties": {
+          "upgrade_id": {
+            "type": "string",
+            "description": "Public upgrade id (UUIDv7).",
+            "example": "019a1b2c-3d4e-7f80-9abc-def012345678"
+          },
+          "session_id": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "from_config_id": {
+            "type": "string",
+            "example": "019fb39c-14d9-7080-933e-b9b90e25acda"
+          },
+          "to_config_id": {
+            "type": "string",
+            "example": "019fb39d-25ea-7191-a44f-c0ca1f36bdbe"
+          },
+          "from_template": {
+            "type": "string",
+            "example": "claude-code"
+          },
+          "to_template": {
+            "type": "string",
+            "example": "claude-code-v2"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SessionUpgradeState"
+          },
+          "error_message": {
+            "type": "string",
+            "example": "target WORKLOAD_CMD differs"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-08-12T21:04:05.123Z"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-08-12T21:04:06.123Z"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-08-12T21:05:05.123Z"
+          }
+        },
+        "description": "One nest-swap upgrade of a session onto another Agent Config whose sandbox template differs from the running session. Same-template targets are rejected. On SUCCEEDED the session\u0027s config moves to to_config_id. Internal fields (team_id, nest-swap id) are never serialized."
+      },
+      "SessionUpgradeResponse": {
+        "type": "object",
+        "properties": {
+          "upgrade": {
+            "$ref": "#/components/schemas/SessionUpgrade"
+          }
+        }
+      },
       "HitlOutcome": {
         "enum": [
           "HITL_OUTCOME_UNSPECIFIED",
@@ -93413,6 +93970,47 @@
             },
             "description": "ACLs (Access Control Lists) specifying permissions on topics within a Kafka cluster."
           },
+          "valkey_acl_categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For Valkey clusters, command categories granted to the user, written as Valkey ACL rules (for example, \u0060\u002B@read\u0060). This option is not currently supported for other database engines.",
+            "example": [
+              "\u002B@read"
+            ]
+          },
+          "valkey_acl_commands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For Valkey clusters, individual commands granted to the user, written as Valkey ACL rules (for example, \u0060\u002Bget\u0060). This option is not currently supported for other database engines.",
+            "example": [
+              "\u002Bget",
+              "\u002Bmget"
+            ]
+          },
+          "valkey_acl_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For Valkey clusters, key patterns the user can access (for example, \u0060cache:*\u0060). Write patterns without the \u0060~\u0060 prefix used in Valkey ACL rules; a leading \u0060~\u0060 is treated as part of the key name. This option is not currently supported for other database engines.",
+            "example": [
+              "cache:*"
+            ]
+          },
+          "valkey_acl_channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For Valkey clusters, Pub/Sub channel patterns the user can access (for example, \u0060*\u0060 or \u0060news:*\u0060). Write patterns without the \u0060\u0026\u0060 prefix used in Valkey ACL rules. Defaults to \u0060*\u0060 when omitted. This option is not currently supported for other database engines.",
+            "example": [
+              "*"
+            ]
+          },
           "mongo_user_settings": {
             "$ref": "#/components/schemas/UserSettingsMongoUserSettings"
           }
@@ -93714,7 +94312,7 @@
           },
           "storage_size_mib": {
             "type": "integer",
-            "description": "Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the \u0027size\u0027 and any previously added additional storage.",
+            "description": "Total storage allocated to the cluster, in MiB, including the base amount provided by the \u0027size\u0027. The value must fall within the storage range for the cluster\u0027s plan.",
             "example": 61440
           },
           "metrics_endpoints": {
@@ -95481,7 +96079,7 @@
           },
           "storage_size_mib": {
             "type": "integer",
-            "description": "Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the \u0027size\u0027 and any previously added additional storage.",
+            "description": "Total storage allocated to the cluster, in MiB, including the base amount provided by the \u0027size\u0027. The value must fall within the storage range for the cluster\u0027s plan.",
             "example": 61440
           }
         }
@@ -95624,9 +96222,49 @@
               "$ref": "#/components/schemas/UserSettingsUpdateAclItem"
             },
             "description": "ACLs (Access Control Lists) specifying permissions on topics within a Kafka cluster."
+          },
+          "valkey_acl_categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For Valkey clusters, command categories granted to the user, written as Valkey ACL rules (for example, \u0060\u002B@read\u0060). At least one \u0060valkey_acl_*\u0060 field must be set when updating a Valkey user. Each list that is set replaces the existing list; lists that are omitted keep their current values.",
+            "example": [
+              "\u002B@read"
+            ]
+          },
+          "valkey_acl_commands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For Valkey clusters, individual commands granted to the user, written as Valkey ACL rules (for example, \u0060\u002Bget\u0060).",
+            "example": [
+              "\u002Bget"
+            ]
+          },
+          "valkey_acl_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For Valkey clusters, key patterns the user can access (for example, \u0060cache:*\u0060). Write patterns without the \u0060~\u0060 prefix used in Valkey ACL rules; a leading \u0060~\u0060 is treated as part of the key name.",
+            "example": [
+              "cache:*"
+            ]
+          },
+          "valkey_acl_channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For Valkey clusters, Pub/Sub channel patterns the user can access (for example, \u0060*\u0060 or \u0060news:*\u0060). Write patterns without the \u0060\u0026\u0060 prefix used in Valkey ACL rules.",
+            "example": [
+              "*"
+            ]
           }
         },
-        "description": "User settings that can be updated via the Update a Database User endpoint.\nSupported for PostgreSQL, Kafka, and OpenSearch clusters. For other engines,\nthe request returns a 422. MongoDB user roles and database access\n(\u0060mongo_user_settings\u0060) cannot be updated after creation; recreate the user\nto change them.\n"
+        "description": "User settings that can be updated via the Update a Database User endpoint.\nSupported for PostgreSQL, Kafka, OpenSearch, and Valkey clusters. For other\nengines, the request returns a 422. MongoDB user roles and database access\n(\u0060mongo_user_settings\u0060) cannot be updated after creation; recreate the user\nto change them.\n"
       },
       "Database": {
         "required": [
@@ -141550,7 +142188,7 @@
           },
           "storage_size_mib": {
             "type": "integer",
-            "description": "Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the \u0027size\u0027 and any previously added additional storage.",
+            "description": "Total storage allocated to the cluster, in MiB, including the base amount provided by the \u0027size\u0027. The value must fall within the storage range for the cluster\u0027s plan.",
             "example": 61440
           },
           "metrics_endpoints": {
@@ -148345,10 +148983,12 @@
       "DatabaseUserRole": {
         "enum": [
           "primary",
-          "normal"
+          "normal",
+          "default",
+          "regular"
         ],
         "type": "string",
-        "description": "A string representing the database user\u0027s role. The value will be either\n\u0022primary\u0022 or \u0022normal\u0022.\n",
+        "description": "A string representing the database user\u0027s role. For Valkey clusters, the\nvalue will be either \u0022default\u0022 or \u0022regular\u0022. For all other engines, the\nvalue will be either \u0022primary\u0022 or \u0022normal\u0022.\n",
         "readOnly": true,
         "example": "normal",
         "x-ms-enum": {
@@ -148362,6 +149002,14 @@
             {
               "value": "normal",
               "name": "Normal"
+            },
+            {
+              "value": "default",
+              "name": "DefaultValue"
+            },
+            {
+              "value": "regular",
+              "name": "Regular"
             }
           ]
         }
@@ -148417,7 +149065,7 @@
           "advanced_mysql"
         ],
         "type": "string",
-        "description": "A slug representing the database engine used for the cluster. The possible values are: \u0022pg\u0022 for PostgreSQL, \u0022mysql\u0022 for MySQL, \u0022redis\u0022 for Caching, \u0022mongodb\u0022 for MongoDB, \u0022kafka\u0022 for Kafka, \u0022opensearch\u0022 for OpenSearch, \u0022valkey\u0022 for Valkey, \u0022advanced_pg\u0022 for PostgreSQL Advanced Edition, and \u0022advanced_mysql\u0022 for MySQL Advanced Edition. Advanced Edition engines are currently in public preview.",
+        "description": "A slug representing the database engine used for the cluster. The possible values are: \u0022pg\u0022 for PostgreSQL, \u0022mysql\u0022 for MySQL, \u0022redis\u0022 for Caching, \u0022mongodb\u0022 for MongoDB, \u0022kafka\u0022 for Kafka, \u0022opensearch\u0022 for OpenSearch, \u0022valkey\u0022 for Valkey, \u0022advanced_pg\u0022 for PostgreSQL Advanced Edition, and \u0022advanced_mysql\u0022 for MySQL Advanced Edition.",
         "example": "mysql",
         "x-ms-enum": {
           "name": "DatabaseClusterReadEngine",
@@ -148514,7 +149162,7 @@
           "advanced_mysql"
         ],
         "type": "string",
-        "description": "A slug representing the database engine used for the cluster. The possible values are: \u0022pg\u0022 for PostgreSQL, \u0022mysql\u0022 for MySQL, \u0022redis\u0022 for Caching, \u0022mongodb\u0022 for MongoDB, \u0022kafka\u0022 for Kafka, \u0022opensearch\u0022 for OpenSearch, \u0022valkey\u0022 for Valkey, \u0022advanced_pg\u0022 for PostgreSQL Advanced Edition, and \u0022advanced_mysql\u0022 for MySQL Advanced Edition. Advanced Edition engines are currently in public preview.",
+        "description": "A slug representing the database engine used for the cluster. The possible values are: \u0022pg\u0022 for PostgreSQL, \u0022mysql\u0022 for MySQL, \u0022redis\u0022 for Caching, \u0022mongodb\u0022 for MongoDB, \u0022kafka\u0022 for Kafka, \u0022opensearch\u0022 for OpenSearch, \u0022valkey\u0022 for Valkey, \u0022advanced_pg\u0022 for PostgreSQL Advanced Edition, and \u0022advanced_mysql\u0022 for MySQL Advanced Edition.",
         "example": "mysql",
         "x-ms-enum": {
           "name": "DatabaseClusterEngine",
@@ -163982,6 +164630,29 @@
                     "password": "example_password",
                     "settings": {
                       "pg_allow_replication": true
+                    }
+                  }
+                }
+              },
+              "Valkey User with ACLs": {
+                "value": {
+                  "user": {
+                    "name": "app-04",
+                    "role": "regular",
+                    "password": "example_password",
+                    "settings": {
+                      "valkey_acl_categories": [
+                        "\u002B@read"
+                      ],
+                      "valkey_acl_commands": [
+                        "\u002Bping"
+                      ],
+                      "valkey_acl_keys": [
+                        "cache:*"
+                      ],
+                      "valkey_acl_channels": [
+                        "*"
+                      ]
                     }
                   }
                 }
@@ -189121,7 +189792,7 @@
         },
         "storage_size_mib": {
           "type": "integer",
-          "description": "Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the \u0027size\u0027 and any previously added additional storage.",
+          "description": "Total storage allocated to the cluster, in MiB, including the base amount provided by the \u0027size\u0027. The value must fall within the storage range for the cluster\u0027s plan.",
           "example": 61440
         },
         "metrics_endpoints": {

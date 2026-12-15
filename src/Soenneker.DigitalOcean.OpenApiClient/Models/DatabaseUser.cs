@@ -71,7 +71,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public string Password { get; private set; }
 #endif
-        /// <summary>A string representing the database user&apos;s role. The value will be either&quot;primary&quot; or &quot;normal&quot;.</summary>
+        /// <summary>A string representing the database user&apos;s role. For Valkey clusters, thevalue will be either &quot;default&quot; or &quot;regular&quot;. For all other engines, thevalue will be either &quot;primary&quot; or &quot;normal&quot;.</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseUserRole? Role { get; private set; }
         /// <summary>The settings property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER

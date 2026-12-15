@@ -16,6 +16,8 @@ using Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Pause
 using Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.PortForward;
 using Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Resume;
 using Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Sandbox;
+using Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Upgrade;
+using Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Upgrades;
 using Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Workspace;
 using System.Collections.Generic;
 using System.IO;
@@ -89,6 +91,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Sandbox.SandboxRequestBuilder Sandbox
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Sandbox.SandboxRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The upgrade property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Upgrade.UpgradeRequestBuilder Upgrade
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Upgrade.UpgradeRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The upgrades property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Upgrades.UpgradesRequestBuilder Upgrades
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Upgrades.UpgradesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The workspace property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.HarnessRuntime.Sessions.Item.Workspace.WorkspaceRequestBuilder Workspace

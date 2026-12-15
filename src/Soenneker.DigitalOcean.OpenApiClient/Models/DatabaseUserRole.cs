@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
-    /// <summary>A string representing the database user&apos;s role. The value will be either&quot;primary&quot; or &quot;normal&quot;.</summary>
+    /// <summary>A string representing the database user&apos;s role. For Valkey clusters, thevalue will be either &quot;default&quot; or &quot;regular&quot;. For all other engines, thevalue will be either &quot;primary&quot; or &quot;normal&quot;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum DatabaseUserRole
     {
@@ -14,6 +14,14 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         [EnumMember(Value = "normal")]
         #pragma warning disable CS1591
         Normal,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "default")]
+        #pragma warning disable CS1591
+        DefaultValue,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "regular")]
+        #pragma warning disable CS1591
+        Regular,
         #pragma warning restore CS1591
     }
 }

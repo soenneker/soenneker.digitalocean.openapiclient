@@ -73,7 +73,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterReadDoSettings DoSettings { get => _explicitNullValueDoSettings; set { _explicitNullValueDoSettings = value; AdditionalData?.Remove("do_settings"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("do_settings"); else _explicitNullProperties?.Remove("do_settings"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterReadDoSettings _explicitNullValueDoSettings = default!;
 #endif
-        /// <summary>A slug representing the database engine used for the cluster. The possible values are: &quot;pg&quot; for PostgreSQL, &quot;mysql&quot; for MySQL, &quot;redis&quot; for Caching, &quot;mongodb&quot; for MongoDB, &quot;kafka&quot; for Kafka, &quot;opensearch&quot; for OpenSearch, &quot;valkey&quot; for Valkey, &quot;advanced_pg&quot; for PostgreSQL Advanced Edition, and &quot;advanced_mysql&quot; for MySQL Advanced Edition. Advanced Edition engines are currently in public preview.</summary>
+        /// <summary>A slug representing the database engine used for the cluster. The possible values are: &quot;pg&quot; for PostgreSQL, &quot;mysql&quot; for MySQL, &quot;redis&quot; for Caching, &quot;mongodb&quot; for MongoDB, &quot;kafka&quot; for Kafka, &quot;opensearch&quot; for OpenSearch, &quot;valkey&quot; for Valkey, &quot;advanced_pg&quot; for PostgreSQL Advanced Edition, and &quot;advanced_mysql&quot; for MySQL Advanced Edition.</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterReadEngine? Engine { get => _explicitNullValueEngine; set { _explicitNullValueEngine = value; AdditionalData?.Remove("engine"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("engine"); else _explicitNullProperties?.Remove("engine"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterReadEngine? _explicitNullValueEngine = default!;
         /// <summary>A unique ID that can be used to identify and reference a database cluster.</summary>
@@ -192,7 +192,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #endif
         /// <summary>A string representing the current status of the database cluster.</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.DatabaseClusterReadStatus? Status { get; private set; }
-        /// <summary>Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond what is provided as a base amount from the &apos;size&apos; and any previously added additional storage.</summary>
+        /// <summary>Total storage allocated to the cluster, in MiB, including the base amount provided by the &apos;size&apos;. The value must fall within the storage range for the cluster&apos;s plan.</summary>
         public int? StorageSizeMib { get => _explicitNullValueStorageSizeMib; set { _explicitNullValueStorageSizeMib = value; AdditionalData?.Remove("storage_size_mib"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("storage_size_mib"); else _explicitNullProperties?.Remove("storage_size_mib"); } }
         private int? _explicitNullValueStorageSizeMib = default!;
         /// <summary>An array of tags that have been applied to the database cluster. &lt;br&gt;&lt;br&gt;Requires `tag:read` scope.</summary>

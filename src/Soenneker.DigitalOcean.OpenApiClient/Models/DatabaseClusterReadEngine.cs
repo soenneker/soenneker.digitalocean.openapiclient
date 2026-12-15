@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
-    /// <summary>A slug representing the database engine used for the cluster. The possible values are: &quot;pg&quot; for PostgreSQL, &quot;mysql&quot; for MySQL, &quot;redis&quot; for Caching, &quot;mongodb&quot; for MongoDB, &quot;kafka&quot; for Kafka, &quot;opensearch&quot; for OpenSearch, &quot;valkey&quot; for Valkey, &quot;advanced_pg&quot; for PostgreSQL Advanced Edition, and &quot;advanced_mysql&quot; for MySQL Advanced Edition. Advanced Edition engines are currently in public preview.</summary>
+    /// <summary>A slug representing the database engine used for the cluster. The possible values are: &quot;pg&quot; for PostgreSQL, &quot;mysql&quot; for MySQL, &quot;redis&quot; for Caching, &quot;mongodb&quot; for MongoDB, &quot;kafka&quot; for Kafka, &quot;opensearch&quot; for OpenSearch, &quot;valkey&quot; for Valkey, &quot;advanced_pg&quot; for PostgreSQL Advanced Edition, and &quot;advanced_mysql&quot; for MySQL Advanced Edition.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum DatabaseClusterReadEngine
     {

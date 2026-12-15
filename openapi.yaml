@@ -12552,6 +12552,237 @@ paths:
       security:
         - bearer_auth:
             - agent_harness_session:create
+  /v2/harness-runtime/sessions/{session_id}/upgrade:
+    post:
+      operationId: harness_create_session_upgrade
+      summary: StartSessionUpgrade nest-swaps a session to another Agent Config.
+      description: >-
+        Starts a BYOT nest swap of the session's live sandbox onto the sandbox
+        template of another Agent Config, then moves the session onto
+        to_config_id on success. The target config must use a different sandbox
+        template than the running session. Flipper-gated (sandbox_workload_swap;
+        fails closed). Requires a READY or DETACHED session. The guest busy
+        check is skipped; the caller owns timing. Poll GET
+        …/upgrades/{upgrade_id} until SUCCEEDED, FAILED, or ROLLED_BACK.
+      tags:
+        - Harness Runtime
+      parameters:
+        - in: path
+          name: session_id
+          required: true
+          description: The session UUID.
+          schema:
+            type: string
+            example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+          example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/start_session_upgrade_request'
+      responses:
+        '202':
+          description: Upgrade accepted.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/session_upgrade_response'
+        '400':
+          description: >-
+            Invalid request (missing to_config_id, same as the session's current
+            config, or same sandbox template).
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '402':
+          description: The team is blocked by the prepayment gate.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        '403':
+          description: Flipper off for this team, or no access grant.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '409':
+          description: >-
+            Session is paused or not READY/DETACHED, or another session
+            operation is in progress.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        '423':
+          description: This session is unavailable; contact support.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '501':
+          description: Workload swap is not supported by this sandbox substrate.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"to_config_id":"019fb39c-14d9-7080-933e-b9b90e25acda"}' \
+              "https://api.digitalocean.com/v2/harness-runtime/sessions/{session_id}/upgrade"
+      security:
+        - bearer_auth:
+            - agent_harness_session:operate
+  /v2/harness-runtime/sessions/{session_id}/upgrades/{upgrade_id}:
+    get:
+      operationId: harness_get_session_upgrade
+      summary: GetSessionUpgrade returns one nest-swap upgrade by id.
+      description: >-
+        Returns the harness-side upgrade saga state for a previously started
+        nest swap.
+      tags:
+        - Harness Runtime
+      parameters:
+        - in: path
+          name: session_id
+          required: true
+          description: The session UUID.
+          schema:
+            type: string
+            example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+          example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        - in: path
+          name: upgrade_id
+          required: true
+          description: The upgrade id returned by StartSessionUpgrade.
+          schema:
+            type: string
+            example: 019a1b2c-3d4e-7f80-9abc-def012345678
+          example: 019a1b2c-3d4e-7f80-9abc-def012345678
+      responses:
+        '200':
+          description: The upgrade.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/session_upgrade_response'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          description: Flipper off for this team, or no access grant.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '501':
+          description: Session upgrades are not supported by this deployment.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/harness-runtime/sessions/{session_id}/upgrades/{upgrade_id}"
+      security:
+        - bearer_auth:
+            - agent_harness_session:read
   /v2/harness-runtime/sessions/{session_id}/hitl/{request_id}:
     post:
       operationId: harness_post_session_hitl
@@ -21089,15 +21320,13 @@ paths:
 
         PostgreSQL and MySQL Advanced Edition clusters can be provisioned by
         setting `engine` to `advanced_pg` or `advanced_mysql`. Advanced Edition
-        clusters are currently in public preview and target highly available
-        workloads. `advanced_pg` supports 1-, 2-, and 3-node deployments;
-        `advanced_mysql` only supports 1- and 3-node deployments. See the
-        [PostgreSQL Advanced
+        clusters target highly available workloads. `advanced_pg` supports 1-,
+        2-, and 3-node deployments; `advanced_mysql` only supports 1- and 3-node
+        deployments. See the [PostgreSQL Advanced
         Edition](https://docs.digitalocean.com/products/databases/postgresql/how-to/use-advanced-edition-clusters/)
         and [MySQL Advanced
         Edition](https://docs.digitalocean.com/products/databases/mysql/how-to/use-advanced-edition-clusters/)
-        documentation for the feature differences vs. Standard Edition and
-        current preview limitations.
+        documentation for the feature differences vs. Standard Edition.
 
 
         Note: Caching cluster creates are no longer supported as of
@@ -21194,7 +21423,7 @@ paths:
                   engine: advanced_pg
                   version: '18'
                   region: nyc3
-                  size: db-s-2vcpu-4gb
+                  size: gd-2vcpu-8gb
                   num_nodes: 3
                   storage_size_mib: 61440
                   tags:
@@ -21205,7 +21434,7 @@ paths:
                   engine: advanced_mysql
                   version: 8.4.8
                   region: nyc3
-                  size: db-s-2vcpu-4gb
+                  size: gd-2vcpu-8gb
                   num_nodes: 3
                   storage_size_mib: 61440
                   tags:
@@ -23110,7 +23339,7 @@ paths:
         `/v2/databases/$DATABASE_ID/users`.
 
 
-        Note: User management is not supported for Caching or Valkey clusters.
+        Note: User management is not supported for Caching clusters.
 
 
         The result will be a JSON object with a `users` key. This will be set to
@@ -23135,6 +23364,14 @@ paths:
 
         For Kafka clusters, additional options will be contained in the
         `settings` object.
+
+
+        For Valkey clusters, ACL settings will be contained in the `settings`
+        object
+
+        (`valkey_acl_categories`, `valkey_acl_commands`, `valkey_acl_keys`, and
+
+        `valkey_acl_channels`).
 
 
         For MongoDB clusters, additional information will be contained in the
@@ -23205,7 +23442,7 @@ paths:
         with the desired username.
 
 
-        Note: User management is not supported for Caching or Valkey clusters.
+        Note: User management is not supported for Caching clusters.
 
 
         When adding a user to a MySQL cluster, additional options can be
@@ -23232,6 +23469,25 @@ paths:
         configured in
 
         the `settings.mongo_user_settings` object.
+
+
+        When adding a user to a Valkey cluster, ACL rules can be configured in
+        the `settings`
+
+        object using `valkey_acl_categories`, `valkey_acl_commands`,
+        `valkey_acl_keys`, and
+
+        `valkey_acl_channels`. A user can only run the commands granted by
+
+        `valkey_acl_categories` or `valkey_acl_commands`, and only on keys
+        matched by
+
+        `valkey_acl_keys`. At least one of the four `valkey_acl_*` lists must be
+        non-empty;
+
+        requests with no Valkey ACL settings are rejected with a 422. When
+
+        `valkey_acl_channels` is omitted, it defaults to `*` (all channels).
 
 
         The response will be a JSON object with a key called `user`. The value
@@ -23305,6 +23561,18 @@ paths:
                         topic: customer-events.*
                       - permission: consume
                         topic: customer-events
+              Add New Read-Only User with Valkey ACLs:
+                value:
+                  name: app-04
+                  settings:
+                    valkey_acl_categories:
+                      - +@read
+                    valkey_acl_commands:
+                      - +ping
+                    valkey_acl_keys:
+                      - cache:*
+                    valkey_acl_channels:
+                      - '*'
       responses:
         '201':
           $ref: '#/components/responses/user'
@@ -23312,6 +23580,8 @@ paths:
           $ref: '#/components/responses/unauthorized'
         '404':
           $ref: '#/components/responses/not_found'
+        '422':
+          $ref: '#/components/responses/unprocessable_entity'
         '429':
           $ref: '#/components/responses/too_many_requests'
         '500':
@@ -23375,7 +23645,7 @@ paths:
         `/v2/databases/$DATABASE_ID/users/$USERNAME`.
 
 
-        Note: User management is not supported for Caching or Valkey clusters.
+        Note: User management is not supported for Caching clusters.
 
 
         The response will be a JSON object with a `user` key. This will be set
@@ -23401,6 +23671,14 @@ paths:
 
         For Kafka clusters, additional options will be contained in the
         `settings` object.
+
+
+        For Valkey clusters, ACL settings will be contained in the `settings`
+        object
+
+        (`valkey_acl_categories`, `valkey_acl_commands`, `valkey_acl_keys`, and
+
+        `valkey_acl_channels`).
 
 
         For MongoDB clusters, additional information will be contained in the
@@ -23477,7 +23755,7 @@ paths:
         successfully, but that no response body is needed.
 
 
-        Note: User management is not supported for Caching or Valkey clusters.
+        Note: User management is not supported for Caching clusters.
       tags:
         - Databases
       parameters:
@@ -23565,17 +23843,33 @@ paths:
         `settings` object (for example, topic or index ACLs).
 
 
-        Updating users is supported for PostgreSQL, Kafka, and OpenSearch
-        clusters. For
+        Updating users is supported for PostgreSQL, Kafka, OpenSearch, and
+        Valkey clusters. For
 
-        other engines, the request returns a 422. MongoDB roles and database
-        access are
+        other engines, the request returns a 422.
 
-        set with `settings.mongo_user_settings` when creating a user and cannot
-        be
 
-        changed afterward; recreate the user to apply different roles or
-        databases.
+        For Valkey clusters, set one or more of
+        `settings.valkey_acl_categories`,
+
+        `settings.valkey_acl_commands`, `settings.valkey_acl_keys`, or
+
+        `settings.valkey_acl_channels` to a non-empty list. Each list in the
+        request
+
+        replaces the user's existing list of that type, and lists that are
+        omitted are
+
+        left unchanged. Requests with no Valkey ACL settings are rejected.
+
+
+        MongoDB roles and database access are set with
+        `settings.mongo_user_settings`
+
+        when creating a user and cannot be changed afterward; recreate the user
+        to
+
+        apply different roles or databases.
 
 
         The response will be a JSON object with a key called `user`. The value
@@ -23620,6 +23914,17 @@ paths:
                       - id: acl128ajei20123
                         permission: consume
                         topic: customer-events
+              Update Valkey User ACLs:
+                value:
+                  settings:
+                    valkey_acl_categories:
+                      - +@read
+                    valkey_acl_commands:
+                      - +ping
+                    valkey_acl_keys:
+                      - cache:*
+                    valkey_acl_channels:
+                      - '*'
       responses:
         '201':
           $ref: '#/components/responses/user'
@@ -84738,6 +85043,74 @@ components:
             The created child sessions, each a full Session with
             parent_session_id and fork_id set (PROVISIONING -> READY) and
             drivable exactly like any other session.
+    start_session_upgrade_request:
+      type: object
+      required:
+        - to_config_id
+      properties:
+        to_config_id:
+          type: string
+          description: Target Agent Config id.
+          example: 019fb39d-25ea-7191-a44f-c0ca1f36bdbe
+    session_upgrade_state:
+      type: string
+      description: Harness-side nest-swap upgrade saga state.
+      enum:
+        - PENDING
+        - RUNNING
+        - SUCCEEDED
+        - FAILED
+        - ROLLED_BACK
+      example: SUCCEEDED
+    session_upgrade:
+      type: object
+      description: >-
+        One nest-swap upgrade of a session onto another Agent Config whose
+        sandbox template differs from the running session. Same-template targets
+        are rejected. On SUCCEEDED the session's config moves to to_config_id.
+        Internal fields (team_id, nest-swap id) are never serialized.
+      properties:
+        upgrade_id:
+          type: string
+          description: Public upgrade id (UUIDv7).
+          example: 019a1b2c-3d4e-7f80-9abc-def012345678
+        session_id:
+          type: string
+          example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        from_config_id:
+          type: string
+          example: 019fb39c-14d9-7080-933e-b9b90e25acda
+        to_config_id:
+          type: string
+          example: 019fb39d-25ea-7191-a44f-c0ca1f36bdbe
+        from_template:
+          type: string
+          example: claude-code
+        to_template:
+          type: string
+          example: claude-code-v2
+        state:
+          $ref: '#/components/schemas/session_upgrade_state'
+        error_message:
+          type: string
+          example: target WORKLOAD_CMD differs
+        created_at:
+          type: string
+          format: date-time
+          example: '2026-08-12T21:04:05.123Z'
+        started_at:
+          type: string
+          format: date-time
+          example: '2026-08-12T21:04:06.123Z'
+        finished_at:
+          type: string
+          format: date-time
+          example: '2026-08-12T21:05:05.123Z'
+    session_upgrade_response:
+      type: object
+      properties:
+        upgrade:
+          $ref: '#/components/schemas/session_upgrade'
     hitl_outcome:
       type: string
       enum:
@@ -90002,6 +90375,49 @@ components:
           description: >-
             ACLs (Access Control Lists) specifying permissions on topics within
             a Kafka cluster.
+        valkey_acl_categories:
+          type: array
+          items:
+            type: string
+          example:
+            - +@read
+          description: >-
+            For Valkey clusters, command categories granted to the user, written
+            as Valkey ACL rules (for example, `+@read`). This option is not
+            currently supported for other database engines.
+        valkey_acl_commands:
+          type: array
+          items:
+            type: string
+          example:
+            - +get
+            - +mget
+          description: >-
+            For Valkey clusters, individual commands granted to the user,
+            written as Valkey ACL rules (for example, `+get`). This option is
+            not currently supported for other database engines.
+        valkey_acl_keys:
+          type: array
+          items:
+            type: string
+          example:
+            - cache:*
+          description: >-
+            For Valkey clusters, key patterns the user can access (for example,
+            `cache:*`). Write patterns without the `~` prefix used in Valkey ACL
+            rules; a leading `~` is treated as part of the key name. This option
+            is not currently supported for other database engines.
+        valkey_acl_channels:
+          type: array
+          items:
+            type: string
+          example:
+            - '*'
+          description: >-
+            For Valkey clusters, Pub/Sub channel patterns the user can access
+            (for example, `*` or `news:*`). Write patterns without the `&`
+            prefix used in Valkey ACL rules. Defaults to `*` when omitted. This
+            option is not currently supported for other database engines.
         mongo_user_settings:
           type: object
           properties:
@@ -90052,12 +90468,17 @@ components:
           enum:
             - primary
             - normal
+            - default
+            - regular
           example: normal
           description: >
-            A string representing the database user's role. The value will be
-            either
+            A string representing the database user's role. For Valkey clusters,
+            the
 
-            "primary" or "normal".
+            value will be either "default" or "regular". For all other engines,
+            the
+
+            value will be either "primary" or "normal".
           readOnly: true
         password:
           type: string
@@ -90237,7 +90658,6 @@ components:
             for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch"
             for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL
             Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition.
-            Advanced Edition engines are currently in public preview.
         version:
           type: string
           example: '8'
@@ -90384,10 +90804,9 @@ components:
           type: integer
           example: 61440
           description: >-
-            Additional storage added to the cluster, in MiB. If null, no
-            additional storage is added to the cluster, beyond what is provided
-            as a base amount from the 'size' and any previously added additional
-            storage.
+            Total storage allocated to the cluster, in MiB, including the base
+            amount provided by the 'size'. The value must fall within the
+            storage range for the cluster's plan.
         metrics_endpoints:
           type: array
           items:
@@ -90478,7 +90897,6 @@ components:
             for Caching, "mongodb" for MongoDB, "kafka" for Kafka, "opensearch"
             for OpenSearch, "valkey" for Valkey, "advanced_pg" for PostgreSQL
             Advanced Edition, and "advanced_mysql" for MySQL Advanced Edition.
-            Advanced Edition engines are currently in public preview.
         version:
           type: string
           example: '8'
@@ -90626,10 +91044,9 @@ components:
           type: integer
           example: 61440
           description: >-
-            Additional storage added to the cluster, in MiB. If null, no
-            additional storage is added to the cluster, beyond what is provided
-            as a base amount from the 'size' and any previously added additional
-            storage.
+            Total storage allocated to the cluster, in MiB, including the base
+            amount provided by the 'size'. The value must fall within the
+            storage range for the cluster's plan.
         metrics_endpoints:
           type: array
           items:
@@ -92881,10 +93298,9 @@ components:
           type: integer
           example: 61440
           description: >-
-            Additional storage added to the cluster, in MiB. If null, no
-            additional storage is added to the cluster, beyond what is provided
-            as a base amount from the 'size' and any previously added additional
-            storage.
+            Total storage allocated to the cluster, in MiB, including the base
+            amount provided by the 'size'. The value must fall within the
+            storage range for the cluster's plan.
       required:
         - size
         - num_nodes
@@ -93125,10 +93541,11 @@ components:
         User settings that can be updated via the Update a Database User
         endpoint.
 
-        Supported for PostgreSQL, Kafka, and OpenSearch clusters. For other
-        engines,
+        Supported for PostgreSQL, Kafka, OpenSearch, and Valkey clusters. For
+        other
 
-        the request returns a 422. MongoDB user roles and database access
+        engines, the request returns a 422. MongoDB user roles and database
+        access
 
         (`mongo_user_settings`) cannot be updated after creation; recreate the
         user
@@ -93215,6 +93632,47 @@ components:
           description: >-
             ACLs (Access Control Lists) specifying permissions on topics within
             a Kafka cluster.
+        valkey_acl_categories:
+          type: array
+          items:
+            type: string
+          example:
+            - +@read
+          description: >-
+            For Valkey clusters, command categories granted to the user, written
+            as Valkey ACL rules (for example, `+@read`). At least one
+            `valkey_acl_*` field must be set when updating a Valkey user. Each
+            list that is set replaces the existing list; lists that are omitted
+            keep their current values.
+        valkey_acl_commands:
+          type: array
+          items:
+            type: string
+          example:
+            - +get
+          description: >-
+            For Valkey clusters, individual commands granted to the user,
+            written as Valkey ACL rules (for example, `+get`).
+        valkey_acl_keys:
+          type: array
+          items:
+            type: string
+          example:
+            - cache:*
+          description: >-
+            For Valkey clusters, key patterns the user can access (for example,
+            `cache:*`). Write patterns without the `~` prefix used in Valkey ACL
+            rules; a leading `~` is treated as part of the key name.
+        valkey_acl_channels:
+          type: array
+          items:
+            type: string
+          example:
+            - '*'
+          description: >-
+            For Valkey clusters, Pub/Sub channel patterns the user can access
+            (for example, `*` or `news:*`). Write patterns without the `&`
+            prefix used in Valkey ACL rules.
     database:
       type: object
       properties:
@@ -125221,6 +125679,21 @@ components:
                   password: example_password
                   settings:
                     pg_allow_replication: true
+            Valkey User with ACLs:
+              value:
+                user:
+                  name: app-04
+                  role: regular
+                  password: example_password
+                  settings:
+                    valkey_acl_categories:
+                      - +@read
+                    valkey_acl_commands:
+                      - +ping
+                    valkey_acl_keys:
+                      - cache:*
+                    valkey_acl_channels:
+                      - '*'
             Kafka User:
               value:
                 user:
