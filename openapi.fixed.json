@@ -305,7 +305,7 @@
           "Action Gateway"
         ],
         "summary": "Create a Provider Credential",
-        "description": "Stores an API key or OAuth client for a catalog provider that supports that\ncredential type. Secret material is write-only. Only you can see and use the\ncredential unless you share it with your team using \u0060reusable_by_team\u0060.\n\nTo use an API key, first create this credential, then create a connection for\nthe same provider with \u0060credential.team_credential.credential_id\u0060 set to the\nreturned \u0060credential.id\u0060. That connection becomes active without OAuth consent.\nIts \u0060user_id\u0060 must match the session\u0027s \u0060actor_id\u0060.\n\nCreating a credential does not replace existing credentials or connections.\nA duplicate display name for the same provider returns 409.",
+        "description": "Stores an API key or OAuth client for a catalog provider that supports that\ncredential type. Secret material is write-only. Only you can see and use the\ncredential unless you share it with your team using \u0060reusable_by_team\u0060.\n\nTo use an API key, first create this credential, then create a connection for\nthe same provider with \u0060credential.team_credential.credential_id\u0060 set to the\nreturned \u0060credential.id\u0060. That connection becomes active without OAuth consent.\nIts \u0060user_id\u0060 must match the session\u0027s \u0060actor_id\u0060.\n\nCreating a credential does not replace existing credentials or connections.\nA duplicate display name for the same provider returns 409. Registering an\nOAuth client ID that is already in use also returns 409. To use a different\ncallback URL alongside an existing credential, register a second OAuth client\nunder a new display name.",
         "operationId": "ProviderCredentialsCreate",
         "requestBody": {
           "content": {
@@ -680,7 +680,7 @@
           "Action Gateway"
         ],
         "summary": "Create a Connection",
-        "description": "Connects a user (\u0060user_id\u0060) to a provider or registered MCP server. OAuth connections start\npending and return \u0060authorization\u0060 with a consent URL; poll \u0060GET /v2/action-gateway/connections/{id}\u0060\nuntil \u0060status\u0060 is \u0060active\u0060 or \u0060expired\u0060. Connections using a team API-key credential (registered\nvia \u0060POST /v2/action-gateway/provider-credentials\u0060 and referenced by\n\u0060credential.team_credential.credential_id\u0060), a \u0060user_api_key\u0060 MCP server (\u0060api_key\u0060), or \u0060none\u0060\nbecome active immediately.\n\nBy default, each DigitalOcean user holds one connection per provider and \u0060user_id\u0060; creating\nanother while one exists (including \u0060pending\u0060 or \u0060expired\u0060) returns 409. Reconnect an existing\nconnection to resume or restart authorization, or \u0060PATCH\u0060 it to change configuration. When\nmultiple connections are enabled for your account, private connections always create a new record\n(up to 10 per provider and \u0060user_id\u0060); team-shared connections remain one per provider and\n\u0060user_id\u0060.",
+        "description": "Connects a user (\u0060user_id\u0060) to a provider or registered MCP server. OAuth connections start\npending and return \u0060authorization\u0060:\n- For DigitalOcean-hosted consent, show the user \u0060authorization.connect_url\u0060 and\n  \u0060authorization.verification_code\u0060, then poll \u0060GET /v2/action-gateway/connections/{id}\u0060 until\n  \u0060status\u0060 is \u0060active\u0060 or \u0060expired\u0060.\n- For an OAuth credential with a custom callback URL, save \u0060connection.id\u0060 and\n  \u0060authorization.state\u0060 in the user\u0027s server-side session, redirect them to\n  \u0060authorization.authorization_url\u0060, and complete the connection from your callback with\n  \u0060POST /v2/action-gateway/connections/{id}/authorization/complete\u0060.\n\nConnections using a team API-key credential (registered via\n\u0060POST /v2/action-gateway/provider-credentials\u0060 and referenced by\n\u0060credential.team_credential.credential_id\u0060), a \u0060user_api_key\u0060 MCP server (\u0060api_key\u0060), or \u0060none\u0060\nbecome active immediately.\n\nBy default, each DigitalOcean user holds one connection per provider and \u0060user_id\u0060; creating\nanother while one exists (including \u0060pending\u0060 or \u0060expired\u0060) returns 409. Use the existing\nconnection ID with \u0060POST /v2/action-gateway/connections/{id}/reconnect\u0060 for DigitalOcean-hosted\nconsent, \u0060POST /v2/action-gateway/connections/{id}/authorization/start\u0060 for your own callback,\nor \u0060PATCH /v2/action-gateway/connections/{id}\u0060 to change configuration. When multiple connections\nare enabled for your account, private connections always create a new record (up to 10 per\nprovider and \u0060user_id\u0060); team-shared connections remain one per provider and \u0060user_id\u0060.",
         "operationId": "ConnectionsCreate",
         "requestBody": {
           "content": {
@@ -702,6 +702,21 @@
                     },
                     "credential": {
                       "digitalocean_oauth": {}
+                    }
+                  }
+                },
+                "custom_callback": {
+                  "summary": "Connect using your GitHub OAuth app and callback URL",
+                  "value": {
+                    "provider": "github",
+                    "user_id": "user-123",
+                    "scopes": [
+                      "read:user"
+                    ],
+                    "credential": {
+                      "team_credential": {
+                        "credential_id": "8d6f2b1a-3c4e-4d5f-9a8b-7c6d5e4f3a2b"
+                      }
                     }
                   }
                 },
@@ -1275,6 +1290,336 @@
           {
             "lang": "cURL",
             "source": "curl -X DELETE \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  \u0022https://api.digitalocean.com/v2/action-gateway/connections/39f9f768-a7f9-4c91-9557-3328c53dd054\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/action-gateway/connections/{id}/reconnect": {
+      "post": {
+        "tags": [
+          "Action Gateway"
+        ],
+        "summary": "Reconnect a Provider Account",
+        "description": "Reconnects an existing account using its connection ID, actor, and credential. Use the\nDigitalOcean token of the user who owns the connection. Send an empty JSON object to resume a\npending flow or restart an expired or revoked default connection. For DigitalOcean-hosted\nconsent, show the returned \u0060authorization.connect_url\u0060 and verification code to the user.\nAn active connection with valid access needs no further authorization.\n\nIf your OAuth app hosts the callback, use\n\u0060POST /v2/action-gateway/connections/{id}/authorization/start\u0060 to get the provider consent URL\nand state.",
+        "operationId": "ConnectionsRestart",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Connection ID.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionsRestartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the connection and any authorization the user needs to complete.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResponse"
+                },
+                "example": {
+                  "connection": {
+                    "id": "39f9f768-a7f9-4c91-9557-3328c53dd054",
+                    "provider": "github",
+                    "user_id": "user-123",
+                    "status": "pending"
+                  },
+                  "authorization": {
+                    "status": "requires_authorization",
+                    "connect_url": "https://cloud.digitalocean.com/security/connectlinks/confirm?token=example-token",
+                    "verification_code": "example1",
+                    "authorization_url": "",
+                    "state": "",
+                    "expires_at": "2026-11-28T16:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "503": {
+            "$ref": "#/components/responses/authorization_unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "action_gateway:create"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -d \u0027{}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/action-gateway/connections/39f9f768-a7f9-4c91-9557-3328c53dd054/reconnect\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/action-gateway/connections/{id}/authorization/start": {
+      "post": {
+        "tags": [
+          "Action Gateway"
+        ],
+        "summary": "Start Authorization on Your Own Domain",
+        "description": "Starts or resumes OAuth consent for a connection whose credential has a custom callback URL.\nUse the connection owner\u0027s token and send an empty JSON object for ordinary consent. A pending\nconnection returns the same URL and state while they are valid. An expired or revoked connection\nstarts a new flow under the same ID. Save the returned state in the user\u0027s server-side session\nand redirect the user to \u0060authorization.authorization_url\u0060.\n\nAn active connection needs no redirect. To let the user choose additional Google Drive files,\nsend \u0060trigger_onepick: true\u0060. Have the user choose files with the Google account they connected.",
+        "operationId": "ConnectionsRunAuthorizationStart",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Connection ID.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionsRunAuthorizationStartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the connection and any authorization the user needs to complete.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResponse"
+                },
+                "example": {
+                  "connection": {
+                    "id": "39f9f768-a7f9-4c91-9557-3328c53dd054",
+                    "provider": "github",
+                    "user_id": "user-123",
+                    "status": "pending"
+                  },
+                  "authorization": {
+                    "status": "requires_authorization",
+                    "connect_url": "",
+                    "verification_code": "",
+                    "authorization_url": "https://github.com/login/oauth/authorize?client_id=example-client\u0026state=example-state",
+                    "state": "example-state",
+                    "expires_at": "2026-11-28T16:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "503": {
+            "$ref": "#/components/responses/authorization_unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "action_gateway:create"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -d \u0027{}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/action-gateway/connections/39f9f768-a7f9-4c91-9557-3328c53dd054/authorization/start\u0022"
+          }
+        ]
+      }
+    },
+    "/v2/action-gateway/connections/{id}/authorization/complete": {
+      "post": {
+        "tags": [
+          "Action Gateway"
+        ],
+        "summary": "Complete Authorization on Your Own Domain",
+        "description": "Call this from your backend when the provider returns the user to your callback. Verify that\nthe returned state matches the value in the user\u0027s server-side session. Use the connection ID\nsaved in that session and send the state with either the provider\u0027s code or its error.\n\nA successful exchange activates a pending connection. A provider error such as \u0060access_denied\u0060\nends the pending flow and returns an expired connection. Completing or canceling a file pick\non an active Google Drive connection leaves it active.\n\nOn HTTP 503, retry the same request. If authorization expired or the provider rejected the\ncode, call \u0060POST /v2/action-gateway/connections/{id}/authorization/start\u0060 for a new flow.",
+        "operationId": "ConnectionsRunAuthorizationComplete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Connection ID.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionAuthorizationComplete"
+              },
+              "examples": {
+                "approved": {
+                  "summary": "User approved access",
+                  "value": {
+                    "state": "example-state",
+                    "code": "example-code"
+                  }
+                },
+                "denied": {
+                  "summary": "User declined access",
+                  "value": {
+                    "state": "example-state",
+                    "error": "access_denied"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the resulting connection status.",
+            "headers": {
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/ratelimit-limit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/ratelimit-remaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionAuthorizationCompleteResponse"
+                },
+                "example": {
+                  "connection": {
+                    "id": "39f9f768-a7f9-4c91-9557-3328c53dd054",
+                    "provider": "github",
+                    "user_id": "user-123",
+                    "status": "active"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error"
+          },
+          "503": {
+            "$ref": "#/components/responses/authorization_unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": [
+              "action_gateway:create"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -X POST \\\n  -H \u0022Authorization: Bearer $DIGITALOCEAN_TOKEN\u0022 \\\n  -H \u0022Content-Type: application/json\u0022 \\\n  -d \u0027{\u0022state\u0022:\u0022example-state\u0022,\u0022code\u0022:\u0022example-code\u0022}\u0027 \\\n  \u0022https://api.digitalocean.com/v2/action-gateway/connections/39f9f768-a7f9-4c91-9557-3328c53dd054/authorization/complete\u0022"
           }
         ]
       }
@@ -23605,6 +23950,222 @@
           {
             "lang": "Python",
             "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\ninsights = client.billing.list_insights(\n    account_urn=\u0022do:team:12345678-1234-1234-1234-123456789012\u0022,\n    start_date=\u00222025-01-01\u0022,\n    end_date=\u00222025-01-31\u0022,\n    per_page=100,\n    page=1\n)"
+          }
+        ]
+      }
+    },
+    "/v2/catalog/products": {
+      "get": {
+        "tags": [
+          "Product Catalog [Public Preview]"
+        ],
+        "summary": "List Products for a SKU",
+        "description": "To get the current prices for one SKU, send a GET request to\n\u0060/v2/catalog/products?sku=$SKU\u0060.\n\nThe response is a list holding at most one product, because exactly one SKU is\nlooked up. Only prices in effect now are returned.\n",
+        "operationId": "CatalogListProducts",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/sku"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/products"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests-2"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error-2"
+          },
+          "503": {
+            "$ref": "#/components/responses/catalog_unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error-2"
+          }
+        },
+        "security": [],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl \u0022https://api.digitalocean.com/v2/catalog/products?sku=1-DR-DROPL-00700\u0022"
+          },
+          {
+            "lang": "Python",
+            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\nresp = client.catalog.list_products(sku=\u00221-DR-DROPL-00700\u0022)"
+          }
+        ]
+      }
+    },
+    "/v2/catalog/product-groups": {
+      "get": {
+        "tags": [
+          "Product Catalog [Public Preview]"
+        ],
+        "summary": "List Product Groups",
+        "description": "To list the product groups, send a GET request to \u0060/v2/catalog/product-groups\u0060.\n\nGroups form a tree: a group with a \u0060parent_id\u0060 belongs to that group. Use a group\u0027s\n\u0060id\u0060 to [search its SKUs](#operation/catalog_list_group_skus), and its\n\u0060searchable_attributes\u0060 to see which filters that search accepts.\n",
+        "operationId": "CatalogListProductGroups",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/product_groups"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests-2"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error-2"
+          },
+          "503": {
+            "$ref": "#/components/responses/catalog_unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error-2"
+          }
+        },
+        "security": [],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl \u0022https://api.digitalocean.com/v2/catalog/product-groups\u0022"
+          },
+          {
+            "lang": "Python",
+            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\nresp = client.catalog.list_product_groups()"
+          }
+        ]
+      }
+    },
+    "/v2/catalog/product-groups/{groupId}/skus": {
+      "get": {
+        "tags": [
+          "Product Catalog [Public Preview]"
+        ],
+        "summary": "Search SKUs in a Product Group",
+        "description": "To search the SKUs in a product group, send a GET request to\n\u0060/v2/catalog/product-groups/$GROUP_ID/skus\u0060.\n\nThe search includes SKUs in the group\u0027s child groups too. With no query\nparameters, every SKU in the group is returned, 20 at a time.\n",
+        "operationId": "CatalogListGroupSkus",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "description": "The \u0060id\u0060 of a product group, as returned by the [List Product Groups](#operation/catalog_list_product_groups) endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "droplet-dedicated-amd"
+          },
+          {
+            "$ref": "#/components/parameters/filter"
+          },
+          {
+            "$ref": "#/components/parameters/max_monthly_price"
+          },
+          {
+            "$ref": "#/components/parameters/skus"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_page_size"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/group_skus"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request-2"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests-2"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error-2"
+          },
+          "503": {
+            "$ref": "#/components/responses/catalog_unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error-2"
+          }
+        },
+        "security": [],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl -G \u0022https://api.digitalocean.com/v2/catalog/product-groups/droplet-dedicated-amd/skus\u0022 \\\n  --data-urlencode \u0022filter=vcpu\u003E=32\u0022 \\\n  --data-urlencode \u0022filter=disk_gb\u003E=50\u0022 \\\n  --data-urlencode \u0022max_monthly_price=900\u0022 \\\n  --data-urlencode \u0022page_size=1\u0022"
+          },
+          {
+            "lang": "Python",
+            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\nresp = client.catalog.list_group_skus(\n    group_id=\u0022droplet-dedicated-amd\u0022,\n    filter=[\u0022vcpu\u003E=32\u0022, \u0022disk_gb\u003E=50\u0022],\n    max_monthly_price=\u0022900\u0022,\n    page_size=1,\n)"
+          }
+        ]
+      }
+    },
+    "/v2/catalog/skus": {
+      "get": {
+        "tags": [
+          "Product Catalog [Public Preview]"
+        ],
+        "summary": "Search All SKUs",
+        "description": "To search every SKU in the catalog, send a GET request to \u0060/v2/catalog/skus\u0060.\n\nThis works like [Search SKUs in a Product Group](#operation/catalog_list_group_skus),\nbut across all groups. A \u0060filter\u0060 can use any attribute that is searchable in at\nleast one group.\n",
+        "operationId": "CatalogListSkus",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/filter"
+          },
+          {
+            "$ref": "#/components/parameters/max_monthly_price"
+          },
+          {
+            "$ref": "#/components/parameters/skus"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_page_size"
+          },
+          {
+            "$ref": "#/components/parameters/parameters_page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/skus"
+          },
+          "400": {
+            "$ref": "#/components/responses/bad_request-2"
+          },
+          "429": {
+            "$ref": "#/components/responses/too_many_requests-2"
+          },
+          "500": {
+            "$ref": "#/components/responses/server_error-2"
+          },
+          "503": {
+            "$ref": "#/components/responses/catalog_unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/unexpected_error-2"
+          }
+        },
+        "security": [],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl \u0022https://api.digitalocean.com/v2/catalog/skus?skus=1-DR-DROPL-00700\u0026skus=1-DR-DROPL-00701\u0022"
+          },
+          {
+            "lang": "Python",
+            "source": "import os\nfrom pydo import Client\n\nclient = Client(token=os.environ.get(\u0022DIGITALOCEAN_TOKEN\u0022))\n\nresp = client.catalog.list_skus(skus=[\u00221-DR-DROPL-00700\u0022, \u00221-DR-DROPL-00701\u0022])"
           }
         ]
       }
@@ -49771,7 +50332,7 @@
             "$ref": "#/components/responses/nfs_create"
           },
           "400": {
-            "$ref": "#/components/responses/bad_request-2"
+            "$ref": "#/components/responses/bad_request-3"
           },
           "401": {
             "$ref": "#/components/responses/unauthorized"
@@ -56277,10 +56838,10 @@
         "operationId": "SandboxesList",
         "parameters": [
           {
-            "$ref": "#/components/parameters/parameters_page_size"
+            "$ref": "#/components/parameters/parameters_page_size-2"
           },
           {
-            "$ref": "#/components/parameters/parameters_page_token"
+            "$ref": "#/components/parameters/parameters_page_token-2"
           },
           {
             "$ref": "#/components/parameters/state"
@@ -56544,10 +57105,10 @@
         "operationId": "SandboxesListWorkspaces",
         "parameters": [
           {
-            "$ref": "#/components/parameters/parameters_page_size"
+            "$ref": "#/components/parameters/parameters_page_size-2"
           },
           {
-            "$ref": "#/components/parameters/parameters_page_token"
+            "$ref": "#/components/parameters/parameters_page_token-2"
           },
           {
             "$ref": "#/components/parameters/workspace_state"
@@ -56848,10 +57409,10 @@
         "operationId": "SandboxesListTemplates",
         "parameters": [
           {
-            "$ref": "#/components/parameters/parameters_page_size"
+            "$ref": "#/components/parameters/parameters_page_size-2"
           },
           {
-            "$ref": "#/components/parameters/parameters_page_token"
+            "$ref": "#/components/parameters/parameters_page_token-2"
           }
         ],
         "responses": {
@@ -57260,10 +57821,10 @@
             "example": "11111111-2222-4333-8444-555555555555"
           },
           {
-            "$ref": "#/components/parameters/parameters_page_size"
+            "$ref": "#/components/parameters/parameters_page_size-2"
           },
           {
-            "$ref": "#/components/parameters/parameters_page_token"
+            "$ref": "#/components/parameters/parameters_page_token-2"
           }
         ],
         "responses": {
@@ -57385,10 +57946,10 @@
             "$ref": "#/components/parameters/filter_sandbox_id"
           },
           {
-            "$ref": "#/components/parameters/parameters_page_size"
+            "$ref": "#/components/parameters/parameters_page_size-2"
           },
           {
-            "$ref": "#/components/parameters/parameters_page_token"
+            "$ref": "#/components/parameters/parameters_page_token-2"
           }
         ],
         "responses": {
@@ -62805,7 +63366,7 @@
             "$ref": "#/components/responses/key_create"
           },
           "400": {
-            "$ref": "#/components/responses/bad_request-3"
+            "$ref": "#/components/responses/bad_request-4"
           },
           "401": {
             "$ref": "#/components/responses/unauthorized"
@@ -63059,7 +63620,7 @@
             "$ref": "#/components/responses/key_update"
           },
           "400": {
-            "$ref": "#/components/responses/bad_request-3"
+            "$ref": "#/components/responses/bad_request-4"
           },
           "401": {
             "$ref": "#/components/responses/unauthorized"
@@ -63132,7 +63693,7 @@
             "$ref": "#/components/responses/key_update"
           },
           "400": {
-            "$ref": "#/components/responses/bad_request-3"
+            "$ref": "#/components/responses/bad_request-4"
           },
           "401": {
             "$ref": "#/components/responses/unauthorized"
@@ -82825,18 +83386,18 @@
               "type": "string"
             },
             "description": "Deprecated: read \u0060oauth.scopes\u0060. Duplicated here so a reader of the pre-union shape keeps working; empty for a kind with no OAuth grant.",
+            "deprecated": true,
             "example": [
               "write:jira-work"
-            ],
-            "deprecated": true
+            ]
           },
           "granted_at": {
             "type": "string",
             "description": "Deprecated: read \u0060oauth.granted_at\u0060.",
             "format": "date-time",
             "nullable": true,
-            "example": "2026-07-14T00:52:10Z",
-            "deprecated": true
+            "deprecated": true,
+            "example": "2026-07-14T00:52:10Z"
           },
           "owning_user_id": {
             "type": "string",
@@ -83094,6 +83655,67 @@
           }
         },
         "description": "Returns the updated connection and optional status check result."
+      },
+      "ConnectionAuthorizationComplete": {
+        "required": [
+          "state"
+        ],
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "code"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ],
+        "properties": {
+          "state": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Provider-returned state that matches the value saved in the user\u0027s session.",
+            "example": "example-state"
+          },
+          "code": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Authorization code returned by the provider after the user approves access.",
+            "example": "example-code"
+          },
+          "error": {
+            "minLength": 1,
+            "type": "string",
+            "description": "OAuth error returned by the provider if authorization failed.",
+            "example": "access_denied"
+          },
+          "error_description": {
+            "type": "string",
+            "description": "Provider\u0027s optional explanation of the error.",
+            "example": "The user denied access."
+          },
+          "picked_file_ids": {
+            "type": "string",
+            "description": "Comma-separated file IDs returned by Google\u0027s file picker, if used.",
+            "example": "example-file-1,example-file-2"
+          }
+        },
+        "description": "The values returned to your OAuth callback. Send state and exactly one of code or error."
+      },
+      "ConnectionAuthorizationCompleteResponse": {
+        "required": [
+          "connection"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/Connection"
+          }
+        },
+        "description": "The connection after processing the provider\u0027s callback."
       },
       "McpServerNetwork": {
         "type": "object",
@@ -85245,8 +85867,8 @@
           "auth_type": {
             "type": "string",
             "description": "Deprecated: read \u0060auth_types\u0060, since a provider may accept more than one credential kind. This is the first entry of \u0060auth_types\u0060 other than \u0060none\u0060, or \u0060none\u0060 when that is the only entry.",
-            "example": "oauth",
-            "deprecated": true
+            "deprecated": true,
+            "example": "oauth"
           },
           "scopes": {
             "type": "array",
@@ -90712,8 +91334,8 @@
             "type": "string",
             "description": "Prefix-based match. Only 1 of \u0060exact\u0060, \u0060prefix\u0060, or \u0060regex\u0060 must be set.",
             "nullable": true,
-            "example": "https://www.example.com",
-            "deprecated": true
+            "deprecated": true,
+            "example": "https://www.example.com"
           },
           "regex": {
             "maxLength": 256,
@@ -92806,8 +93428,8 @@
           "tier_downgrade_to": {
             "title": "The slug of the corresponding downgradable instance size on the lower tier",
             "type": "string",
-            "example": "basic",
-            "deprecated": true
+            "deprecated": true,
+            "example": "basic"
           },
           "tier_slug": {
             "title": "The slug of the tier to which this instance size belongs",
@@ -92817,8 +93439,8 @@
           "tier_upgrade_to": {
             "title": "The slug of the corresponding upgradable instance size on the higher tier",
             "type": "string",
-            "example": "basic",
-            "deprecated": true
+            "deprecated": true,
+            "example": "basic"
           },
           "usd_per_month": {
             "title": "The cost of this instance size in USD per month",
@@ -92919,8 +93541,8 @@
             "type": "integer",
             "description": "The monthly cost of the proposed app in USD using the previous pricing plan tier. For example, if you propose an app that uses the Professional tier, the \u0060app_tier_downgrade_cost\u0060 field displays the monthly cost of the app if it were to use the Basic tier. If the proposed app already uses the lest expensive tier, the field is empty.",
             "format": "int32",
-            "example": 17,
-            "deprecated": true
+            "deprecated": true,
+            "example": 17
           }
         }
       },
@@ -93883,6 +94505,315 @@
           }
         }
       },
+      "Attribute": {
+        "required": [
+          "name",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the attribute.",
+            "example": "memory_gb"
+          },
+          "value": {
+            "type": "string",
+            "description": "Value of the attribute.",
+            "example": "64"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of the value. Left out when the value has no unit.",
+            "example": "GIB"
+          }
+        },
+        "description": "A property of a SKU, such as its vCPU count or memory."
+      },
+      "Price": {
+        "required": [
+          "unit",
+          "rate",
+          "currency",
+          "price_attributes"
+        ],
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "description": "What \u0060rate\u0060 is charged per, such as \u0060ITEM_PER_HOUR\u0060 or \u0060GIB\u0060. Every unit is listed in the Product Catalog overview.",
+            "example": "ITEM_PER_SECOND"
+          },
+          "rate": {
+            "type": "string",
+            "description": "Price per \u0060unit\u0060.",
+            "example": "0.000322632915"
+          },
+          "min_amount": {
+            "type": "string",
+            "description": "The least you are charged for this price in a month.",
+            "example": "0.01"
+          },
+          "max_amount": {
+            "type": "string",
+            "description": "The most you are charged for this price in a month.",
+            "example": "864.14"
+          },
+          "min_usage": {
+            "type": "string",
+            "description": "The least usage that is charged, in \u0060unit\u0060.",
+            "example": "60"
+          },
+          "max_usage": {
+            "type": "string",
+            "description": "The most usage that is charged in a month, in \u0060unit\u0060.",
+            "example": "2678400"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency of the amounts.",
+            "example": "USD"
+          },
+          "price_attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "description": "Properties that tell apart the prices of a product that has more than one."
+          },
+          "scaled_rate": {
+            "type": "string",
+            "description": "The rate charged now. Usually the same as \u0060rate\u0060.",
+            "example": "0.000322632915"
+          },
+          "scaled_max_amount": {
+            "type": "string",
+            "description": "The monthly maximum charged now. Usually the same as \u0060max_amount\u0060.",
+            "example": "864.14"
+          }
+        },
+        "description": "One way a product is charged."
+      },
+      "Allowance": {
+        "required": [
+          "quantity",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "allowance_id": {
+            "type": "string",
+            "description": "Identifier of the allowance.",
+            "example": "DROPLET_BANDWIDTH"
+          },
+          "quantity": {
+            "type": "string",
+            "description": "How much free usage is included, in \u0060unit\u0060.",
+            "example": "9000"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of \u0060quantity\u0060.",
+            "example": "GIB"
+          }
+        },
+        "description": "Free usage that comes with a product."
+      },
+      "Product": {
+        "required": [
+          "sku",
+          "display_name",
+          "category",
+          "prices",
+          "allowances",
+          "attributes"
+        ],
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "The product\u0027s billing identifier.",
+            "example": "1-DR-DROPL-00700"
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Name of the product.",
+            "example": "v5 General Purpose"
+          },
+          "category": {
+            "type": "string",
+            "description": "Type of product, such as \u0060IAAS\u0060, \u0060PAAS\u0060 or \u0060SAAS\u0060.",
+            "example": "IAAS"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Price"
+            },
+            "description": "How the product is charged. A product can be charged in more than one way."
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allowance"
+            },
+            "description": "Free usage that comes with the product."
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "description": "Properties of the product."
+          },
+          "product_group_id": {
+            "type": "string",
+            "description": "The \u0060id\u0060 of the product group this product belongs to. Left out when it has no group.",
+            "example": "droplet-dedicated-amd"
+          }
+        },
+        "description": "A product as it is sold today."
+      },
+      "ProductGroup": {
+        "required": [
+          "id",
+          "name",
+          "searchable_attributes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The group\u0027s identifier. Use it as \u0060group_id\u0060 when searching SKUs.",
+            "example": "droplet-dedicated-amd"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the group.",
+            "example": "Dedicated AMD"
+          },
+          "parent_id": {
+            "type": "string",
+            "description": "The \u0060id\u0060 of the group this group belongs to. Left out for top-level groups.",
+            "example": "droplets"
+          },
+          "searchable_attributes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Attribute names that can be used in \u0060filter\u0060 when searching this group.",
+            "example": [
+              "cpu_type",
+              "disk_gb",
+              "memory_gb",
+              "network_throughput_gbps",
+              "plan_family",
+              "vcpu"
+            ]
+          }
+        },
+        "description": "A group of related SKUs, such as Droplets or GPU Droplets."
+      },
+      "CatalogPrice": {
+        "required": [
+          "currency",
+          "unit",
+          "rate"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Currency of the amounts.",
+            "example": "USD"
+          },
+          "unit": {
+            "type": "string",
+            "description": "What \u0060rate\u0060 is charged per, such as \u0060ITEM_PER_HOUR\u0060 or \u0060GIB\u0060. Every unit is listed in the Product Catalog overview.",
+            "example": "ITEM_PER_SECOND"
+          },
+          "rate": {
+            "type": "string",
+            "description": "Price per \u0060unit\u0060.",
+            "example": "0.000322632915"
+          },
+          "monthly_cap": {
+            "type": "string",
+            "description": "The most you are charged for this price in a month. Left out when there is no cap.",
+            "example": "864.14"
+          }
+        },
+        "description": "One way a SKU is charged."
+      },
+      "CatalogAllowance": {
+        "required": [
+          "quantity",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "description": "How much free usage is included, in \u0060unit\u0060.",
+            "example": "9000"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of \u0060quantity\u0060.",
+            "example": "GIB"
+          }
+        },
+        "description": "Free usage that comes with a SKU."
+      },
+      "CatalogSku": {
+        "required": [
+          "sku",
+          "display_name",
+          "group",
+          "attributes",
+          "prices",
+          "allowances"
+        ],
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "The SKU\u0027s billing identifier.",
+            "example": "1-DR-DROPL-00700"
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Name of the SKU.",
+            "example": "v5 General Purpose"
+          },
+          "group": {
+            "$ref": "#/components/schemas/CatalogSkuGroup"
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "description": "Properties of the SKU, sorted by name."
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogPrice"
+            },
+            "description": "How the SKU is charged."
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogAllowance"
+            },
+            "description": "Free usage that comes with the SKU."
+          }
+        },
+        "description": "A SKU with its attributes and current prices."
+      },
       "DatabaseLayoutOption": {
         "type": "object",
         "properties": {
@@ -94246,7 +95177,10 @@
               "type": "string"
             },
             "description": "An array of tags that have been applied to the database cluster. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:read\u0060 scope.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              "production"
+            ]
           },
           "db_names": {
             "type": "array",
@@ -94255,7 +95189,10 @@
             },
             "description": "An array of strings containing the names of databases created in the database cluster.",
             "nullable": true,
-            "readOnly": true
+            "readOnly": true,
+            "example": [
+              "doadmin"
+            ]
           },
           "ui_connection": {
             "$ref": "#/components/schemas/DatabaseClusterReadUiConnection"
@@ -98179,7 +99116,11 @@
           "type": "string"
         },
         "description": "A flat array of tag names as strings to be applied to the resource. Tag names may be for either existing or new tags. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:create\u0060 scope.",
-        "nullable": true
+        "nullable": true,
+        "example": [
+          "base-image",
+          "prod"
+        ]
       },
       "Image": {
         "type": "object",
@@ -98682,7 +99623,11 @@
             },
             "description": "A flat array of tag names as strings to apply to the Droplet after it is created. Tag names can either be existing or new tags.\u003Cbr\u003ERequires \u0060tag:create\u0060 scope.",
             "default": [],
-            "nullable": true
+            "nullable": true,
+            "example": [
+              "env:prod",
+              "web"
+            ]
           },
           "user_data": {
             "type": "string",
@@ -98693,8 +99638,8 @@
             "type": "boolean",
             "description": "This parameter has been deprecated. Use \u0060vpc_uuid\u0060 instead to specify a VPC network for the Droplet. If no \u0060vpc_uuid\u0060 is provided, the Droplet will be placed in your account\u0027s default VPC for the region.",
             "default": false,
-            "example": true,
-            "deprecated": true
+            "deprecated": true,
+            "example": true
           },
           "volumes": {
             "type": "array",
@@ -98821,7 +99766,11 @@
             },
             "description": "A flat array of tag names as strings to apply to the Droplet after it is created. Tag names can either be existing or new tags.\u003Cbr\u003ERequires \u0060tag:create\u0060 scope.",
             "default": [],
-            "nullable": true
+            "nullable": true,
+            "example": [
+              "env:prod",
+              "web"
+            ]
           },
           "user_data": {
             "type": "string",
@@ -98832,8 +99781,8 @@
             "type": "boolean",
             "description": "This parameter has been deprecated. Use \u0060vpc_uuid\u0060 instead to specify a VPC network for the Droplet. If no \u0060vpc_uuid\u0060 is provided, the Droplet will be placed in your account\u0027s default VPC for the region.",
             "default": false,
-            "example": true,
-            "deprecated": true
+            "deprecated": true,
+            "example": true
           },
           "volumes": {
             "type": "array",
@@ -99228,7 +100177,10 @@
               "type": "integer"
             },
             "description": "An array containing the IDs of the Droplets assigned to the firewall. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060droplet:read\u0060 scope.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              8043964
+            ]
           },
           "tags": {
             "$ref": "#/components/schemas/FirewallAllOf1Tags"
@@ -99279,10 +100231,10 @@
               "type": "string"
             },
             "description": "An array of unique identifiers for the floating IPs to be scheduled for deletion.",
+            "deprecated": true,
             "example": [
               "6186916"
-            ],
-            "deprecated": true
+            ]
           },
           "reserved_ips": {
             "type": "array",
@@ -103242,8 +104194,8 @@
             "type": "string",
             "description": "Deprecated alias for \u0060environment_id\u0060. Accepted for backward compatibility; must equal \u0060environment_id\u0060 when both are set. Both set and different returns 400. Required when \u0060type\u0060 is \u0060agent\u0060 if \u0060environment_id\u0060 is omitted; must be omitted when \u0060type\u0060 is \u0060inference\u0060.",
             "format": "uuid",
-            "example": "01a0f3d5-b58d-7c99-a743-7ca0397b7f5d",
-            "deprecated": true
+            "deprecated": true,
+            "example": "01a0f3d5-b58d-7c99-a743-7ca0397b7f5d"
           },
           "signal_type": {
             "type": "array",
@@ -103408,8 +104360,8 @@
             "type": "string",
             "description": "Deprecated alias for \u0060environment_id\u0060. Accepted for backward compatibility; must equal \u0060environment_id\u0060 when both are set. Both set and different returns 400. Required when \u0060type\u0060 is \u0060agent\u0060 if \u0060environment_id\u0060 is omitted; must be omitted when \u0060type\u0060 is \u0060inference\u0060.",
             "format": "uuid",
-            "example": "01a10d3f-2c09-764f-99f8-458e521627f3",
-            "deprecated": true
+            "deprecated": true,
+            "example": "01a10d3f-2c09-764f-99f8-458e521627f3"
           }
         },
         "additionalProperties": false,
@@ -103932,7 +104884,11 @@
               "type": "string"
             },
             "description": "A boolean value indicating whether GPU nodes in the cluster are launched with images that do not include pre-installed GPU drivers, allowing GPU drivers to be managed by a GPU operator instead. Mutually exclusive with other GPU-related cluster options, such as \u0060nvidia_gpu_dra_driver\u0060 and \u0060amd_gpu_dra_driver\u0060. When omitted on create, the default value is false.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              "registry-a",
+              "registry-b"
+            ]
           },
           "control_plane_firewall": {
             "$ref": "#/components/schemas/ControlPlaneFirewall"
@@ -106969,40 +107925,40 @@
             "type": "string",
             "description": "A unique ID that can be used to identify and reference the partner attachment.",
             "readOnly": true,
-            "example": "5a4981aa-9653-4bd1-bef5-d6bff52042e4",
-            "x-order": 1
+            "x-order": 1,
+            "example": "5a4981aa-9653-4bd1-bef5-d6bff52042e4"
           },
           "name": {
             "pattern": "^[a-zA-Z0-9\\-\\.]\u002B$",
             "type": "string",
             "description": "The name of the partner attachment. Must be unique and may only contain alphanumeric characters, dashes, and periods.",
-            "example": "env.prod-partner-network-connect",
-            "x-order": 2
+            "x-order": 2,
+            "example": "env.prod-partner-network-connect"
           },
           "state": {
             "type": "string",
             "description": "The current operational state of the attachment.",
             "readOnly": true,
-            "example": "active",
-            "x-order": 4
+            "x-order": 4,
+            "example": "active"
           },
           "connection_bandwidth_in_mbps": {
             "type": "integer",
             "description": "The bandwidth (in Mbps) of the connection.",
-            "example": 1000,
-            "x-order": 5
+            "x-order": 5,
+            "example": 1000
           },
           "region": {
             "type": "string",
             "description": "The region where the partner attachment is located.",
-            "example": "nyc",
-            "x-order": 6
+            "x-order": 6,
+            "example": "nyc"
           },
           "naas_provider": {
             "type": "string",
             "description": "The Network as a Service (NaaS) provider for the partner attachment.",
-            "example": "megaport",
-            "x-order": 7
+            "x-order": 7,
+            "example": "megaport"
           },
           "vpc_ids": {
             "minItems": 1,
@@ -107011,11 +107967,11 @@
               "type": "string"
             },
             "description": "An array of VPC network IDs.",
+            "x-order": 8,
             "example": [
               "c140286f-e6ce-4131-8b7b-df4590ce8d6a",
               "994a2735-dc84-11e8-80bc-3cfdfea9fba1"
-            ],
-            "x-order": 8
+            ]
           },
           "bgp": {
             "$ref": "#/components/schemas/PartnerAttachmentBgp"
@@ -107025,15 +107981,15 @@
             "description": "A time value given in ISO8601 combined date and time format.",
             "format": "date-time",
             "readOnly": true,
-            "example": "2020-03-13T19:20:47.442049222Z",
-            "x-order": 10
+            "x-order": 10,
+            "example": "2020-03-13T19:20:47.442049222Z"
           },
           "parent_uuid": {
             "type": "string",
             "description": "Associated partner attachment UUID",
             "readOnly": true,
-            "example": "34259a41-0ca6-4a6b-97dd-a22bcab900dd",
-            "x-order": 11
+            "x-order": 11,
+            "example": "34259a41-0ca6-4a6b-97dd-a22bcab900dd"
           },
           "children": {
             "minItems": 1,
@@ -107043,10 +107999,10 @@
             },
             "description": "An array of associated partner attachment UUIDs.",
             "readOnly": true,
+            "x-order": 12,
             "example": [
               "ee1ad867-7026-44a5-bfcc-2587b52e1291"
-            ],
-            "x-order": 12
+            ]
           }
         }
       },
@@ -107120,22 +108076,22 @@
           "value": {
             "type": "string",
             "readOnly": true,
-            "example": "5a4981aa-9653-4bd1-bef5-d6bff52042e4",
-            "x-order": 1
+            "x-order": 1,
+            "example": "5a4981aa-9653-4bd1-bef5-d6bff52042e4"
           },
           "created_at": {
             "type": "string",
             "description": "A time value given in the ISO 8601 combined date and time format.",
             "format": "date-time",
             "readOnly": true,
-            "example": "2020-03-13T19:20:47.442049222Z",
-            "x-order": 2
+            "x-order": 2,
+            "example": "2020-03-13T19:20:47.442049222Z"
           },
           "state": {
             "type": "string",
             "readOnly": true,
-            "example": "CREATED",
-            "x-order": 3
+            "x-order": 3,
+            "example": "CREATED"
           }
         }
       },
@@ -110255,7 +111211,11 @@
               "type": "string"
             },
             "description": "An array of Tags the snapshot has been tagged with.\u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:read\u0060 scope.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              "web",
+              "env:prod"
+            ]
           }
         }
       },
@@ -110788,7 +111748,11 @@
           "type": "string"
         },
         "description": "A flat array of tag names as strings applied to the resource. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:read\u0060 scope.",
-        "nullable": true
+        "nullable": true,
+        "example": [
+          "base-image",
+          "prod"
+        ]
       },
       "VolumeFull": {
         "type": "object",
@@ -111035,7 +111999,7 @@
             "type": "integer",
             "description": "A unique identifier for the resource that the action is associated with.",
             "nullable": true,
-            "example": null
+            "example": 3164444
           },
           "id": {
             "type": "integer",
@@ -125803,6 +126767,16 @@
         },
         "description": "Presigned download URLs for a batch job. URLs are short-lived \u2014 download the artifacts soon after fetching them.\n"
       },
+      "AuthorizationUnavailableResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "The reason authorization is unavailable.",
+            "example": "OAuth provider authorization is temporarily unavailable"
+          }
+        }
+      },
       "DataPlaneResponsesForbiddenResponse": {
         "oneOf": [
           {
@@ -126278,6 +127252,112 @@
             "type": "integer",
             "description": "Current page number",
             "example": 1
+          }
+        }
+      },
+      "ProductsResponse": {
+        "required": [
+          "products",
+          "terms"
+        ],
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "terms": {
+            "type": "string",
+            "description": "Legal notes that apply to every price returned.",
+            "example": "All prices are exclusive of applicable taxes. This API is currently in Public Preview."
+          }
+        }
+      },
+      "ProductGroupsResponse": {
+        "required": [
+          "groups",
+          "terms"
+        ],
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductGroup"
+            }
+          },
+          "terms": {
+            "type": "string",
+            "description": "Legal notes that apply to every price returned.",
+            "example": "All prices are exclusive of applicable taxes. This API is currently in Public Preview."
+          }
+        }
+      },
+      "GroupSkusResponse": {
+        "required": [
+          "group",
+          "skus",
+          "total_count",
+          "terms"
+        ],
+        "type": "object",
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/GroupSkusResponseGroup"
+          },
+          "skus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogSku"
+            }
+          },
+          "total_count": {
+            "type": "integer",
+            "description": "Number of matching SKUs across all pages.",
+            "example": 2
+          },
+          "next_page_token": {
+            "type": "string",
+            "description": "Pass as \u0060page_token\u0060 to get the next page. Left out on the last page.",
+            "example": "eyJvZmZzZXQiOjF9"
+          },
+          "terms": {
+            "type": "string",
+            "description": "Legal notes that apply to every price returned.",
+            "example": "All prices are exclusive of applicable taxes. This API is currently in Public Preview."
+          }
+        }
+      },
+      "SkusResponse": {
+        "required": [
+          "skus",
+          "total_count",
+          "terms"
+        ],
+        "type": "object",
+        "properties": {
+          "skus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogSku"
+            }
+          },
+          "total_count": {
+            "type": "integer",
+            "description": "Number of matching SKUs across all pages.",
+            "example": 2
+          },
+          "next_page_token": {
+            "type": "string",
+            "description": "Pass as \u0060page_token\u0060 to get the next page. Left out on the last page.",
+            "example": "eyJvZmZzZXQiOjF9"
+          },
+          "terms": {
+            "type": "string",
+            "description": "Legal notes that apply to every price returned.",
+            "example": "All prices are exclusive of applicable taxes. This API is currently in Public Preview."
           }
         }
       },
@@ -131345,18 +132425,18 @@
               "type": "string"
             },
             "description": "Deprecated: read \u0060oauth.scopes\u0060. Duplicated here so a reader of the pre-union shape keeps working; empty for a kind with no OAuth grant.",
+            "deprecated": true,
             "example": [
               "write:jira-work"
-            ],
-            "deprecated": true
+            ]
           },
           "granted_at": {
             "type": "string",
             "description": "Deprecated: read \u0060oauth.granted_at\u0060.",
             "format": "date-time",
             "nullable": true,
-            "example": "2026-07-14T00:52:10Z",
-            "deprecated": true
+            "deprecated": true,
+            "example": "2026-07-14T00:52:10Z"
           },
           "owning_user_id": {
             "type": "string",
@@ -131374,23 +132454,33 @@
           },
           "connect_url": {
             "type": "string",
-            "description": "Browser URL, on a DigitalOcean Cloud origin, where the user authorizes the connection.",
+            "description": "DigitalOcean-hosted consent URL. Empty when your app hosts the callback.",
             "example": "https://cloud.digitalocean.com/security/connectlinks/confirm?token=eyJhbGciOi"
           },
           "verification_code": {
             "type": "string",
-            "description": "Verification code issued with \u0060connect_url\u0060.",
+            "description": "Verification code issued with \u0060connect_url\u0060. Empty when your app hosts the callback.",
             "example": "97rwxzcy"
+          },
+          "authorization_url": {
+            "type": "string",
+            "description": "Provider consent URL to open in the user\u0027s browser when your app hosts the callback. Empty for DigitalOcean-hosted consent.",
+            "example": "https://github.com/login/oauth/authorize?client_id=example-client\u0026state=example-state"
+          },
+          "state": {
+            "type": "string",
+            "description": "Store this value in the user\u0027s server-side session and compare it with the state returned to your callback. Empty for DigitalOcean-hosted consent.",
+            "example": "example-state"
           },
           "expires_at": {
             "type": "string",
-            "description": "When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom \u0060redirect_url\u0060 credentials) to get a new link.",
+            "description": "When the authorization expires. If the link expires, call \u0060POST /v2/action-gateway/connections/{id}/reconnect\u0060 (or \u0060POST /v2/action-gateway/connections/{id}/authorization/start\u0060 for custom \u0060redirect_url\u0060 credentials) to get a new link.",
             "format": "date-time",
             "nullable": true,
             "example": "2026-07-14T01:00:00Z"
           }
         },
-        "description": "Present only while the connection is pending."
+        "description": "Present when the user needs to authorize access or choose additional files."
       },
       "GetConnectionResponseConnection": {
         "type": "object",
@@ -131495,18 +132585,18 @@
               "type": "string"
             },
             "description": "Deprecated: read \u0060oauth.scopes\u0060. Duplicated here so a reader of the pre-union shape keeps working; empty for a kind with no OAuth grant.",
+            "deprecated": true,
             "example": [
               "write:jira-work"
-            ],
-            "deprecated": true
+            ]
           },
           "granted_at": {
             "type": "string",
             "description": "Deprecated: read \u0060oauth.granted_at\u0060.",
             "format": "date-time",
             "nullable": true,
-            "example": "2026-07-14T00:52:10Z",
-            "deprecated": true
+            "deprecated": true,
+            "example": "2026-07-14T00:52:10Z"
           },
           "owning_user_id": {
             "type": "string",
@@ -131524,17 +132614,27 @@
           },
           "connect_url": {
             "type": "string",
-            "description": "Browser URL, on a DigitalOcean Cloud origin, where the user authorizes the connection.",
+            "description": "DigitalOcean-hosted consent URL. Empty when your app hosts the callback.",
             "example": "https://cloud.digitalocean.com/security/connectlinks/confirm?token=eyJhbGciOi"
           },
           "verification_code": {
             "type": "string",
-            "description": "Verification code issued with \u0060connect_url\u0060.",
+            "description": "Verification code issued with \u0060connect_url\u0060. Empty when your app hosts the callback.",
             "example": "97rwxzcy"
+          },
+          "authorization_url": {
+            "type": "string",
+            "description": "Provider consent URL to open in the user\u0027s browser when your app hosts the callback. Empty for DigitalOcean-hosted consent.",
+            "example": "https://github.com/login/oauth/authorize?client_id=example-client\u0026state=example-state"
+          },
+          "state": {
+            "type": "string",
+            "description": "Store this value in the user\u0027s server-side session and compare it with the state returned to your callback. Empty for DigitalOcean-hosted consent.",
+            "example": "example-state"
           },
           "expires_at": {
             "type": "string",
-            "description": "When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom \u0060redirect_url\u0060 credentials) to get a new link.",
+            "description": "When the authorization expires. If the link expires, call \u0060POST /v2/action-gateway/connections/{id}/reconnect\u0060 (or \u0060POST /v2/action-gateway/connections/{id}/authorization/start\u0060 for custom \u0060redirect_url\u0060 credentials) to get a new link.",
             "format": "date-time",
             "nullable": true,
             "example": "2026-07-14T01:00:00Z"
@@ -131645,18 +132745,18 @@
               "type": "string"
             },
             "description": "Deprecated: read \u0060oauth.scopes\u0060. Duplicated here so a reader of the pre-union shape keeps working; empty for a kind with no OAuth grant.",
+            "deprecated": true,
             "example": [
               "write:jira-work"
-            ],
-            "deprecated": true
+            ]
           },
           "granted_at": {
             "type": "string",
             "description": "Deprecated: read \u0060oauth.granted_at\u0060.",
             "format": "date-time",
             "nullable": true,
-            "example": "2026-07-14T00:52:10Z",
-            "deprecated": true
+            "deprecated": true,
+            "example": "2026-07-14T00:52:10Z"
           },
           "owning_user_id": {
             "type": "string",
@@ -131799,18 +132899,18 @@
               "type": "string"
             },
             "description": "Deprecated: read \u0060oauth.scopes\u0060. Duplicated here so a reader of the pre-union shape keeps working; empty for a kind with no OAuth grant.",
+            "deprecated": true,
             "example": [
               "write:jira-work"
-            ],
-            "deprecated": true
+            ]
           },
           "granted_at": {
             "type": "string",
             "description": "Deprecated: read \u0060oauth.granted_at\u0060.",
             "format": "date-time",
             "nullable": true,
-            "example": "2026-07-14T00:52:10Z",
-            "deprecated": true
+            "deprecated": true,
+            "example": "2026-07-14T00:52:10Z"
           },
           "owning_user_id": {
             "type": "string",
@@ -132161,17 +133261,27 @@
           },
           "connect_url": {
             "type": "string",
-            "description": "Browser URL, on a DigitalOcean Cloud origin, where the user authorizes the connection.",
+            "description": "DigitalOcean-hosted consent URL. Empty when your app hosts the callback.",
             "example": "https://cloud.digitalocean.com/security/connectlinks/confirm?token=eyJhbGciOi"
           },
           "verification_code": {
             "type": "string",
-            "description": "Verification code issued with \u0060connect_url\u0060.",
+            "description": "Verification code issued with \u0060connect_url\u0060. Empty when your app hosts the callback.",
             "example": "97rwxzcy"
+          },
+          "authorization_url": {
+            "type": "string",
+            "description": "Provider consent URL to open in the user\u0027s browser when your app hosts the callback. Empty for DigitalOcean-hosted consent.",
+            "example": "https://github.com/login/oauth/authorize?client_id=example-client\u0026state=example-state"
+          },
+          "state": {
+            "type": "string",
+            "description": "Store this value in the user\u0027s server-side session and compare it with the state returned to your callback. Empty for DigitalOcean-hosted consent.",
+            "example": "example-state"
           },
           "expires_at": {
             "type": "string",
-            "description": "When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom \u0060redirect_url\u0060 credentials) to get a new link.",
+            "description": "When the authorization expires. If the link expires, call \u0060POST /v2/action-gateway/connections/{id}/reconnect\u0060 (or \u0060POST /v2/action-gateway/connections/{id}/authorization/start\u0060 for custom \u0060redirect_url\u0060 credentials) to get a new link.",
             "format": "date-time",
             "nullable": true,
             "example": "2026-07-14T01:00:00Z"
@@ -134077,6 +135187,26 @@
         },
         "description": "A summary of the credits and adjustments contributing to the invoice."
       },
+      "CatalogSkuGroup": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The group\u0027s identifier, as returned by [List Product Groups](#operation/catalog_list_product_groups). Use it as \u0060group_id\u0060 when searching SKUs.",
+            "example": "droplet-dedicated-amd"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the group.",
+            "example": "Dedicated AMD"
+          }
+        },
+        "description": "The most specific product group the SKU belongs to."
+      },
       "OptionsOptionsKafka": {
         "type": "object",
         "properties": {
@@ -135777,7 +136907,8 @@
         "description": "A flat array of tag names as strings to be applied to the resource. Tag names must exist in order to be referenced in a request. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:create\u0060 and \u0060tag:read\u0060 scopes.",
         "nullable": true,
         "example": [
-          "frontend"
+          "base-image",
+          "prod"
         ]
       },
       "FirewallRulesInboundRulesItem": {
@@ -136093,7 +137224,18 @@
             ]
           }
         ],
-        "description": "Result payload shape depends on \u0060resultType\u0060. \u0060vector\u0060 and \u0060matrix\u0060 are series arrays. \u0060scalar\u0060 and \u0060string\u0060 both use a \u0060[timestamp, value]\u0060 sample pair."
+        "description": "Result payload shape depends on \u0060resultType\u0060. \u0060vector\u0060 and \u0060matrix\u0060 are series arrays. \u0060scalar\u0060 and \u0060string\u0060 both use a \u0060[timestamp, value]\u0060 sample pair.",
+        "example": [
+          {
+            "metric": {
+              "__name__": "do_droplets_cpu_time"
+            },
+            "value": [
+              1620683817,
+              "1"
+            ]
+          }
+        ]
       },
       "PartnerAttachmentUpdatableName": {
         "title": "Name",
@@ -136760,7 +137902,12 @@
             "example": "AGZ...encoded..."
           }
         ],
-        "description": "The embedding vector, or a base64-encoded string when the request set encoding_format to base64."
+        "description": "The embedding vector, or a base64-encoded string when the request set encoding_format to base64.",
+        "example": [
+          0.0123,
+          -0.0456,
+          0.0001
+        ]
       },
       "ImagesResponseUsage": {
         "required": [
@@ -136894,6 +138041,26 @@
           }
         },
         "description": "Contains the failing condition that is causing the rollback to be invalid."
+      },
+      "GroupSkusResponseGroup": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The group\u0027s identifier, as returned by [List Product Groups](#operation/catalog_list_product_groups). Use it as \u0060group_id\u0060 when searching SKUs.",
+            "example": "droplet-dedicated-amd"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the group.",
+            "example": "Dedicated AMD"
+          }
+        },
+        "description": "The searched group."
       },
       "DatabaseConfigResponseConfig": {
         "anyOf": [
@@ -137519,7 +138686,10 @@
         },
         "description": "A flat array of tag names as strings to be applied to the resource. Tag names must exist in order to be referenced in a request. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:create\u0060 and \u0060tag:read\u0060 scopes.",
         "nullable": true,
-        "example": "gateway"
+        "example": [
+          "base-image",
+          "prod"
+        ]
       },
       "LoadBalancerAllOf3Region": {
         "required": [
@@ -141879,6 +143049,28 @@
           }
         }
       },
+      "ConnectionsRestartRequest": {
+        "type": "object",
+        "properties": {
+          "force": {
+            "type": "boolean",
+            "description": "Invalidate an active or pending direct OAuth grant and require fresh consent. Tools that use the connection may need authorization again. Other credential kinds return 400.",
+            "default": false,
+            "example": false
+          }
+        }
+      },
+      "ConnectionsRunAuthorizationStartRequest": {
+        "type": "object",
+        "properties": {
+          "trigger_onepick": {
+            "type": "boolean",
+            "description": "Open Google\u0027s file picker during consent. The provider must support \u0060picked_file_ids\u0060. An active connection also needs the \u0060https://www.googleapis.com/auth/drive.file\u0060 scope and stays active while the user chooses files.",
+            "default": false,
+            "example": false
+          }
+        }
+      },
       "SshKeysUpdateRequest": {
         "type": "object",
         "properties": {
@@ -142122,7 +143314,10 @@
               "type": "string"
             },
             "description": "An array of tags (as strings) to apply to the database cluster. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:create\u0060 scope.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              "production"
+            ]
           },
           "db_names": {
             "type": "array",
@@ -142131,7 +143326,10 @@
             },
             "description": "An array of strings containing the names of databases created in the database cluster.",
             "nullable": true,
-            "readOnly": true
+            "readOnly": true,
+            "example": [
+              "doadmin"
+            ]
           },
           "ui_connection": {
             "$ref": "#/components/schemas/DatabaseClusterUiConnection"
@@ -142711,7 +143909,10 @@
               "type": "integer"
             },
             "description": "An array containing the IDs of the Droplets assigned to the firewall. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060droplet:read\u0060 scope.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              8043964
+            ]
           },
           "tags": {
             "$ref": "#/components/schemas/FirewallAllOf1Tags"
@@ -142799,7 +144000,10 @@
               "type": "integer"
             },
             "description": "An array containing the IDs of the Droplets assigned to the firewall. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060droplet:read\u0060 scope.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              8043964
+            ]
           },
           "tags": {
             "$ref": "#/components/schemas/FirewallAllOf1Tags"
@@ -142868,7 +144072,11 @@
               "type": "string"
             },
             "description": "A flat array of tag names as strings to be applied to the resource. Tag names must exist in order to be referenced in a request. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:create\u0060 and \u0060tag:read\u0060 scopes.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              "base-image",
+              "prod"
+            ]
           }
         }
       },
@@ -142884,7 +144092,11 @@
               "type": "string"
             },
             "description": "A flat array of tag names as strings to be applied to the resource. Tag names must exist in order to be referenced in a request. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:create\u0060 and \u0060tag:read\u0060 scopes.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              "base-image",
+              "prod"
+            ]
           }
         }
       },
@@ -144029,15 +145241,18 @@
       },
       "ActorLimitsDelete200Response": {
         "type": "object",
-        "description": "Empty."
+        "description": "Empty.",
+        "example": {}
       },
       "ActorLimitsUpdate200Response": {
         "type": "object",
-        "description": "Empty."
+        "description": "Empty.",
+        "example": {}
       },
       "SessionsDelete200Response": {
         "type": "object",
-        "description": "Empty."
+        "description": "Empty.",
+        "example": {}
       },
       "HarnessGetSessionWorkspaceDownload200OctetStreamResponseSchema": {
         "type": "string",
@@ -144930,7 +146145,8 @@
       },
       "ConnectionProviderDataProperty": {
         "type": "object",
-        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable.",
+        "example": {}
       },
       "ConnectionApiKeyProperty": {
         "type": "object",
@@ -145745,7 +146961,8 @@
       },
       "ConnectionResponseConnectionProviderData": {
         "type": "object",
-        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable.",
+        "example": {}
       },
       "ConnectionResponseConnectionApiKey": {
         "type": "object",
@@ -145761,7 +146978,8 @@
       },
       "GetConnectionResponseConnectionProviderData": {
         "type": "object",
-        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable.",
+        "example": {}
       },
       "GetConnectionResponseConnectionApiKey": {
         "type": "object",
@@ -145777,7 +146995,8 @@
       },
       "DeleteConnectionResponseConnectionProviderData": {
         "type": "object",
-        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable.",
+        "example": {}
       },
       "DeleteConnectionResponseConnectionApiKey": {
         "type": "object",
@@ -145793,7 +147012,8 @@
       },
       "UpdateConnectionResponseConnectionProviderData": {
         "type": "object",
-        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+        "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable.",
+        "example": {}
       },
       "UpdateConnectionResponseConnectionApiKey": {
         "type": "object",
@@ -145869,14 +147089,16 @@
         "additionalProperties": {
           "type": "string"
         },
-        "description": "Argument conditions; an empty object matches every call to the tool."
+        "description": "Argument conditions; an empty object matches every call to the tool.",
+        "example": {}
       },
       "SessionPolicyRulesItemMatchProperty": {
         "type": "object",
         "additionalProperties": {
           "type": "string"
         },
-        "description": "Optional argument conditions, keyed by argument name; the rule applies only to calls whose arguments match."
+        "description": "Optional argument conditions, keyed by argument name; the rule applies only to calls whose arguments match.",
+        "example": {}
       },
       "UserConnectionsItemConnectionParametersProperty": {
         "type": "object",
@@ -145891,7 +147113,8 @@
         "additionalProperties": {
           "type": "string",
           "example": "example"
-        }
+        },
+        "example": {}
       },
       "AgentManifestSpecEnvProperty": {
         "type": "object",
@@ -145899,7 +147122,8 @@
           "type": "string",
           "example": "example"
         },
-        "description": "Non-secret guest env (debug-readable - never put secrets here; use spec.secrets). Reserved platform keys (TEAM_ID, SESSION_ID, SANDBOX_ID, CONTROL_PLANE_CALLBACK_URL, SANDBOX_TEMPLATE, SANDBOX_AGENT_WORKDIR, SIZE_SLUG, SANDBOX_IMAGE_ID, SANDBOX_OCI_REF, PLANO_PERMISSION_*) are rejected. Credential-looking values (dop_v1_..., sk-..., ghp_...) trigger a create-time warning."
+        "description": "Non-secret guest env (debug-readable - never put secrets here; use spec.secrets). Reserved platform keys (TEAM_ID, SESSION_ID, SANDBOX_ID, CONTROL_PLANE_CALLBACK_URL, SANDBOX_TEMPLATE, SANDBOX_AGENT_WORKDIR, SIZE_SLUG, SANDBOX_IMAGE_ID, SANDBOX_OCI_REF, PLANO_PERMISSION_*) are rejected. Credential-looking values (dop_v1_..., sk-..., ghp_...) trigger a create-time warning.",
+        "example": {}
       },
       "AppEventAutoscalingComponentsProperty": {
         "type": "object",
@@ -145926,7 +147150,8 @@
       },
       "AgentManifestSpecRuntimeConfigProperty": {
         "type": "object",
-        "description": "OPAQUE, provider-specific runtime config. Only for adapter: codex-agentapi today, where it is the OpenAI Agents API create-session body (agent/environment/input) that doctl forwards verbatim to OpenAI\u0027s POST /v1/agents/sessions; harness-api stores and echoes it but never parses or validates its contents (so DO stays forward-compatible as OpenAI\u0027s schema evolves). The OpenAI session_id is passed on the create call (the openai_session_id query parameter), not in this block."
+        "description": "OPAQUE, provider-specific runtime config. Only for adapter: codex-agentapi today, where it is the OpenAI Agents API create-session body (agent/environment/input) that doctl forwards verbatim to OpenAI\u0027s POST /v1/agents/sessions; harness-api stores and echoes it but never parses or validates its contents (so DO stays forward-compatible as OpenAI\u0027s schema evolves). The OpenAI session_id is passed on the create call (the openai_session_id query parameter), not in this block.",
+        "example": {}
       },
       "AgentManifestSpecSkillsItemMetadataProperty": {
         "type": "object",
@@ -145934,7 +147159,8 @@
           "type": "string",
           "example": "example"
         },
-        "description": "Optional string-map passthrough (e.g. author), rendered into the frontmatter verbatim."
+        "description": "Optional string-map passthrough (e.g. author), rendered into the frontmatter verbatim.",
+        "example": {}
       },
       "SecurityUpdateSettingsPlanRequestTierCoverage": {
         "type": "object",
@@ -152643,8 +153869,8 @@
         ],
         "type": "string",
         "description": "This field has been replaced by the \u0060size_unit\u0060 field for all regions except in AMS2, NYC2, and SFO1. Each available load balancer size now equates to the load balancer having a set number of nodes.\n* \u0060lb-small\u0060 = 1 node\n* \u0060lb-medium\u0060 = 3 nodes\n* \u0060lb-large\u0060 = 6 nodes\n\nYou can resize load balancers after creation up to once per hour. You cannot resize a load balancer within the first hour of its creation.",
-        "example": "lb-small",
         "deprecated": true,
+        "example": "lb-small",
         "x-ms-enum": {
           "name": "LoadBalancerBaseSize",
           "modelAsString": false,
@@ -152671,8 +153897,8 @@
         ],
         "type": "string",
         "description": "This field has been deprecated. You can no longer specify an algorithm for load balancers.",
-        "example": "round_robin",
         "deprecated": true,
+        "example": "round_robin",
         "x-ms-enum": {
           "name": "LoadBalancerBaseAlgorithm",
           "modelAsString": false,
@@ -159910,7 +161136,7 @@
           "redirect_url": {
             "maxLength": 1024,
             "type": "string",
-            "description": "OAuth clients only. Optional absolute HTTPS redirect URI registered at the provider, with no user information or fragment. Requires custom OAuth redirects to be enabled for the account. Omit to use DigitalOcean\u0027s callback. Cannot be changed after registration.",
+            "description": "OAuth clients only. Optional absolute HTTPS redirect URI registered at the provider, with no user information or fragment. Omit to use DigitalOcean\u0027s callback. Cannot be changed after registration.",
             "example": "https://app.example.com/oauth/callback"
           },
           "skip_api_key_verification": {
@@ -160014,7 +161240,7 @@
           "redirect_url": {
             "maxLength": 1024,
             "type": "string",
-            "description": "OAuth clients only. Optional absolute HTTPS redirect URI registered at the provider, with no user information or fragment. Requires custom OAuth redirects to be enabled for the account. Omit to use DigitalOcean\u0027s callback. Cannot be changed after registration.",
+            "description": "OAuth clients only. Optional absolute HTTPS redirect URI registered at the provider, with no user information or fragment. Omit to use DigitalOcean\u0027s callback. Cannot be changed after registration.",
             "example": "https://app.example.com/oauth/callback"
           },
           "skip_api_key_verification": {
@@ -160134,7 +161360,7 @@
           "redirect_url": {
             "maxLength": 1024,
             "type": "string",
-            "description": "OAuth clients only. Optional absolute HTTPS redirect URI registered at the provider, with no user information or fragment. Requires custom OAuth redirects to be enabled for the account. Omit to use DigitalOcean\u0027s callback. Cannot be changed after registration.",
+            "description": "OAuth clients only. Optional absolute HTTPS redirect URI registered at the provider, with no user information or fragment. Omit to use DigitalOcean\u0027s callback. Cannot be changed after registration.",
             "example": "https://app.example.com/oauth/callback"
           },
           "skip_api_key_verification": {
@@ -160895,6 +162121,27 @@
             "example": {
               "id": "conflict",
               "message": "The request could not be completed due to a conflict."
+            }
+          }
+        }
+      },
+      "authorization_unavailable": {
+        "description": "OAuth authorization is temporarily unavailable. Retry the same request.",
+        "headers": {
+          "ratelimit-limit": {
+            "$ref": "#/components/headers/ratelimit-limit"
+          },
+          "ratelimit-remaining": {
+            "$ref": "#/components/headers/ratelimit-remaining"
+          },
+          "ratelimit-reset": {
+            "$ref": "#/components/headers/ratelimit-reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuthorizationUnavailableResponse"
             }
           }
         }
@@ -162988,6 +164235,363 @@
               "total_items": 2,
               "total_pages": 1,
               "current_page": 1
+            }
+          }
+        }
+      },
+      "unexpected_error-2": {
+        "description": "There was an unexpected error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "id": "example_error",
+              "message": "some error message"
+            }
+          }
+        }
+      },
+      "products": {
+        "description": "The SKU\u0027s product under the \u0060products\u0060 key. This is always a list: it holds one product, or none when the SKU doesn\u0027t exist or isn\u0027t for sale.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProductsResponse"
+            },
+            "example": {
+              "products": [
+                {
+                  "sku": "1-DR-DROPL-00700",
+                  "display_name": "v5 General Purpose",
+                  "category": "IAAS",
+                  "prices": [
+                    {
+                      "unit": "ITEM_PER_SECOND",
+                      "rate": "0.000322632915",
+                      "min_amount": "0.01",
+                      "max_amount": "864.14",
+                      "min_usage": "60",
+                      "max_usage": "2678400",
+                      "currency": "USD",
+                      "price_attributes": [],
+                      "scaled_rate": "0.000322632915",
+                      "scaled_max_amount": "864.14"
+                    }
+                  ],
+                  "allowances": [
+                    {
+                      "allowance_id": "DROPLET_BANDWIDTH",
+                      "quantity": "9000",
+                      "unit": "GIB"
+                    }
+                  ],
+                  "attributes": [
+                    {
+                      "name": "network_throughput_gbps",
+                      "value": "32"
+                    },
+                    {
+                      "name": "plan_family",
+                      "value": "General Purpose"
+                    },
+                    {
+                      "name": "cpu_type",
+                      "value": "Dedicated"
+                    },
+                    {
+                      "name": "disk_gb",
+                      "value": "50",
+                      "unit": "GIB"
+                    },
+                    {
+                      "name": "memory_gb",
+                      "value": "64",
+                      "unit": "GIB"
+                    },
+                    {
+                      "name": "vcpu",
+                      "value": "32"
+                    }
+                  ],
+                  "product_group_id": "droplet-dedicated-amd"
+                }
+              ],
+              "terms": "All prices are exclusive of applicable taxes. This API is currently in Public Preview."
+            }
+          }
+        }
+      },
+      "bad_request-2": {
+        "description": "A query parameter is invalid, such as an unknown parameter, a malformed filter or SKU, or a \u0060page_size\u0060 out of range. \u0060message\u0060 says which.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "id": "bad_request",
+              "message": "filter \u0022vcpu\u003E=abc\u0022 needs a numeric value for \u003E="
+            }
+          }
+        }
+      },
+      "too_many_requests-2": {
+        "description": "Too many requests. Wait for the number of seconds in \u0060retry-after\u0060 before trying again.",
+        "headers": {
+          "retry-after": {
+            "description": "Seconds to wait before retrying.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 5
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "id": "Too Many Requests",
+              "message": "Too many requests"
+            }
+          }
+        }
+      },
+      "server_error-2": {
+        "description": "There was a server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "id": "server_error",
+              "message": "Unexpected server-side error"
+            }
+          }
+        }
+      },
+      "catalog_unavailable": {
+        "description": "The catalog can\u0027t be read right now. Try again shortly.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "id": "service_unavailable",
+              "message": "product catalog is unavailable"
+            }
+          }
+        }
+      },
+      "product_groups": {
+        "description": "The product groups, under the \u0060groups\u0060 key. Every group comes after the group it belongs to.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProductGroupsResponse"
+            },
+            "example": {
+              "groups": [
+                {
+                  "id": "compute",
+                  "name": "Compute",
+                  "searchable_attributes": [
+                    "cpu_generation",
+                    "cpu_type",
+                    "disk_gb",
+                    "memory_gb",
+                    "network_throughput_gbps",
+                    "plan_family",
+                    "size_slug",
+                    "vcpu"
+                  ]
+                },
+                {
+                  "id": "droplets",
+                  "name": "Droplets",
+                  "parent_id": "compute",
+                  "searchable_attributes": [
+                    "cpu_type",
+                    "disk_gb",
+                    "memory_gb",
+                    "network_throughput_gbps",
+                    "plan_family",
+                    "size_slug",
+                    "vcpu"
+                  ]
+                },
+                {
+                  "id": "droplet-dedicated-amd",
+                  "name": "Dedicated AMD",
+                  "parent_id": "droplets",
+                  "searchable_attributes": [
+                    "cpu_type",
+                    "disk_gb",
+                    "memory_gb",
+                    "network_throughput_gbps",
+                    "plan_family",
+                    "vcpu"
+                  ]
+                }
+              ],
+              "terms": "All prices are exclusive of applicable taxes. This API is currently in Public Preview."
+            }
+          }
+        }
+      },
+      "group_skus": {
+        "description": "The searched group under the \u0060group\u0060 key, and one page of matching SKUs, sorted by SKU, under the \u0060skus\u0060 key.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GroupSkusResponse"
+            },
+            "example": {
+              "group": {
+                "id": "droplet-dedicated-amd",
+                "name": "Dedicated AMD"
+              },
+              "skus": [
+                {
+                  "sku": "1-DR-DROPL-00700",
+                  "display_name": "v5 General Purpose",
+                  "group": {
+                    "id": "droplet-dedicated-amd",
+                    "name": "Dedicated AMD"
+                  },
+                  "attributes": [
+                    {
+                      "name": "cpu_type",
+                      "value": "Dedicated"
+                    },
+                    {
+                      "name": "disk_gb",
+                      "value": "50",
+                      "unit": "GIB"
+                    },
+                    {
+                      "name": "memory_gb",
+                      "value": "64",
+                      "unit": "GIB"
+                    },
+                    {
+                      "name": "network_throughput_gbps",
+                      "value": "32"
+                    },
+                    {
+                      "name": "plan_family",
+                      "value": "General Purpose"
+                    },
+                    {
+                      "name": "vcpu",
+                      "value": "32"
+                    }
+                  ],
+                  "prices": [
+                    {
+                      "currency": "USD",
+                      "unit": "ITEM_PER_SECOND",
+                      "rate": "0.000322632915",
+                      "monthly_cap": "864.14"
+                    }
+                  ],
+                  "allowances": [
+                    {
+                      "quantity": "9000",
+                      "unit": "GIB"
+                    }
+                  ]
+                }
+              ],
+              "total_count": 2,
+              "next_page_token": "eyJvZmZzZXQiOjF9",
+              "terms": "All prices are exclusive of applicable taxes. This API is currently in Public Preview."
+            }
+          }
+        }
+      },
+      "not_found-2": {
+        "description": "The product group was not found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "id": "not_found",
+              "message": "product group \u0022nope\u0022 not found"
+            }
+          }
+        }
+      },
+      "skus": {
+        "description": "One page of matching SKUs, sorted by SKU, under the \u0060skus\u0060 key.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SkusResponse"
+            },
+            "example": {
+              "skus": [
+                {
+                  "sku": "1-DR-DROPL-00700",
+                  "display_name": "v5 General Purpose",
+                  "group": {
+                    "id": "droplet-dedicated-amd",
+                    "name": "Dedicated AMD"
+                  },
+                  "attributes": [
+                    {
+                      "name": "cpu_type",
+                      "value": "Dedicated"
+                    },
+                    {
+                      "name": "disk_gb",
+                      "value": "50",
+                      "unit": "GIB"
+                    },
+                    {
+                      "name": "memory_gb",
+                      "value": "64",
+                      "unit": "GIB"
+                    },
+                    {
+                      "name": "network_throughput_gbps",
+                      "value": "32"
+                    },
+                    {
+                      "name": "plan_family",
+                      "value": "General Purpose"
+                    },
+                    {
+                      "name": "vcpu",
+                      "value": "32"
+                    }
+                  ],
+                  "prices": [
+                    {
+                      "currency": "USD",
+                      "unit": "ITEM_PER_SECOND",
+                      "rate": "0.000322632915",
+                      "monthly_cap": "864.14"
+                    }
+                  ],
+                  "allowances": [
+                    {
+                      "quantity": "9000",
+                      "unit": "GIB"
+                    }
+                  ]
+                }
+              ],
+              "total_count": 2,
+              "next_page_token": "eyJvZmZzZXQiOjF9",
+              "terms": "All prices are exclusive of applicable taxes. This API is currently in Public Preview."
             }
           }
         }
@@ -171576,7 +173180,7 @@
           }
         }
       },
-      "bad_request-2": {
+      "bad_request-3": {
         "description": "Size must be greater than or equal to 50Gib",
         "headers": {
           "ratelimit-limit": {
@@ -175573,7 +177177,7 @@
           }
         }
       },
-      "bad_request-3": {
+      "bad_request-4": {
         "description": "Cannot mix fullaccess permission with scoped permissions",
         "headers": {
           "ratelimit-limit": {
@@ -177595,6 +179199,86 @@
         },
         "example": "2025-01-31"
       },
+      "sku": {
+        "name": "sku",
+        "in": "query",
+        "description": "The SKU to look up, formatted as \u00601-XX-XXXXX-XXXXX\u0060. Pass exactly one.",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "1-DR-DROPL-00700"
+      },
+      "group_id": {
+        "name": "group_id",
+        "in": "path",
+        "description": "The \u0060id\u0060 of a product group, as returned by the [List Product Groups](#operation/catalog_list_product_groups) endpoint.",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "droplet-dedicated-amd"
+      },
+      "filter": {
+        "name": "filter",
+        "in": "query",
+        "description": "Only return SKUs whose attribute matches. Written as name, operator and value, such\nas \u0060vcpu\u003E=32\u0060 or \u0060gpu_model=nvidia_h100\u0060. Operators are \u0060=\u0060, \u0060\u003E\u0060, \u0060\u003E=\u0060, \u0060\u003C\u0060 and \u0060\u003C=\u0060.\n\u0060=\u0060 compares text without regard to case; the other operators need a number.\n\nRepeat the parameter to combine filters; a SKU must match all of them. Up to 20\nfilters are allowed. When searching a group, only attributes in the group\u0027s\n\u0060searchable_attributes\u0060 can be used. When searching the whole catalog, any\nattribute that is searchable in at least one group can be used.",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "example": [
+          "vcpu\u003E=32",
+          "disk_gb\u003E=50"
+        ]
+      },
+      "max_monthly_price": {
+        "name": "max_monthly_price",
+        "in": "query",
+        "description": "Only return prices whose \u0060monthly_cap\u0060 is at or below this amount. SKUs left with no prices are not returned.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "900"
+      },
+      "skus": {
+        "name": "skus",
+        "in": "query",
+        "description": "Only return these SKUs, formatted as \u00601-XX-XXXXX-XXXXX\u0060. Repeat the parameter for each SKU, up to 100.",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "example": [
+          "1-DR-DROPL-00700",
+          "1-DR-DROPL-00701"
+        ]
+      },
+      "parameters_page_size": {
+        "name": "page_size",
+        "in": "query",
+        "description": "Number of SKUs to return per page.",
+        "schema": {
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer",
+          "default": 20
+        },
+        "example": 20
+      },
+      "parameters_page_token": {
+        "name": "page_token",
+        "in": "query",
+        "description": "The \u0060next_page_token\u0060 from the previous response. Leave it out to get the first page.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "eyJvZmZzZXQiOjF9"
+      },
       "tag_name": {
         "name": "tag_name",
         "in": "query",
@@ -179297,7 +180981,7 @@
         },
         "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
       },
-      "parameters_page_size": {
+      "parameters_page_size-2": {
         "name": "page_size",
         "in": "query",
         "description": "The maximum number of sandboxes to return.",
@@ -179308,7 +180992,7 @@
         },
         "example": 50
       },
-      "parameters_page_token": {
+      "parameters_page_token-2": {
         "name": "page_token",
         "in": "query",
         "description": "The \u0060next_page_token\u0060 of the previous page. Empty starts from the beginning.",
@@ -188452,6 +190136,10 @@
       "description": "Partner Network Connect lets you establish high-bandwidth, low-latency\nnetwork connections directly between DigitalOcean VPC networks and other\npublic cloud providers or on-premises datacenters."
     },
     {
+      "name": "Product Catalog [Public Preview]",
+      "description": "The product catalog endpoints list what DigitalOcean sells and what it costs.\n\nProducts are organized into product groups, such as Droplets. A product is\nidentified by its SKU, such as \u00601-DR-DROPL-00700\u0060. To find prices:\n\n1. [List the product groups](#operation/catalog_list_product_groups).\n2. [Search a group\u0027s SKUs](#operation/catalog_list_group_skus), optionally\n   filtering by attributes such as vCPU count or monthly price.\n3. [Get a SKU\u0027s full pricing](#operation/catalog_list_products).\n\nEach group has an \u0060id\u0060, a \u0060name\u0060, the \u0060parent_id\u0060 of the group it belongs to,\nand the \u0060searchable_attributes\u0060 its SKUs can be filtered by. SKUs and products\nrefer to their most specific group by its \u0060id\u0060.\n\nPrices are charged per \u0060unit\u0060:\n\n| Unit | Charged per |\n| --- | --- |\n| \u0060ITEM\u0060 | Item, such as a request or token |\n| \u0060ITEM_PER_HOUR\u0060, \u0060ITEM_PER_SECOND\u0060 | Item per hour or second of use |\n| \u0060GB\u0060, \u0060GIB\u0060 | Gigabyte or gibibyte |\n| \u0060GB_PER_HOUR\u0060, \u0060GIB_PER_HOUR\u0060 | Gigabyte or gibibyte per hour |\n| \u0060GB_PER_SECOND\u0060, \u0060GIB_PER_SECOND\u0060, \u0060MB_PER_SECOND\u0060 | Gigabyte, gibibyte or megabyte per second |\n| \u0060GIB_SECOND\u0060, \u0060BYTE_SECOND\u0060, \u0060UNIT_SECOND\u0060 | Gibibyte, byte or unit, such as a vCPU, multiplied by seconds of use |\n| \u0060PERCENTAGE_PER_ITEM\u0060, \u0060PERCENTAGE_PER_HOUR\u0060 | Percentage of another item\u0027s price, per item or per hour |\n| \u0060UPFRONT\u0060 | One payment up front |\n| \u0060HOURS\u0060, \u0060SECONDS\u0060, \u0060MINUTES\u0060 | Hour, second or minute |\n\nMore units may be added.\n\nThese endpoints don\u0027t need authentication and ignore any token that is sent.\nResponses don\u0027t include rate limit headers; after a \u0060429\u0060, wait for the number\nof seconds in \u0060retry-after\u0060 before trying again.\n\nPrices exclude taxes. These endpoints are in\n[public preview](https://docs.digitalocean.com/platform/product-lifecycle/)\nand subject to the\n[Terms of Service](https://www.digitalocean.com/legal/terms-of-service-agreement/)."
+    },
+    {
       "name": "Project Resources",
       "description": "Project Resources are resources that can be grouped into your projects.\nYou can group resources (like Droplets, Spaces, load balancers, domains,\nand floating IPs) in ways that align with the applications you host on\nDigitalOcean.\n\n### Supported Resource Types Examples\n\nProjects resources are identified by uniform resource names or URNs. A\nvalid URN has the following format: \u0060do:resource_type:resource_id\u0060. The\nfollowing resource types are supported:\n\nResource Type      | Example URN\n-------------------|------------\nApp Platform App   | \u0060do:app:be5aab85-851b-4cab-b2ed-98d5a63ba4e8\u0060\nDatabase           | \u0060do:dbaas:83c7a55f-0d84-4760-9245-aba076ec2fb2\u0060\nDomain             | \u0060do:domain:example.com\u0060\nDroplet            | \u0060do:droplet:4126873\u0060\nFloating IP        | \u0060do:floatingip:192.168.99.100\u0060\nKubernetes Cluster | \u0060do:kubernetes:bd5f5959-5e1e-4205-a714-a914373942af\u0060\nLoad Balancer      | \u0060do:loadbalancer:39052d89-8dd4-4d49-8d5a-3c3b6b365b5b\u0060\nSpace              | \u0060do:space:my-website-assets\u0060\nVolume             | \u0060do:volume:6fc4c277-ea5c-448a-93cd-dd496cfef71f\u0060\n\n### Resource Status Codes\n\nWhen assigning and retrieving resources in projects, a \u0060status\u0060 attribute\nis returned that indicates if a resource was successfully retrieved or\nassigned. The status codes can be one of the following:\n\nStatus Code        | Explanation\n-------------------|------------\n\u0060ok\u0060               | There was no problem retrieving or assigning a resource.\n\u0060not_found\u0060        | The resource was not found.\n\u0060assigned\u0060         | The resource was successfully assigned.\n\u0060already_assigned\u0060 | The resource was already assigned.\n\u0060service_down\u0060     | There was a problem retrieving or assigning a resource. Please try again."
     },
@@ -188603,6 +190291,7 @@
         "NFS Actions",
         "Organizations",
         "Partner Network Connect",
+        "Product Catalog [Public Preview]",
         "Project Resources",
         "Projects",
         "Regions",
@@ -188677,7 +190366,8 @@
     },
     "EmptyResponse": {
       "type": "object",
-      "description": "Empty."
+      "description": "Empty.",
+      "example": {}
     },
     "ProviderCredentialDiscovery": {
       "type": "object",
@@ -188755,23 +190445,33 @@
         },
         "connect_url": {
           "type": "string",
-          "description": "Browser URL, on a DigitalOcean Cloud origin, where the user authorizes the connection.",
+          "description": "DigitalOcean-hosted consent URL. Empty when your app hosts the callback.",
           "example": "https://cloud.digitalocean.com/security/connectlinks/confirm?token=eyJhbGciOi"
         },
         "verification_code": {
           "type": "string",
-          "description": "Verification code issued with \u0060connect_url\u0060.",
+          "description": "Verification code issued with \u0060connect_url\u0060. Empty when your app hosts the callback.",
           "example": "97rwxzcy"
+        },
+        "authorization_url": {
+          "type": "string",
+          "description": "Provider consent URL to open in the user\u0027s browser when your app hosts the callback. Empty for DigitalOcean-hosted consent.",
+          "example": "https://github.com/login/oauth/authorize?client_id=example-client\u0026state=example-state"
+        },
+        "state": {
+          "type": "string",
+          "description": "Store this value in the user\u0027s server-side session and compare it with the state returned to your callback. Empty for DigitalOcean-hosted consent.",
+          "example": "example-state"
         },
         "expires_at": {
           "type": "string",
-          "description": "When the authorization expires. If the connection expires, reconnect it (or start authorization again for custom \u0060redirect_url\u0060 credentials) to get a new link.",
+          "description": "When the authorization expires. If the link expires, call \u0060POST /v2/action-gateway/connections/{id}/reconnect\u0060 (or \u0060POST /v2/action-gateway/connections/{id}/authorization/start\u0060 for custom \u0060redirect_url\u0060 credentials) to get a new link.",
           "format": "date-time",
           "nullable": true,
           "example": "2026-07-14T01:00:00Z"
         }
       },
-      "description": "Present only while a connection is pending. Send the user to \u0060connect_url\u0060, then read the connection until it becomes active or expired.",
+      "description": "The next step for the user. DigitalOcean-hosted consent returns a connect URL and verification code. A credential with its own callback URL returns a provider authorization URL and state.",
       "nullable": true
     },
     "NextPageToken": {
@@ -189442,6 +191142,31 @@
         }
       }
     },
+    "Terms": {
+      "type": "string",
+      "description": "Legal notes that apply to every price returned.",
+      "example": "All prices are exclusive of applicable taxes. This API is currently in Public Preview."
+    },
+    "ProductGroupRef": {
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The group\u0027s identifier, as returned by [List Product Groups](#operation/catalog_list_product_groups). Use it as \u0060group_id\u0060 when searching SKUs.",
+          "example": "droplet-dedicated-amd"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the group.",
+          "example": "Dedicated AMD"
+        }
+      },
+      "description": "Identifies a product group."
+    },
     "DatabaseRegionOptions": {
       "type": "object",
       "properties": {
@@ -189726,7 +191451,10 @@
             "type": "string"
           },
           "description": "An array of tags (as strings) to apply to the database cluster. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:create\u0060 scope.",
-          "nullable": true
+          "nullable": true,
+          "example": [
+            "production"
+          ]
         },
         "db_names": {
           "type": "array",
@@ -189735,7 +191463,10 @@
           },
           "description": "An array of strings containing the names of databases created in the database cluster.",
           "nullable": true,
-          "readOnly": true
+          "readOnly": true,
+          "example": [
+            "doadmin"
+          ]
         },
         "ui_connection": {
           "$ref": "#/components/schemas/DatabaseClusterUiConnection"
@@ -190235,7 +191966,11 @@
           },
           "description": "A flat array of tag names as strings to apply to the Droplet after it is created. Tag names can either be existing or new tags.\u003Cbr\u003ERequires \u0060tag:create\u0060 scope.",
           "default": [],
-          "nullable": true
+          "nullable": true,
+          "example": [
+            "env:prod",
+            "web"
+          ]
         },
         "user_data": {
           "type": "string",
@@ -190246,8 +191981,8 @@
           "type": "boolean",
           "description": "This parameter has been deprecated. Use \u0060vpc_uuid\u0060 instead to specify a VPC network for the Droplet. If no \u0060vpc_uuid\u0060 is provided, the Droplet will be placed in your account\u0027s default VPC for the region.",
           "default": false,
-          "example": true,
-          "deprecated": true
+          "deprecated": true,
+          "example": true
         },
         "volumes": {
           "type": "array",
@@ -190334,7 +192069,11 @@
         "type": "string"
       },
       "description": "A flat array of tag names as strings to be applied to the resource. Tag names must exist in order to be referenced in a request. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:create\u0060 and \u0060tag:read\u0060 scopes.",
-      "nullable": true
+      "nullable": true,
+      "example": [
+        "base-image",
+        "prod"
+      ]
     },
     "FirewallRuleBase": {
       "required": [
@@ -192576,7 +194315,10 @@
             "type": "integer"
           },
           "description": "An array containing the IDs of the Droplets assigned to the firewall. \u003Cbr\u003E\u003Cbr\u003ERequires \u0060droplet:read\u0060 scope.",
-          "nullable": true
+          "nullable": true,
+          "example": [
+            8043964
+          ]
         },
         "tags": {
           "$ref": "#/components/schemas/FirewallAllOf1Tags"
@@ -192924,7 +194666,11 @@
             "type": "string"
           },
           "description": "An array of Tags the snapshot has been tagged with.\u003Cbr\u003E\u003Cbr\u003ERequires \u0060tag:read\u0060 scope.",
-          "nullable": true
+          "nullable": true,
+          "example": [
+            "web",
+            "env:prod"
+          ]
         }
       }
     },
@@ -194138,7 +195884,8 @@
     },
     "ConnectionProviderData": {
       "type": "object",
-      "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable."
+      "description": "Provider account and workspace metadata when available. Returned by GET and list endpoints; absent when unavailable.",
+      "example": {}
     },
     "ConnectionApiKey": {
       "type": "object",
@@ -195056,14 +196803,16 @@
       "additionalProperties": {
         "type": "string"
       },
-      "description": "Argument conditions; an empty object matches every call to the tool."
+      "description": "Argument conditions; an empty object matches every call to the tool.",
+      "example": {}
     },
     "SessionPolicyRulesItemMatch": {
       "type": "object",
       "additionalProperties": {
         "type": "string"
       },
-      "description": "Optional argument conditions, keyed by argument name; the rule applies only to calls whose arguments match."
+      "description": "Optional argument conditions, keyed by argument name; the rule applies only to calls whose arguments match.",
+      "example": {}
     },
     "UserConnectionsItemConnectionParameters": {
       "type": "object",
@@ -195078,7 +196827,8 @@
       "additionalProperties": {
         "type": "string",
         "example": "example"
-      }
+      },
+      "example": {}
     },
     "AgentManifestSpecEnv": {
       "type": "object",
@@ -195086,7 +196836,8 @@
         "type": "string",
         "example": "example"
       },
-      "description": "Non-secret guest env (debug-readable - never put secrets here; use spec.secrets). Reserved platform keys (TEAM_ID, SESSION_ID, SANDBOX_ID, CONTROL_PLANE_CALLBACK_URL, SANDBOX_TEMPLATE, SANDBOX_AGENT_WORKDIR, SIZE_SLUG, SANDBOX_IMAGE_ID, SANDBOX_OCI_REF, PLANO_PERMISSION_*) are rejected. Credential-looking values (dop_v1_..., sk-..., ghp_...) trigger a create-time warning."
+      "description": "Non-secret guest env (debug-readable - never put secrets here; use spec.secrets). Reserved platform keys (TEAM_ID, SESSION_ID, SANDBOX_ID, CONTROL_PLANE_CALLBACK_URL, SANDBOX_TEMPLATE, SANDBOX_AGENT_WORKDIR, SIZE_SLUG, SANDBOX_IMAGE_ID, SANDBOX_OCI_REF, PLANO_PERMISSION_*) are rejected. Credential-looking values (dop_v1_..., sk-..., ghp_...) trigger a create-time warning.",
+      "example": {}
     },
     "AppEventAutoscalingComponents": {
       "type": "object",
@@ -195187,7 +196938,8 @@
     },
     "AgentManifestSpecRuntimeConfig": {
       "type": "object",
-      "description": "OPAQUE, provider-specific runtime config. Only for adapter: codex-agentapi today, where it is the OpenAI Agents API create-session body (agent/environment/input) that doctl forwards verbatim to OpenAI\u0027s POST /v1/agents/sessions; harness-api stores and echoes it but never parses or validates its contents (so DO stays forward-compatible as OpenAI\u0027s schema evolves). The OpenAI session_id is passed on the create call (the openai_session_id query parameter), not in this block."
+      "description": "OPAQUE, provider-specific runtime config. Only for adapter: codex-agentapi today, where it is the OpenAI Agents API create-session body (agent/environment/input) that doctl forwards verbatim to OpenAI\u0027s POST /v1/agents/sessions; harness-api stores and echoes it but never parses or validates its contents (so DO stays forward-compatible as OpenAI\u0027s schema evolves). The OpenAI session_id is passed on the create call (the openai_session_id query parameter), not in this block.",
+      "example": {}
     },
     "AgentManifestSpecSkillsItemMetadata": {
       "type": "object",
@@ -195195,7 +196947,8 @@
         "type": "string",
         "example": "example"
       },
-      "description": "Optional string-map passthrough (e.g. author), rendered into the frontmatter verbatim."
+      "description": "Optional string-map passthrough (e.g. author), rendered into the frontmatter verbatim.",
+      "example": {}
     },
     "CreateResponseStreamResponseChoicesItemDeltaToolCallsItem": {
       "required": [
@@ -195781,8 +197534,8 @@
       ],
       "type": "string",
       "description": "Deprecated size slugs for legacy plans. We strongly encourage customers\nto use the new plans when creating or upgrading apps.\n",
-      "example": "basic-xxs",
       "deprecated": true,
+      "example": "basic-xxs",
       "x-ms-enum": {
         "name": "AppComponentInstanceBaseInstanceSizeSlugOneOf2",
         "modelAsString": false,

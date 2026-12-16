@@ -1666,6 +1666,83 @@ tags:
       Partner Network Connect lets you establish high-bandwidth, low-latency
       network connections directly between DigitalOcean VPC networks and other
       public cloud providers or on-premises datacenters.
+  - name: Product Catalog [Public Preview]
+    description: >-
+      The product catalog endpoints list what DigitalOcean sells and what it
+      costs.
+
+
+      Products are organized into product groups, such as Droplets. A product is
+
+      identified by its SKU, such as `1-DR-DROPL-00700`. To find prices:
+
+
+      1. [List the product groups](#operation/catalog_list_product_groups).
+
+      2. [Search a group's SKUs](#operation/catalog_list_group_skus), optionally
+         filtering by attributes such as vCPU count or monthly price.
+      3. [Get a SKU's full pricing](#operation/catalog_list_products).
+
+
+      Each group has an `id`, a `name`, the `parent_id` of the group it belongs
+      to,
+
+      and the `searchable_attributes` its SKUs can be filtered by. SKUs and
+      products
+
+      refer to their most specific group by its `id`.
+
+
+      Prices are charged per `unit`:
+
+
+      | Unit | Charged per |
+
+      | --- | --- |
+
+      | `ITEM` | Item, such as a request or token |
+
+      | `ITEM_PER_HOUR`, `ITEM_PER_SECOND` | Item per hour or second of use |
+
+      | `GB`, `GIB` | Gigabyte or gibibyte |
+
+      | `GB_PER_HOUR`, `GIB_PER_HOUR` | Gigabyte or gibibyte per hour |
+
+      | `GB_PER_SECOND`, `GIB_PER_SECOND`, `MB_PER_SECOND` | Gigabyte, gibibyte
+      or megabyte per second |
+
+      | `GIB_SECOND`, `BYTE_SECOND`, `UNIT_SECOND` | Gibibyte, byte or unit,
+      such as a vCPU, multiplied by seconds of use |
+
+      | `PERCENTAGE_PER_ITEM`, `PERCENTAGE_PER_HOUR` | Percentage of another
+      item's price, per item or per hour |
+
+      | `UPFRONT` | One payment up front |
+
+      | `HOURS`, `SECONDS`, `MINUTES` | Hour, second or minute |
+
+
+      More units may be added.
+
+
+      These endpoints don't need authentication and ignore any token that is
+      sent.
+
+      Responses don't include rate limit headers; after a `429`, wait for the
+      number
+
+      of seconds in `retry-after` before trying again.
+
+
+      Prices exclude taxes. These endpoints are in
+
+      [public
+      preview](https://docs.digitalocean.com/platform/product-lifecycle/)
+
+      and subject to the
+
+      [Terms of
+      Service](https://www.digitalocean.com/legal/terms-of-service-agreement/).
   - name: Project Resources
     description: >-
       Project Resources are resources that can be grouped into your projects.
@@ -2488,6 +2565,7 @@ x-tagGroups:
       - NFS Actions
       - Organizations
       - Partner Network Connect
+      - Product Catalog [Public Preview]
       - Project Resources
       - Projects
       - Regions
@@ -2726,7 +2804,16 @@ paths:
         Creating a credential does not replace existing credentials or
         connections.
 
-        A duplicate display name for the same provider returns 409.
+        A duplicate display name for the same provider returns 409. Registering
+        an
+
+        OAuth client ID that is already in use also returns 409. To use a
+        different
+
+        callback URL alongside an existing credential, register a second OAuth
+        client
+
+        under a new display name.
       tags:
         - Action Gateway
       requestBody:
@@ -3025,13 +3112,21 @@ paths:
         Connects a user (`user_id`) to a provider or registered MCP server.
         OAuth connections start
 
-        pending and return `authorization` with a consent URL; poll `GET
-        /v2/action-gateway/connections/{id}`
+        pending and return `authorization`:
 
-        until `status` is `active` or `expired`. Connections using a team
-        API-key credential (registered
+        - For DigitalOcean-hosted consent, show the user
+        `authorization.connect_url` and
+          `authorization.verification_code`, then poll `GET /v2/action-gateway/connections/{id}` until
+          `status` is `active` or `expired`.
+        - For an OAuth credential with a custom callback URL, save
+        `connection.id` and
+          `authorization.state` in the user's server-side session, redirect them to
+          `authorization.authorization_url`, and complete the connection from your callback with
+          `POST /v2/action-gateway/connections/{id}/authorization/complete`.
 
-        via `POST /v2/action-gateway/provider-credentials` and referenced by
+        Connections using a team API-key credential (registered via
+
+        `POST /v2/action-gateway/provider-credentials` and referenced by
 
         `credential.team_credential.credential_id`), a `user_api_key` MCP server
         (`api_key`), or `none`
@@ -3043,18 +3138,22 @@ paths:
         `user_id`; creating
 
         another while one exists (including `pending` or `expired`) returns 409.
-        Reconnect an existing
+        Use the existing
 
-        connection to resume or restart authorization, or `PATCH` it to change
-        configuration. When
+        connection ID with `POST /v2/action-gateway/connections/{id}/reconnect`
+        for DigitalOcean-hosted
 
-        multiple connections are enabled for your account, private connections
-        always create a new record
+        consent, `POST /v2/action-gateway/connections/{id}/authorization/start`
+        for your own callback,
 
-        (up to 10 per provider and `user_id`); team-shared connections remain
-        one per provider and
+        or `PATCH /v2/action-gateway/connections/{id}` to change configuration.
+        When multiple connections
 
-        `user_id`.
+        are enabled for your account, private connections always create a new
+        record (up to 10 per
+
+        provider and `user_id`); team-shared connections remain one per provider
+        and `user_id`.
       tags:
         - Action Gateway
       requestBody:
@@ -3075,6 +3174,16 @@ paths:
                     site_url: https://example.atlassian.net
                   credential:
                     digitalocean_oauth: {}
+              custom_callback:
+                summary: Connect using your GitHub OAuth app and callback URL
+                value:
+                  provider: github
+                  user_id: user-123
+                  scopes:
+                    - read:user
+                  credential:
+                    team_credential:
+                      credential_id: 8d6f2b1a-3c4e-4d5f-9a8b-7c6d5e4f3a2b
               api_key:
                 summary: Connect using a previously registered API-key credential
                 value:
@@ -3479,6 +3588,310 @@ paths:
       security:
         - bearer_auth:
             - action_gateway:delete
+  /v2/action-gateway/connections/{id}/reconnect:
+    post:
+      operationId: connections_restart
+      summary: Reconnect a Provider Account
+      description: >-
+        Reconnects an existing account using its connection ID, actor, and
+        credential. Use the
+
+        DigitalOcean token of the user who owns the connection. Send an empty
+        JSON object to resume a
+
+        pending flow or restart an expired or revoked default connection. For
+        DigitalOcean-hosted
+
+        consent, show the returned `authorization.connect_url` and verification
+        code to the user.
+
+        An active connection with valid access needs no further authorization.
+
+
+        If your OAuth app hosts the callback, use
+
+        `POST /v2/action-gateway/connections/{id}/authorization/start` to get
+        the provider consent URL
+
+        and state.
+      tags:
+        - Action Gateway
+      parameters:
+        - $ref: '#/components/parameters/connection_id'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                force:
+                  type: boolean
+                  default: false
+                  example: false
+                  description: >-
+                    Invalidate an active or pending direct OAuth grant and
+                    require fresh consent. Tools that use the connection may
+                    need authorization again. Other credential kinds return 400.
+            example: {}
+      responses:
+        '200':
+          description: >-
+            Returns the connection and any authorization the user needs to
+            complete.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connection_response'
+              example:
+                connection:
+                  id: 39f9f768-a7f9-4c91-9557-3328c53dd054
+                  provider: github
+                  user_id: user-123
+                  status: pending
+                authorization:
+                  status: requires_authorization
+                  connect_url: >-
+                    https://cloud.digitalocean.com/security/connectlinks/confirm?token=example-token
+                  verification_code: example1
+                  authorization_url: ''
+                  state: ''
+                  expires_at: '2026-11-28T16:00:00Z'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '503':
+          $ref: '#/components/responses/authorization_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d '{}' \
+              "https://api.digitalocean.com/v2/action-gateway/connections/39f9f768-a7f9-4c91-9557-3328c53dd054/reconnect"
+      security:
+        - bearer_auth:
+            - action_gateway:create
+  /v2/action-gateway/connections/{id}/authorization/start:
+    post:
+      operationId: connections_run_authorization_start
+      summary: Start Authorization on Your Own Domain
+      description: >-
+        Starts or resumes OAuth consent for a connection whose credential has a
+        custom callback URL.
+
+        Use the connection owner's token and send an empty JSON object for
+        ordinary consent. A pending
+
+        connection returns the same URL and state while they are valid. An
+        expired or revoked connection
+
+        starts a new flow under the same ID. Save the returned state in the
+        user's server-side session
+
+        and redirect the user to `authorization.authorization_url`.
+
+
+        An active connection needs no redirect. To let the user choose
+        additional Google Drive files,
+
+        send `trigger_onepick: true`. Have the user choose files with the Google
+        account they connected.
+      tags:
+        - Action Gateway
+      parameters:
+        - $ref: '#/components/parameters/connection_id'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                trigger_onepick:
+                  type: boolean
+                  default: false
+                  example: false
+                  description: >-
+                    Open Google's file picker during consent. The provider must
+                    support `picked_file_ids`. An active connection also needs
+                    the `https://www.googleapis.com/auth/drive.file` scope and
+                    stays active while the user chooses files.
+            example: {}
+      responses:
+        '200':
+          description: >-
+            Returns the connection and any authorization the user needs to
+            complete.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connection_response'
+              example:
+                connection:
+                  id: 39f9f768-a7f9-4c91-9557-3328c53dd054
+                  provider: github
+                  user_id: user-123
+                  status: pending
+                authorization:
+                  status: requires_authorization
+                  connect_url: ''
+                  verification_code: ''
+                  authorization_url: >-
+                    https://github.com/login/oauth/authorize?client_id=example-client&state=example-state
+                  state: example-state
+                  expires_at: '2026-11-28T16:00:00Z'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '503':
+          $ref: '#/components/responses/authorization_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d '{}' \
+              "https://api.digitalocean.com/v2/action-gateway/connections/39f9f768-a7f9-4c91-9557-3328c53dd054/authorization/start"
+      security:
+        - bearer_auth:
+            - action_gateway:create
+  /v2/action-gateway/connections/{id}/authorization/complete:
+    post:
+      operationId: connections_run_authorization_complete
+      summary: Complete Authorization on Your Own Domain
+      description: >-
+        Call this from your backend when the provider returns the user to your
+        callback. Verify that
+
+        the returned state matches the value in the user's server-side session.
+        Use the connection ID
+
+        saved in that session and send the state with either the provider's code
+        or its error.
+
+
+        A successful exchange activates a pending connection. A provider error
+        such as `access_denied`
+
+        ends the pending flow and returns an expired connection. Completing or
+        canceling a file pick
+
+        on an active Google Drive connection leaves it active.
+
+
+        On HTTP 503, retry the same request. If authorization expired or the
+        provider rejected the
+
+        code, call `POST
+        /v2/action-gateway/connections/{id}/authorization/start` for a new flow.
+      tags:
+        - Action Gateway
+      parameters:
+        - $ref: '#/components/parameters/connection_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/connection_authorization_complete'
+            examples:
+              approved:
+                summary: User approved access
+                value:
+                  state: example-state
+                  code: example-code
+              denied:
+                summary: User declined access
+                value:
+                  state: example-state
+                  error: access_denied
+      responses:
+        '200':
+          description: Returns the resulting connection status.
+          headers:
+            ratelimit-limit:
+              $ref: '#/components/headers/ratelimit-limit'
+            ratelimit-remaining:
+              $ref: '#/components/headers/ratelimit-remaining'
+            ratelimit-reset:
+              $ref: '#/components/headers/ratelimit-reset'
+          content:
+            application/json:
+              schema:
+                $ref: >-
+                  #/components/schemas/connection_authorization_complete_response
+              example:
+                connection:
+                  id: 39f9f768-a7f9-4c91-9557-3328c53dd054
+                  provider: github
+                  user_id: user-123
+                  status: active
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        '503':
+          $ref: '#/components/responses/authorization_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d '{"state":"example-state","code":"example-code"}' \
+              "https://api.digitalocean.com/v2/action-gateway/connections/39f9f768-a7f9-4c91-9557-3328c53dd054/authorization/complete"
+      security:
+        - bearer_auth:
+            - action_gateway:create
   /v2/action-gateway/mcp-servers:
     post:
       operationId: mcpServers_create
@@ -21140,6 +21553,206 @@ paths:
       security:
         - bearer_auth:
             - billing:read
+  /v2/catalog/products:
+    get:
+      operationId: catalog_list_products
+      summary: List Products for a SKU
+      description: >
+        To get the current prices for one SKU, send a GET request to
+
+        `/v2/catalog/products?sku=$SKU`.
+
+
+        The response is a list holding at most one product, because exactly one
+        SKU is
+
+        looked up. Only prices in effect now are returned.
+      tags:
+        - Product Catalog [Public Preview]
+      parameters:
+        - $ref: '#/components/parameters/sku'
+      responses:
+        '200':
+          $ref: '#/components/responses/products'
+        '400':
+          $ref: '#/components/responses/bad_request-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests-2'
+        '500':
+          $ref: '#/components/responses/server_error-2'
+        '503':
+          $ref: '#/components/responses/catalog_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error-2'
+      x-codeSamples:
+        - lang: cURL
+          source: >-
+            curl
+            "https://api.digitalocean.com/v2/catalog/products?sku=1-DR-DROPL-00700"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.catalog.list_products(sku="1-DR-DROPL-00700")
+      security: []
+  /v2/catalog/product-groups:
+    get:
+      operationId: catalog_list_product_groups
+      summary: List Product Groups
+      description: >
+        To list the product groups, send a GET request to
+        `/v2/catalog/product-groups`.
+
+
+        Groups form a tree: a group with a `parent_id` belongs to that group.
+        Use a group's
+
+        `id` to [search its SKUs](#operation/catalog_list_group_skus), and its
+
+        `searchable_attributes` to see which filters that search accepts.
+      tags:
+        - Product Catalog [Public Preview]
+      responses:
+        '200':
+          $ref: '#/components/responses/product_groups'
+        '400':
+          $ref: '#/components/responses/bad_request-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests-2'
+        '500':
+          $ref: '#/components/responses/server_error-2'
+        '503':
+          $ref: '#/components/responses/catalog_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error-2'
+      x-codeSamples:
+        - lang: cURL
+          source: curl "https://api.digitalocean.com/v2/catalog/product-groups"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.catalog.list_product_groups()
+      security: []
+  /v2/catalog/product-groups/{group_id}/skus:
+    get:
+      operationId: catalog_list_group_skus
+      summary: Search SKUs in a Product Group
+      description: |
+        To search the SKUs in a product group, send a GET request to
+        `/v2/catalog/product-groups/$GROUP_ID/skus`.
+
+        The search includes SKUs in the group's child groups too. With no query
+        parameters, every SKU in the group is returned, 20 at a time.
+      tags:
+        - Product Catalog [Public Preview]
+      parameters:
+        - $ref: '#/components/parameters/group_id'
+        - $ref: '#/components/parameters/filter'
+        - $ref: '#/components/parameters/max_monthly_price'
+        - $ref: '#/components/parameters/skus'
+        - $ref: '#/components/parameters/parameters_page_size'
+        - $ref: '#/components/parameters/parameters_page_token'
+      responses:
+        '200':
+          $ref: '#/components/responses/group_skus'
+        '400':
+          $ref: '#/components/responses/bad_request-2'
+        '404':
+          $ref: '#/components/responses/not_found-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests-2'
+        '500':
+          $ref: '#/components/responses/server_error-2'
+        '503':
+          $ref: '#/components/responses/catalog_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error-2'
+      x-codeSamples:
+        - lang: cURL
+          source: >-
+            curl -G
+            "https://api.digitalocean.com/v2/catalog/product-groups/droplet-dedicated-amd/skus"
+            \
+              --data-urlencode "filter=vcpu>=32" \
+              --data-urlencode "filter=disk_gb>=50" \
+              --data-urlencode "max_monthly_price=900" \
+              --data-urlencode "page_size=1"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.catalog.list_group_skus(
+                group_id="droplet-dedicated-amd",
+                filter=["vcpu>=32", "disk_gb>=50"],
+                max_monthly_price="900",
+                page_size=1,
+            )
+      security: []
+  /v2/catalog/skus:
+    get:
+      operationId: catalog_list_skus
+      summary: Search All SKUs
+      description: >
+        To search every SKU in the catalog, send a GET request to
+        `/v2/catalog/skus`.
+
+
+        This works like [Search SKUs in a Product
+        Group](#operation/catalog_list_group_skus),
+
+        but across all groups. A `filter` can use any attribute that is
+        searchable in at
+
+        least one group.
+      tags:
+        - Product Catalog [Public Preview]
+      parameters:
+        - $ref: '#/components/parameters/filter'
+        - $ref: '#/components/parameters/max_monthly_price'
+        - $ref: '#/components/parameters/skus'
+        - $ref: '#/components/parameters/parameters_page_size'
+        - $ref: '#/components/parameters/parameters_page_token'
+      responses:
+        '200':
+          $ref: '#/components/responses/skus'
+        '400':
+          $ref: '#/components/responses/bad_request-2'
+        '429':
+          $ref: '#/components/responses/too_many_requests-2'
+        '500':
+          $ref: '#/components/responses/server_error-2'
+        '503':
+          $ref: '#/components/responses/catalog_unavailable'
+        default:
+          $ref: '#/components/responses/unexpected_error-2'
+      x-codeSamples:
+        - lang: cURL
+          source: >-
+            curl
+            "https://api.digitalocean.com/v2/catalog/skus?skus=1-DR-DROPL-00700&skus=1-DR-DROPL-00701"
+        - lang: Python
+          source: >-
+            import os
+
+            from pydo import Client
+
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+
+            resp = client.catalog.list_skus(skus=["1-DR-DROPL-00700",
+            "1-DR-DROPL-00701"])
+      security: []
   /v2/databases/options:
     get:
       operationId: databases_list_options
@@ -45140,7 +45753,7 @@ paths:
         '201':
           $ref: '#/components/responses/nfs_create'
         '400':
-          $ref: '#/components/responses/bad_request-2'
+          $ref: '#/components/responses/bad_request-3'
         '401':
           $ref: '#/components/responses/unauthorized'
         '429':
@@ -51388,8 +52001,8 @@ paths:
       tags:
         - Sandboxes
       parameters:
-        - $ref: '#/components/parameters/parameters_page_size'
-        - $ref: '#/components/parameters/parameters_page_token'
+        - $ref: '#/components/parameters/parameters_page_size-2'
+        - $ref: '#/components/parameters/parameters_page_token-2'
         - $ref: '#/components/parameters/state'
       responses:
         '200':
@@ -51598,8 +52211,8 @@ paths:
       tags:
         - Sandboxes
       parameters:
-        - $ref: '#/components/parameters/parameters_page_size'
-        - $ref: '#/components/parameters/parameters_page_token'
+        - $ref: '#/components/parameters/parameters_page_size-2'
+        - $ref: '#/components/parameters/parameters_page_token-2'
         - $ref: '#/components/parameters/workspace_state'
       responses:
         '200':
@@ -51792,8 +52405,8 @@ paths:
       tags:
         - Sandboxes
       parameters:
-        - $ref: '#/components/parameters/parameters_page_size'
-        - $ref: '#/components/parameters/parameters_page_token'
+        - $ref: '#/components/parameters/parameters_page_size-2'
+        - $ref: '#/components/parameters/parameters_page_token-2'
       responses:
         '200':
           $ref: '#/components/responses/all_templates'
@@ -52026,8 +52639,8 @@ paths:
         - Sandboxes
       parameters:
         - $ref: '#/components/parameters/template_id'
-        - $ref: '#/components/parameters/parameters_page_size'
-        - $ref: '#/components/parameters/parameters_page_token'
+        - $ref: '#/components/parameters/parameters_page_size-2'
+        - $ref: '#/components/parameters/parameters_page_token-2'
       responses:
         '200':
           $ref: '#/components/responses/all_template_builds'
@@ -52100,8 +52713,8 @@ paths:
         - Sandboxes
       parameters:
         - $ref: '#/components/parameters/filter_sandbox_id'
-        - $ref: '#/components/parameters/parameters_page_size'
-        - $ref: '#/components/parameters/parameters_page_token'
+        - $ref: '#/components/parameters/parameters_page_size-2'
+        - $ref: '#/components/parameters/parameters_page_token-2'
       responses:
         '200':
           $ref: '#/components/responses/all_snapshots'
@@ -56029,7 +56642,7 @@ paths:
         '201':
           $ref: '#/components/responses/key_create'
         '400':
-          $ref: '#/components/responses/bad_request-3'
+          $ref: '#/components/responses/bad_request-4'
         '401':
           $ref: '#/components/responses/unauthorized'
         '429':
@@ -56149,7 +56762,7 @@ paths:
         '200':
           $ref: '#/components/responses/key_update'
         '400':
-          $ref: '#/components/responses/bad_request-3'
+          $ref: '#/components/responses/bad_request-4'
         '401':
           $ref: '#/components/responses/unauthorized'
         '404':
@@ -56198,7 +56811,7 @@ paths:
         '200':
           $ref: '#/components/responses/key_update'
         '400':
-          $ref: '#/components/responses/bad_request-3'
+          $ref: '#/components/responses/bad_request-4'
         '401':
           $ref: '#/components/responses/unauthorized'
         '404':
@@ -74153,6 +74766,105 @@ components:
         format: date
       example: '2025-01-31'
       required: true
+    sku:
+      name: sku
+      description: The SKU to look up, formatted as `1-XX-XXXXX-XXXXX`. Pass exactly one.
+      in: query
+      required: true
+      schema:
+        type: string
+      example: 1-DR-DROPL-00700
+    group_id:
+      name: group_id
+      description: >-
+        The `id` of a product group, as returned by the [List Product
+        Groups](#operation/catalog_list_product_groups) endpoint.
+      in: path
+      required: true
+      schema:
+        type: string
+      example: droplet-dedicated-amd
+    filter:
+      name: filter
+      description: >-
+        Only return SKUs whose attribute matches. Written as name, operator and
+        value, such
+
+        as `vcpu>=32` or `gpu_model=nvidia_h100`. Operators are `=`, `>`, `>=`,
+        `<` and `<=`.
+
+        `=` compares text without regard to case; the other operators need a
+        number.
+
+
+        Repeat the parameter to combine filters; a SKU must match all of them.
+        Up to 20
+
+        filters are allowed. When searching a group, only attributes in the
+        group's
+
+        `searchable_attributes` can be used. When searching the whole catalog,
+        any
+
+        attribute that is searchable in at least one group can be used.
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+      style: form
+      explode: true
+      example:
+        - vcpu>=32
+        - disk_gb>=50
+    max_monthly_price:
+      name: max_monthly_price
+      description: >-
+        Only return prices whose `monthly_cap` is at or below this amount. SKUs
+        left with no prices are not returned.
+      in: query
+      required: false
+      schema:
+        type: string
+      example: '900'
+    skus:
+      name: skus
+      description: >-
+        Only return these SKUs, formatted as `1-XX-XXXXX-XXXXX`. Repeat the
+        parameter for each SKU, up to 100.
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+      style: form
+      explode: true
+      example:
+        - 1-DR-DROPL-00700
+        - 1-DR-DROPL-00701
+    parameters_page_size:
+      name: page_size
+      description: Number of SKUs to return per page.
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      example: 20
+    parameters_page_token:
+      name: page_token
+      description: >-
+        The `next_page_token` from the previous response. Leave it out to get
+        the first page.
+      in: query
+      required: false
+      schema:
+        type: string
+      example: eyJvZmZzZXQiOjF9
     tag_name:
       in: query
       name: tag_name
@@ -75870,7 +76582,7 @@ components:
         format: uuid
         minimum: 1
       example: f47ac10b-58cc-4372-a567-0e02b2c3d479
-    parameters_page_size:
+    parameters_page_size-2:
       in: query
       name: page_size
       required: false
@@ -75880,7 +76592,7 @@ components:
         format: int32
         example: 50
       example: 50
-    parameters_page_token:
+    parameters_page_token-2:
       in: query
       name: page_token
       required: false
@@ -77045,8 +77757,7 @@ components:
           maxLength: 1024
           description: >-
             OAuth clients only. Optional absolute HTTPS redirect URI registered
-            at the provider, with no user information or fragment. Requires
-            custom OAuth redirects to be enabled for the account. Omit to use
+            at the provider, with no user information or fragment. Omit to use
             DigitalOcean's callback. Cannot be changed after registration.
           example: https://app.example.com/oauth/callback
         skip_api_key_verification:
@@ -77652,9 +78363,9 @@ components:
       type: object
       nullable: true
       description: >-
-        Present only while a connection is pending. Send the user to
-        `connect_url`, then read the connection until it becomes active or
-        expired.
+        The next step for the user. DigitalOcean-hosted consent returns a
+        connect URL and verification code. A credential with its own callback
+        URL returns a provider authorization URL and state.
       properties:
         status:
           type: string
@@ -77665,23 +78376,40 @@ components:
         connect_url:
           type: string
           description: >-
-            Browser URL, on a DigitalOcean Cloud origin, where the user
-            authorizes the connection.
+            DigitalOcean-hosted consent URL. Empty when your app hosts the
+            callback.
           example: >-
             https://cloud.digitalocean.com/security/connectlinks/confirm?token=eyJhbGciOi
         verification_code:
           type: string
           example: 97rwxzcy
-          description: Verification code issued with `connect_url`.
+          description: >-
+            Verification code issued with `connect_url`. Empty when your app
+            hosts the callback.
+        authorization_url:
+          type: string
+          description: >-
+            Provider consent URL to open in the user's browser when your app
+            hosts the callback. Empty for DigitalOcean-hosted consent.
+          example: >-
+            https://github.com/login/oauth/authorize?client_id=example-client&state=example-state
+        state:
+          type: string
+          description: >-
+            Store this value in the user's server-side session and compare it
+            with the state returned to your callback. Empty for
+            DigitalOcean-hosted consent.
+          example: example-state
         expires_at:
           type: string
           format: date-time
           nullable: true
           example: '2026-07-14T01:00:00Z'
           description: >-
-            When the authorization expires. If the connection expires, reconnect
-            it (or start authorization again for custom `redirect_url`
-            credentials) to get a new link.
+            When the authorization expires. If the link expires, call `POST
+            /v2/action-gateway/connections/{id}/reconnect` (or `POST
+            /v2/action-gateway/connections/{id}/authorization/start` for custom
+            `redirect_url` credentials) to get a new link.
     connection_response:
       type: object
       properties:
@@ -77690,7 +78418,9 @@ components:
           allOf:
             - $ref: '#/components/schemas/connection'
         authorization:
-          description: Present only while the connection is pending.
+          description: >-
+            Present when the user needs to authorize access or choose additional
+            files.
           allOf:
             - $ref: '#/components/schemas/connection_authorization'
       description: Returns the connection and any authorization still needed.
@@ -77895,6 +78625,54 @@ components:
           nullable: true
           description: When the status check completed.
           example: '2026-07-14T01:05:00Z'
+    connection_authorization_complete:
+      type: object
+      description: >-
+        The values returned to your OAuth callback. Send state and exactly one
+        of code or error.
+      required:
+        - state
+      oneOf:
+        - required:
+            - code
+        - required:
+            - error
+      properties:
+        state:
+          type: string
+          minLength: 1
+          description: >-
+            Provider-returned state that matches the value saved in the user's
+            session.
+          example: example-state
+        code:
+          type: string
+          minLength: 1
+          description: >-
+            Authorization code returned by the provider after the user approves
+            access.
+          example: example-code
+        error:
+          type: string
+          minLength: 1
+          description: OAuth error returned by the provider if authorization failed.
+          example: access_denied
+        error_description:
+          type: string
+          description: Provider's optional explanation of the error.
+          example: The user denied access.
+        picked_file_ids:
+          type: string
+          description: Comma-separated file IDs returned by Google's file picker, if used.
+          example: example-file-1,example-file-2
+    connection_authorization_complete_response:
+      type: object
+      description: The connection after processing the provider's callback.
+      required:
+        - connection
+      properties:
+        connection:
+          $ref: '#/components/schemas/connection'
     mcp_server_network:
       type: object
       nullable: true
@@ -89981,6 +90759,285 @@ components:
             Optional invoice item group name of the billed resource or service,
             blank when not part an invoice item group
           example: kubernetes cluster name
+    attribute:
+      type: object
+      description: A property of a SKU, such as its vCPU count or memory.
+      properties:
+        name:
+          type: string
+          description: Name of the attribute.
+          example: memory_gb
+        value:
+          type: string
+          description: Value of the attribute.
+          example: '64'
+        unit:
+          type: string
+          description: Unit of the value. Left out when the value has no unit.
+          example: GIB
+      required:
+        - name
+        - value
+    price:
+      type: object
+      description: One way a product is charged.
+      properties:
+        unit:
+          type: string
+          description: >-
+            What `rate` is charged per, such as `ITEM_PER_HOUR` or `GIB`. Every
+            unit is listed in the Product Catalog overview.
+          example: ITEM_PER_SECOND
+        rate:
+          type: string
+          description: Price per `unit`.
+          example: '0.000322632915'
+        min_amount:
+          type: string
+          description: The least you are charged for this price in a month.
+          example: '0.01'
+        max_amount:
+          type: string
+          description: The most you are charged for this price in a month.
+          example: '864.14'
+        min_usage:
+          type: string
+          description: The least usage that is charged, in `unit`.
+          example: '60'
+        max_usage:
+          type: string
+          description: The most usage that is charged in a month, in `unit`.
+          example: '2678400'
+        currency:
+          type: string
+          description: Currency of the amounts.
+          example: USD
+        price_attributes:
+          type: array
+          description: >-
+            Properties that tell apart the prices of a product that has more
+            than one.
+          items:
+            $ref: '#/components/schemas/attribute'
+        scaled_rate:
+          type: string
+          description: The rate charged now. Usually the same as `rate`.
+          example: '0.000322632915'
+        scaled_max_amount:
+          type: string
+          description: The monthly maximum charged now. Usually the same as `max_amount`.
+          example: '864.14'
+      required:
+        - unit
+        - rate
+        - currency
+        - price_attributes
+    allowance:
+      type: object
+      description: Free usage that comes with a product.
+      properties:
+        allowance_id:
+          type: string
+          description: Identifier of the allowance.
+          example: DROPLET_BANDWIDTH
+        quantity:
+          type: string
+          description: How much free usage is included, in `unit`.
+          example: '9000'
+        unit:
+          type: string
+          description: Unit of `quantity`.
+          example: GIB
+      required:
+        - quantity
+        - unit
+    product:
+      type: object
+      description: A product as it is sold today.
+      properties:
+        sku:
+          type: string
+          description: The product's billing identifier.
+          example: 1-DR-DROPL-00700
+        display_name:
+          type: string
+          description: Name of the product.
+          example: v5 General Purpose
+        category:
+          type: string
+          description: Type of product, such as `IAAS`, `PAAS` or `SAAS`.
+          example: IAAS
+        prices:
+          type: array
+          description: >-
+            How the product is charged. A product can be charged in more than
+            one way.
+          items:
+            $ref: '#/components/schemas/price'
+        allowances:
+          type: array
+          description: Free usage that comes with the product.
+          items:
+            $ref: '#/components/schemas/allowance'
+        attributes:
+          type: array
+          description: Properties of the product.
+          items:
+            $ref: '#/components/schemas/attribute'
+        product_group_id:
+          type: string
+          description: >-
+            The `id` of the product group this product belongs to. Left out when
+            it has no group.
+          example: droplet-dedicated-amd
+      required:
+        - sku
+        - display_name
+        - category
+        - prices
+        - allowances
+        - attributes
+    terms:
+      type: string
+      description: Legal notes that apply to every price returned.
+      example: >-
+        All prices are exclusive of applicable taxes. This API is currently in
+        Public Preview.
+    product_group:
+      type: object
+      description: A group of related SKUs, such as Droplets or GPU Droplets.
+      properties:
+        id:
+          type: string
+          description: The group's identifier. Use it as `group_id` when searching SKUs.
+          example: droplet-dedicated-amd
+        name:
+          type: string
+          description: Name of the group.
+          example: Dedicated AMD
+        parent_id:
+          type: string
+          description: >-
+            The `id` of the group this group belongs to. Left out for top-level
+            groups.
+          example: droplets
+        searchable_attributes:
+          type: array
+          description: >-
+            Attribute names that can be used in `filter` when searching this
+            group.
+          items:
+            type: string
+          example:
+            - cpu_type
+            - disk_gb
+            - memory_gb
+            - network_throughput_gbps
+            - plan_family
+            - vcpu
+      required:
+        - id
+        - name
+        - searchable_attributes
+    product_group_ref:
+      type: object
+      description: Identifies a product group.
+      properties:
+        id:
+          type: string
+          description: >-
+            The group's identifier, as returned by [List Product
+            Groups](#operation/catalog_list_product_groups). Use it as
+            `group_id` when searching SKUs.
+          example: droplet-dedicated-amd
+        name:
+          type: string
+          description: Name of the group.
+          example: Dedicated AMD
+      required:
+        - id
+        - name
+    catalog_price:
+      type: object
+      description: One way a SKU is charged.
+      properties:
+        currency:
+          type: string
+          description: Currency of the amounts.
+          example: USD
+        unit:
+          type: string
+          description: >-
+            What `rate` is charged per, such as `ITEM_PER_HOUR` or `GIB`. Every
+            unit is listed in the Product Catalog overview.
+          example: ITEM_PER_SECOND
+        rate:
+          type: string
+          description: Price per `unit`.
+          example: '0.000322632915'
+        monthly_cap:
+          type: string
+          description: >-
+            The most you are charged for this price in a month. Left out when
+            there is no cap.
+          example: '864.14'
+      required:
+        - currency
+        - unit
+        - rate
+    catalog_allowance:
+      type: object
+      description: Free usage that comes with a SKU.
+      properties:
+        quantity:
+          type: string
+          description: How much free usage is included, in `unit`.
+          example: '9000'
+        unit:
+          type: string
+          description: Unit of `quantity`.
+          example: GIB
+      required:
+        - quantity
+        - unit
+    catalog_sku:
+      type: object
+      description: A SKU with its attributes and current prices.
+      properties:
+        sku:
+          type: string
+          description: The SKU's billing identifier.
+          example: 1-DR-DROPL-00700
+        display_name:
+          type: string
+          description: Name of the SKU.
+          example: v5 General Purpose
+        group:
+          description: The most specific product group the SKU belongs to.
+          allOf:
+            - $ref: '#/components/schemas/product_group_ref'
+        attributes:
+          type: array
+          description: Properties of the SKU, sorted by name.
+          items:
+            $ref: '#/components/schemas/attribute'
+        prices:
+          type: array
+          description: How the SKU is charged.
+          items:
+            $ref: '#/components/schemas/catalog_price'
+        allowances:
+          type: array
+          description: Free usage that comes with the SKU.
+          items:
+            $ref: '#/components/schemas/catalog_allowance'
+      required:
+        - sku
+        - display_name
+        - group
+        - attributes
+        - prices
+        - allowances
     database_region_options:
       type: object
       properties:
@@ -122584,6 +123641,24 @@ components:
           example:
             id: conflict
             message: The request could not be completed due to a conflict.
+    authorization_unavailable:
+      description: OAuth authorization is temporarily unavailable. Retry the same request.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                description: The reason authorization is unavailable.
+                example: OAuth provider authorization is temporarily unavailable
     endpoint_name_taken:
       description: >-
         An endpoint with this name already exists in the team
@@ -124321,6 +125396,316 @@ components:
             total_items: 2
             total_pages: 1
             current_page: 1
+    unexpected_error-2:
+      description: There was an unexpected error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error'
+          example:
+            id: example_error
+            message: some error message
+    products:
+      description: >-
+        The SKU's product under the `products` key. This is always a list: it
+        holds one product, or none when the SKU doesn't exist or isn't for sale.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              products:
+                type: array
+                items:
+                  $ref: '#/components/schemas/product'
+              terms:
+                $ref: '#/components/schemas/terms'
+            required:
+              - products
+              - terms
+          example:
+            products:
+              - sku: 1-DR-DROPL-00700
+                display_name: v5 General Purpose
+                category: IAAS
+                prices:
+                  - unit: ITEM_PER_SECOND
+                    rate: '0.000322632915'
+                    min_amount: '0.01'
+                    max_amount: '864.14'
+                    min_usage: '60'
+                    max_usage: '2678400'
+                    currency: USD
+                    price_attributes: []
+                    scaled_rate: '0.000322632915'
+                    scaled_max_amount: '864.14'
+                allowances:
+                  - allowance_id: DROPLET_BANDWIDTH
+                    quantity: '9000'
+                    unit: GIB
+                attributes:
+                  - name: network_throughput_gbps
+                    value: '32'
+                  - name: plan_family
+                    value: General Purpose
+                  - name: cpu_type
+                    value: Dedicated
+                  - name: disk_gb
+                    value: '50'
+                    unit: GIB
+                  - name: memory_gb
+                    value: '64'
+                    unit: GIB
+                  - name: vcpu
+                    value: '32'
+                product_group_id: droplet-dedicated-amd
+            terms: >-
+              All prices are exclusive of applicable taxes. This API is
+              currently in Public Preview.
+    bad_request-2:
+      description: >-
+        A query parameter is invalid, such as an unknown parameter, a malformed
+        filter or SKU, or a `page_size` out of range. `message` says which.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error'
+          example:
+            id: bad_request
+            message: filter "vcpu>=abc" needs a numeric value for >=
+    too_many_requests-2:
+      description: >-
+        Too many requests. Wait for the number of seconds in `retry-after`
+        before trying again.
+      headers:
+        retry-after:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+          example: 5
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error'
+          example:
+            id: Too Many Requests
+            message: Too many requests
+    server_error-2:
+      description: There was a server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error'
+          example:
+            id: server_error
+            message: Unexpected server-side error
+    catalog_unavailable:
+      description: The catalog can't be read right now. Try again shortly.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error'
+          example:
+            id: service_unavailable
+            message: product catalog is unavailable
+    product_groups:
+      description: >-
+        The product groups, under the `groups` key. Every group comes after the
+        group it belongs to.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              groups:
+                type: array
+                items:
+                  $ref: '#/components/schemas/product_group'
+              terms:
+                $ref: '#/components/schemas/terms'
+            required:
+              - groups
+              - terms
+          example:
+            groups:
+              - id: compute
+                name: Compute
+                searchable_attributes:
+                  - cpu_generation
+                  - cpu_type
+                  - disk_gb
+                  - memory_gb
+                  - network_throughput_gbps
+                  - plan_family
+                  - size_slug
+                  - vcpu
+              - id: droplets
+                name: Droplets
+                parent_id: compute
+                searchable_attributes:
+                  - cpu_type
+                  - disk_gb
+                  - memory_gb
+                  - network_throughput_gbps
+                  - plan_family
+                  - size_slug
+                  - vcpu
+              - id: droplet-dedicated-amd
+                name: Dedicated AMD
+                parent_id: droplets
+                searchable_attributes:
+                  - cpu_type
+                  - disk_gb
+                  - memory_gb
+                  - network_throughput_gbps
+                  - plan_family
+                  - vcpu
+            terms: >-
+              All prices are exclusive of applicable taxes. This API is
+              currently in Public Preview.
+    group_skus:
+      description: >-
+        The searched group under the `group` key, and one page of matching SKUs,
+        sorted by SKU, under the `skus` key.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              group:
+                description: The searched group.
+                allOf:
+                  - $ref: '#/components/schemas/product_group_ref'
+              skus:
+                type: array
+                items:
+                  $ref: '#/components/schemas/catalog_sku'
+              total_count:
+                type: integer
+                description: Number of matching SKUs across all pages.
+                example: 2
+              next_page_token:
+                type: string
+                description: >-
+                  Pass as `page_token` to get the next page. Left out on the
+                  last page.
+                example: eyJvZmZzZXQiOjF9
+              terms:
+                $ref: '#/components/schemas/terms'
+            required:
+              - group
+              - skus
+              - total_count
+              - terms
+          example:
+            group:
+              id: droplet-dedicated-amd
+              name: Dedicated AMD
+            skus:
+              - sku: 1-DR-DROPL-00700
+                display_name: v5 General Purpose
+                group:
+                  id: droplet-dedicated-amd
+                  name: Dedicated AMD
+                attributes:
+                  - name: cpu_type
+                    value: Dedicated
+                  - name: disk_gb
+                    value: '50'
+                    unit: GIB
+                  - name: memory_gb
+                    value: '64'
+                    unit: GIB
+                  - name: network_throughput_gbps
+                    value: '32'
+                  - name: plan_family
+                    value: General Purpose
+                  - name: vcpu
+                    value: '32'
+                prices:
+                  - currency: USD
+                    unit: ITEM_PER_SECOND
+                    rate: '0.000322632915'
+                    monthly_cap: '864.14'
+                allowances:
+                  - quantity: '9000'
+                    unit: GIB
+            total_count: 2
+            next_page_token: eyJvZmZzZXQiOjF9
+            terms: >-
+              All prices are exclusive of applicable taxes. This API is
+              currently in Public Preview.
+    not_found-2:
+      description: The product group was not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error'
+          example:
+            id: not_found
+            message: product group "nope" not found
+    skus:
+      description: One page of matching SKUs, sorted by SKU, under the `skus` key.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              skus:
+                type: array
+                items:
+                  $ref: '#/components/schemas/catalog_sku'
+              total_count:
+                type: integer
+                description: Number of matching SKUs across all pages.
+                example: 2
+              next_page_token:
+                type: string
+                description: >-
+                  Pass as `page_token` to get the next page. Left out on the
+                  last page.
+                example: eyJvZmZzZXQiOjF9
+              terms:
+                $ref: '#/components/schemas/terms'
+            required:
+              - skus
+              - total_count
+              - terms
+          example:
+            skus:
+              - sku: 1-DR-DROPL-00700
+                display_name: v5 General Purpose
+                group:
+                  id: droplet-dedicated-amd
+                  name: Dedicated AMD
+                attributes:
+                  - name: cpu_type
+                    value: Dedicated
+                  - name: disk_gb
+                    value: '50'
+                    unit: GIB
+                  - name: memory_gb
+                    value: '64'
+                    unit: GIB
+                  - name: network_throughput_gbps
+                    value: '32'
+                  - name: plan_family
+                    value: General Purpose
+                  - name: vcpu
+                    value: '32'
+                prices:
+                  - currency: USD
+                    unit: ITEM_PER_SECOND
+                    rate: '0.000322632915'
+                    monthly_cap: '864.14'
+                allowances:
+                  - quantity: '9000'
+                    unit: GIB
+            total_count: 2
+            next_page_token: eyJvZmZzZXQiOjF9
+            terms: >-
+              All prices are exclusive of applicable taxes. This API is
+              currently in Public Preview.
     options:
       description: A JSON string with a key of `options`.
       headers:
@@ -131792,7 +133177,7 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/nfs_create_response'
-    bad_request-2:
+    bad_request-3:
       description: Size must be greater than or equal to 50Gib
       headers:
         ratelimit-limit:
@@ -135874,7 +137259,7 @@ components:
                     - bucket: my-other-bucket
                       permission: read
                   created_at: '2018-07-19T15:04:16Z'
-    bad_request-3:
+    bad_request-4:
       description: Cannot mix fullaccess permission with scoped permissions
       headers:
         ratelimit-limit:

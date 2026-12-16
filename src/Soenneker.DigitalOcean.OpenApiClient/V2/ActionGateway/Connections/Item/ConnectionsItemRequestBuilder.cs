@@ -4,6 +4,8 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.Models;
+using Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.Authorization;
+using Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.Reconnect;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -17,6 +19,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ConnectionsItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The authorization property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.Authorization.AuthorizationRequestBuilder Authorization
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.Authorization.AuthorizationRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The reconnect property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.Reconnect.ReconnectRequestBuilder Reconnect
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.Reconnect.ReconnectRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.ConnectionsItemRequestBuilder"/> and sets the default values.
         /// </summary>

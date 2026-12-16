@@ -9,6 +9,7 @@ using Soenneker.DigitalOcean.OpenApiClient.V2.AddOns;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Apps;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Billing;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Byoip_prefixes;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Catalog;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Cdn;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Certificates;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Customers;
@@ -96,6 +97,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Byoip_prefixes.Byoip_prefixesRequestBuilder Byoip_prefixes
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Byoip_prefixes.Byoip_prefixesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The catalog property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Catalog.CatalogRequestBuilder Catalog
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Catalog.CatalogRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The cdn property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Cdn.CdnRequestBuilder Cdn
