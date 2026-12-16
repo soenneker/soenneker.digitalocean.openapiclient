@@ -42,6 +42,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("policy") is { } nullNodePolicy && nullNodePolicy.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Policy = null;
             if (parseNode.GetChildNode("promoted_from_version_number") is null) { _explicitNullValuePromotedFromVersionNumber = default!; _explicitNullProperties?.Remove("promoted_from_version_number"); }
             else if (parseNode.GetChildNode("promoted_from_version_number") is { } nullNodePromotedFromVersionNumber && nullNodePromotedFromVersionNumber.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) PromotedFromVersionNumber = null;
+            if (parseNode.GetChildNode("selected_connection_ids") is null) { _explicitNullValueSelectedConnectionIds = default!; _explicitNullProperties?.Remove("selected_connection_ids"); }
+            else if (parseNode.GetChildNode("selected_connection_ids") is { } nullNodeSelectedConnectionIds && nullNodeSelectedConnectionIds.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) SelectedConnectionIds = null;
             if (parseNode.GetChildNode("tools") is null) { _explicitNullValueTools = default!; _explicitNullProperties?.Remove("tools"); }
             else if (parseNode.GetChildNode("tools") is { } nullNodeTools && nullNodeTools.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Tools = null;
             if (parseNode.GetChildNode("updated_at") is null) { _explicitNullValueUpdatedAt = default!; _explicitNullProperties?.Remove("updated_at"); }
@@ -84,7 +86,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #endif
         /// <summary>Output-only contract version for multi-account selection (0 when unused).</summary>
         public int? ConnectionAccessContractVersion { get; private set; }
-        /// <summary>Account selection mode for this version (`single` or `multiple`).</summary>
+        /// <summary>Account selection mode for this version (`single`, `multiple`, or `selected`).</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionConnectionSelection? ConnectionSelection { get => _explicitNullValueConnectionSelection; set { _explicitNullValueConnectionSelection = value; AdditionalData?.Remove("connection_selection"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("connection_selection"); else _explicitNullProperties?.Remove("connection_selection"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionConnectionSelection? _explicitNullValueConnectionSelection = default!;
         /// <summary>When the version was created.</summary>
@@ -155,6 +157,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Positive unsigned 32-bit version number, never reused after deletion.</summary>
         public long? PromotedFromVersionNumber { get => _explicitNullValuePromotedFromVersionNumber; set { _explicitNullValuePromotedFromVersionNumber = value; AdditionalData?.Remove("promoted_from_version_number"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("promoted_from_version_number"); else _explicitNullProperties?.Remove("promoted_from_version_number"); } }
         private long? _explicitNullValuePromotedFromVersionNumber = default!;
+        /// <summary>Complete list of connection IDs a `selected` version can use, including the actor&apos;s own.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? SelectedConnectionIds { get => _explicitNullValueSelectedConnectionIds; set { _explicitNullValueSelectedConnectionIds = value; AdditionalData?.Remove("selected_connection_ids"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("selected_connection_ids"); else _explicitNullProperties?.Remove("selected_connection_ids"); } }
+        private List<string>? _explicitNullValueSelectedConnectionIds = default!;
+#nullable restore
+#else
+        public List<string> SelectedConnectionIds { get => _explicitNullValueSelectedConnectionIds; set { _explicitNullValueSelectedConnectionIds = value; AdditionalData?.Remove("selected_connection_ids"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("selected_connection_ids"); else _explicitNullProperties?.Remove("selected_connection_ids"); } }
+        private List<string> _explicitNullValueSelectedConnectionIds = default!;
+#endif
         /// <summary>Canonical pinned selection; omitted means every tool, empty references means none.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -194,7 +206,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(17)
+            return new Dictionary<string, Action<IParseNode>>(18)
             {
                 { "actor_id", n => { ActorId = n.GetStringValue(); } },
                 { "additional_connection_ids", n => { AdditionalConnectionIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
@@ -210,6 +222,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "network", n => { Network = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointNetworkResponse>(global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointNetworkResponse.CreateFromDiscriminatorValue); } },
                 { "policy", n => { Policy = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointPolicy>(global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointPolicy.CreateFromDiscriminatorValue); } },
                 { "promoted_from_version_number", n => { PromotedFromVersionNumber = n.GetLongValue(); } },
+                { "selected_connection_ids", n => { SelectedConnectionIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "tools", n => { Tools = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionTools>(global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionTools.CreateFromDiscriminatorValue); } },
                 { "updated_at", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
                 { "version_number", n => { VersionNumber = n.GetLongValue(); } },
@@ -234,6 +247,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointNetworkResponse>("network", Network);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointPolicy>("policy", Policy);
             writer.WriteLongValue("promoted_from_version_number", PromotedFromVersionNumber);
+            writer.WriteCollectionOfPrimitiveValues<string>("selected_connection_ids", SelectedConnectionIds);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionTools>("tools", Tools);
             writer.WriteDateTimeOffsetValue("updated_at", UpdatedAt);
             writer.WriteLongValue("version_number", VersionNumber);

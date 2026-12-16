@@ -55,7 +55,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>The UDP timeout in seconds for the VPC NAT gateway.</summary>
         public int? UdpTimeoutSeconds { get => _explicitNullValueUdpTimeoutSeconds; set { _explicitNullValueUdpTimeoutSeconds = value; AdditionalData?.Remove("udp_timeout_seconds"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("udp_timeout_seconds"); else _explicitNullProperties?.Remove("udp_timeout_seconds"); } }
         private int? _explicitNullValueUdpTimeoutSeconds = default!;
-        /// <summary>An array of VPCs associated with the VPC NAT gateway.</summary>
+        /// <summary>An array of VPCs associated with the VPC NAT gateway. An update applies the default route setting to every VPC attached to the NAT gateway, not only the VPCs in this array. Any attached VPC that isn&apos;t sent with `default_gateway: true` loses its default route if that route points to this NAT gateway. This includes updates that omit `vpcs`, such as a rename. To keep this NAT gateway as a VPC&apos;s default gateway, include the VPC with `default_gateway: true` in every update.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcNatGatewayUpdateVpcsItem>? Vpcs { get => _explicitNullValueVpcs; set { _explicitNullValueVpcs = value; AdditionalData?.Remove("vpcs"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("vpcs"); else _explicitNullProperties?.Remove("vpcs"); } }

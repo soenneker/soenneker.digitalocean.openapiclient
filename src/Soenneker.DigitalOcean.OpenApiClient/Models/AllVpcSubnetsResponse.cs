@@ -21,8 +21,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("links") is { } nullNodeLinks && nullNodeLinks.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Links = null;
             if (parseNode.GetChildNode("meta") is null) { _explicitNullValueMeta = default!; _explicitNullProperties?.Remove("meta"); }
             else if (parseNode.GetChildNode("meta") is { } nullNodeMeta && nullNodeMeta.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Meta = null;
-            if (parseNode.GetChildNode("vpc_subnet") is null) { _explicitNullValueVpcSubnet = default!; _explicitNullProperties?.Remove("vpc_subnet"); }
-            else if (parseNode.GetChildNode("vpc_subnet") is { } nullNodeVpcSubnet && nullNodeVpcSubnet.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) VpcSubnet = null;
+            if (parseNode.GetChildNode("vpc_subnets") is null) { _explicitNullValueVpcSubnets = default!; _explicitNullProperties?.Remove("vpc_subnets"); }
+            else if (parseNode.GetChildNode("vpc_subnets") is { } nullNodeVpcSubnets && nullNodeVpcSubnets.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) VpcSubnets = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -47,15 +47,15 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.MetaMeta Meta { get => _explicitNullValueMeta; set { _explicitNullValueMeta = value; AdditionalData?.Remove("meta"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("meta"); else _explicitNullProperties?.Remove("meta"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.MetaMeta _explicitNullValueMeta = default!;
 #endif
-        /// <summary>The vpc_subnet property</summary>
+        /// <summary>The vpc_subnets property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet>? VpcSubnet { get => _explicitNullValueVpcSubnet; set { _explicitNullValueVpcSubnet = value; AdditionalData?.Remove("vpc_subnet"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("vpc_subnet"); else _explicitNullProperties?.Remove("vpc_subnet"); } }
-        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet>? _explicitNullValueVpcSubnet = default!;
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet>? VpcSubnets { get => _explicitNullValueVpcSubnets; set { _explicitNullValueVpcSubnets = value; AdditionalData?.Remove("vpc_subnets"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("vpc_subnets"); else _explicitNullProperties?.Remove("vpc_subnets"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet>? _explicitNullValueVpcSubnets = default!;
 #nullable restore
 #else
-        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet> VpcSubnet { get => _explicitNullValueVpcSubnet; set { _explicitNullValueVpcSubnet = value; AdditionalData?.Remove("vpc_subnet"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("vpc_subnet"); else _explicitNullProperties?.Remove("vpc_subnet"); } }
-        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet> _explicitNullValueVpcSubnet = default!;
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet> VpcSubnets { get => _explicitNullValueVpcSubnets; set { _explicitNullValueVpcSubnets = value; AdditionalData?.Remove("vpc_subnets"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("vpc_subnets"); else _explicitNullProperties?.Remove("vpc_subnets"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet> _explicitNullValueVpcSubnets = default!;
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.AllVpcSubnetsResponse"/> and sets the default values.
@@ -84,7 +84,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             {
                 { "links", n => { Links = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.PageLinks>(global::Soenneker.DigitalOcean.OpenApiClient.Models.PageLinks.CreateFromDiscriminatorValue); } },
                 { "meta", n => { Meta = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MetaMeta>(global::Soenneker.DigitalOcean.OpenApiClient.Models.MetaMeta.CreateFromDiscriminatorValue); } },
-                { "vpc_subnet", n => { VpcSubnet = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet>(global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "vpc_subnets", n => { VpcSubnets = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet>(global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -96,7 +96,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.PageLinks>("links", Links);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MetaMeta>("meta", Meta);
-            writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet>("vpc_subnet", VpcSubnet);
+            writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.VpcSubnet>("vpc_subnets", VpcSubnets);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
-    /// <summary>Account selection mode for this version (`single` or `multiple`).</summary>
+    /// <summary>Account selection mode for this version (`single`, `multiple`, or `selected`).</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum EndpointVersionConnectionSelection
     {
@@ -18,6 +18,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         [EnumMember(Value = "multiple")]
         #pragma warning disable CS1591
         Multiple,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "selected")]
+        #pragma warning disable CS1591
+        Selected,
         #pragma warning restore CS1591
     }
 }

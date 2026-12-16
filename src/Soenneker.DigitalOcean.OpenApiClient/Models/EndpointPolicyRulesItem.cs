@@ -32,7 +32,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointPolicyRulesItemAction? _explicitNullValueAction = default!;
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or `additional_connection_ids`). `tool` may be `*` for all tools on that connection&apos;s provider. Requires multiple connections enabled.</summary>
+        /// <summary>Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or `additional_connection_ids`, or be listed in `selected_connection_ids` on a `selected` version). `tool` may be `*` for all tools on that connection&apos;s provider. Requires multiple connections enabled.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ConnectionId { get => _explicitNullValueConnectionId; set { _explicitNullValueConnectionId = value; AdditionalData?.Remove("connectionId"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("connectionId"); else _explicitNullProperties?.Remove("connectionId"); } }

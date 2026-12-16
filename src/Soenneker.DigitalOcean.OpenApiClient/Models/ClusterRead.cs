@@ -33,6 +33,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("control_plane_firewall") is { } nullNodeControlPlaneFirewall && nullNodeControlPlaneFirewall.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ControlPlaneFirewall = null;
             if (parseNode.GetChildNode("coredns_autoscaler") is null) { _explicitNullValueCorednsAutoscaler = default!; _explicitNullProperties?.Remove("coredns_autoscaler"); }
             else if (parseNode.GetChildNode("coredns_autoscaler") is { } nullNodeCorednsAutoscaler && nullNodeCorednsAutoscaler.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CorednsAutoscaler = null;
+            if (parseNode.GetChildNode("disable_managed_gateway_api") is null) { _explicitNullValueDisableManagedGatewayApi = default!; _explicitNullProperties?.Remove("disable_managed_gateway_api"); }
+            else if (parseNode.GetChildNode("disable_managed_gateway_api") is { } nullNodeDisableManagedGatewayApi && nullNodeDisableManagedGatewayApi.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DisableManagedGatewayApi = null;
             if (parseNode.GetChildNode("gpu_operator_ready") is null) { _explicitNullValueGpuOperatorReady = default!; _explicitNullProperties?.Remove("gpu_operator_ready"); }
             else if (parseNode.GetChildNode("gpu_operator_ready") is { } nullNodeGpuOperatorReady && nullNodeGpuOperatorReady.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) GpuOperatorReady = null;
             if (parseNode.GetChildNode("ha") is null) { _explicitNullValueHa = default!; _explicitNullProperties?.Remove("ha"); }
@@ -156,6 +158,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #endif
         /// <summary>A time value given in ISO8601 combined date and time format that represents when the Kubernetes cluster was created.</summary>
         public DateTimeOffset? CreatedAt { get; private set; }
+        /// <summary>A boolean value indicating whether the managed Gateway API is disabled for the cluster. Set to `true` to opt out of the managed Gateway API. Once a cluster has opted out, DOKS stops reconciling the Gateway API CRDs, and you become responsible for installing, upgrading, and maintaining them. While you run your own versions of the Gateway API CRDs, using Gateway API with the `cilium` GatewayClass is not supported. This cannot be set back to `false`; attempting to do so returns a `422` error. When omitted, the current value is left unchanged.</summary>
+        public bool? DisableManagedGatewayApi { get => _explicitNullValueDisableManagedGatewayApi; set { _explicitNullValueDisableManagedGatewayApi = value; AdditionalData?.Remove("disable_managed_gateway_api"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("disable_managed_gateway_api"); else _explicitNullProperties?.Remove("disable_managed_gateway_api"); } }
+        private bool? _explicitNullValueDisableManagedGatewayApi = default!;
         /// <summary>The base URL of the API server on the Kubernetes master node.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -386,7 +391,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(37)
+            return new Dictionary<string, Action<IParseNode>>(38)
             {
                 { "amd_gpu_device_metrics_exporter_plugin", n => { AmdGpuDeviceMetricsExporterPlugin = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AmdGpuDeviceMetricsExporterPlugin>(global::Soenneker.DigitalOcean.OpenApiClient.Models.AmdGpuDeviceMetricsExporterPlugin.CreateFromDiscriminatorValue); } },
                 { "amd_gpu_device_plugin", n => { AmdGpuDevicePlugin = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AmdGpuDevicePlugin>(global::Soenneker.DigitalOcean.OpenApiClient.Models.AmdGpuDevicePlugin.CreateFromDiscriminatorValue); } },
@@ -397,6 +402,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "control_plane_firewall", n => { ControlPlaneFirewall = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ControlPlaneFirewall>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ControlPlaneFirewall.CreateFromDiscriminatorValue); } },
                 { "coredns_autoscaler", n => { CorednsAutoscaler = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.CorednsAutoscaler>(global::Soenneker.DigitalOcean.OpenApiClient.Models.CorednsAutoscaler.CreateFromDiscriminatorValue); } },
                 { "created_at", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
+                { "disable_managed_gateway_api", n => { DisableManagedGatewayApi = n.GetBoolValue(); } },
                 { "endpoint", n => { Endpoint = n.GetStringValue(); } },
                 { "gpu_operator_ready", n => { GpuOperatorReady = n.GetBoolValue(); } },
                 { "ha", n => { Ha = n.GetBoolValue(); } },
@@ -442,6 +448,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteStringValue("cluster_subnet", ClusterSubnet);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ControlPlaneFirewall>("control_plane_firewall", ControlPlaneFirewall);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.CorednsAutoscaler>("coredns_autoscaler", CorednsAutoscaler);
+            writer.WriteBoolValue("disable_managed_gateway_api", DisableManagedGatewayApi);
             writer.WriteBoolValue("gpu_operator_ready", GpuOperatorReady);
             writer.WriteBoolValue("ha", Ha);
             writer.WriteBoolValue("isolated_workers", IsolatedWorkers);

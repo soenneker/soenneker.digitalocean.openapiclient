@@ -112,7 +112,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Opaque connection ID.</summary>
         public Guid? Id { get => _explicitNullValueId; set { _explicitNullValueId = value; AdditionalData?.Remove("id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("id"); else _explicitNullProperties?.Remove("id"); } }
         private Guid? _explicitNullValueId = default!;
-        /// <summary>True for your oldest active connection for this provider and `user_id` (used when no specific connection is selected). Never true for team-shared connections.</summary>
+        /// <summary>True for your default connection for this provider and `user_id`, which `single` endpoint versions use when a call names no connection. Your first active connection becomes the default until you set another with `update_mask` `is_default`. Deleting the default does not promote another connection. Never true for team-shared connections.</summary>
         public bool? IsDefault { get; private set; }
         /// <summary>Editable label, when set. Not a verified upstream account identity.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER

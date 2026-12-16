@@ -24,6 +24,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("connection_parameters") is { } nullNodeConnectionParameters && nullNodeConnectionParameters.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ConnectionParameters = null;
             if (parseNode.GetChildNode("deletion_protected") is null) { _explicitNullValueDeletionProtected = default!; _explicitNullProperties?.Remove("deletion_protected"); }
             else if (parseNode.GetChildNode("deletion_protected") is { } nullNodeDeletionProtected && nullNodeDeletionProtected.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DeletionProtected = null;
+            if (parseNode.GetChildNode("is_default") is null) { _explicitNullValueIsDefault = default!; _explicitNullProperties?.Remove("is_default"); }
+            else if (parseNode.GetChildNode("is_default") is { } nullNodeIsDefault && nullNodeIsDefault.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) IsDefault = null;
             if (parseNode.GetChildNode("name") is null) { _explicitNullValueName = default!; _explicitNullProperties?.Remove("name"); }
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
             if (parseNode.GetChildNode("network") is null) { _explicitNullValueNetwork = default!; _explicitNullProperties?.Remove("network"); }
@@ -57,6 +59,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Enables or disables deletion protection when `deletion_protected` is in `update_mask`. Omitting it with the path in `update_mask` disables protection.</summary>
         public bool? DeletionProtected { get => _explicitNullValueDeletionProtected; set { _explicitNullValueDeletionProtected = value; AdditionalData?.Remove("deletion_protected"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("deletion_protected"); else _explicitNullProperties?.Remove("deletion_protected"); } }
         private bool? _explicitNullValueDeletionProtected = default!;
+        /// <summary>Set to `true` with `is_default` as the only `update_mask` path to make this active connection your default for its provider and `user_id`. The new default applies to every `single` endpoint version for that actor. Clearing the default is not supported. Requires a connection you own and multiple connections enabled for your account. Team-shared connections cannot be the default.</summary>
+        public bool? IsDefault { get => _explicitNullValueIsDefault; set { _explicitNullValueIsDefault = value; AdditionalData?.Remove("is_default"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("is_default"); else _explicitNullProperties?.Remove("is_default"); } }
+        private bool? _explicitNullValueIsDefault = default!;
         /// <summary>Replacement label. Requires `name` in `update_mask` and multiple connections enabled for your account (400 otherwise).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -77,7 +82,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateNetwork Network { get => _explicitNullValueNetwork; set { _explicitNullValueNetwork = value; AdditionalData?.Remove("network"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("network"); else _explicitNullProperties?.Remove("network"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateNetwork _explicitNullValueNetwork = default!;
 #endif
-        /// <summary>Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`, or `api_key` (comma-separated string, array of strings, or `{&quot;paths&quot;: [...]}`). Omitted defaults to `connection_parameters`. Pass `&quot;status&quot;` alone with no other fields to check credential health.</summary>
+        /// <summary>Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`, `api_key`, or `is_default` (comma-separated string, array of strings, or `{&quot;paths&quot;: [...]}`). Omitted defaults to `connection_parameters`. Pass `&quot;status&quot;` alone with no other fields to check credential health. Pass `is_default` alone.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateUpdateMask? UpdateMask { get => _explicitNullValueUpdateMask; set { _explicitNullValueUpdateMask = value; AdditionalData?.Remove("update_mask"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("update_mask"); else _explicitNullProperties?.Remove("update_mask"); } }
@@ -110,11 +115,12 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(6)
+            return new Dictionary<string, Action<IParseNode>>(7)
             {
                 { "api_key", n => { ApiKey = n.GetStringValue(); } },
                 { "connection_parameters", n => { ConnectionParameters = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateConnectionParametersProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateConnectionParametersProperty.CreateFromDiscriminatorValue); } },
                 { "deletion_protected", n => { DeletionProtected = n.GetBoolValue(); } },
+                { "is_default", n => { IsDefault = n.GetBoolValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "network", n => { Network = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateNetwork>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateNetwork.CreateFromDiscriminatorValue); } },
                 { "update_mask", n => { UpdateMask = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateUpdateMask>(global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateUpdateMask.CreateFromDiscriminatorValue); } },
@@ -130,6 +136,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteStringValue("api_key", ApiKey);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateConnectionParametersProperty>("connection_parameters", ConnectionParameters);
             writer.WriteBoolValue("deletion_protected", DeletionProtected);
+            writer.WriteBoolValue("is_default", IsDefault);
             writer.WriteStringValue("name", Name);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateNetwork>("network", Network);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.ConnectionUpdateUpdateMask>("update_mask", UpdateMask);

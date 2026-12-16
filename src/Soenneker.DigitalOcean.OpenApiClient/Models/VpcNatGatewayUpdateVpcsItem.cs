@@ -27,7 +27,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The classification of the NAT gateway as the default egress route for the VPC traffic.</summary>
+        /// <summary>Whether to make the VPC NAT gateway the default gateway for the VPC. When `true`, the VPC&apos;s default route (`0.0.0.0/0`) is set to send traffic through this NAT gateway, replacing a default route to another NAT gateway. When `false` or omitted, the default route is removed if it points to this NAT gateway.</summary>
         public bool? DefaultGateway { get => _explicitNullValueDefaultGateway; set { _explicitNullValueDefaultGateway = value; AdditionalData?.Remove("default_gateway"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("default_gateway"); else _explicitNullProperties?.Remove("default_gateway"); } }
         private bool? _explicitNullValueDefaultGateway = default!;
         /// <summary>The unique identifier of the VPC subnet to which the NAT gateway is attached.</summary>
@@ -42,6 +42,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public VpcNatGatewayUpdateVpcsItem()
         {
             AdditionalData = new Dictionary<string, object>();
+            DefaultGateway = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value

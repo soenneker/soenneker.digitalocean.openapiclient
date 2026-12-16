@@ -17,6 +17,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         public virtual void CaptureExplicitNulls(global::Microsoft.Kiota.Abstractions.Serialization.IParseNode parseNode)
         {
+            if (parseNode.GetChildNode("default_gateway") is null) { _explicitNullValueDefaultGateway = default!; _explicitNullProperties?.Remove("default_gateway"); }
+            else if (parseNode.GetChildNode("default_gateway") is { } nullNodeDefaultGateway && nullNodeDefaultGateway.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) DefaultGateway = null;
             if (parseNode.GetChildNode("gateway_ip") is null) { _explicitNullValueGatewayIp = default!; _explicitNullProperties?.Remove("gateway_ip"); }
             else if (parseNode.GetChildNode("gateway_ip") is { } nullNodeGatewayIp && nullNodeGatewayIp.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) GatewayIp = null;
             if (parseNode.GetChildNode("subnet_uuid") is null) { _explicitNullValueSubnetUuid = default!; _explicitNullProperties?.Remove("subnet_uuid"); }
@@ -27,6 +29,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>Whether the VPC NAT gateway is the default gateway for the VPC. When `true`, the VPC&apos;s default route (`0.0.0.0/0`) sends traffic through this NAT gateway.</summary>
+        public bool? DefaultGateway { get => _explicitNullValueDefaultGateway; set { _explicitNullValueDefaultGateway = value; AdditionalData?.Remove("default_gateway"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("default_gateway"); else _explicitNullProperties?.Remove("default_gateway"); } }
+        private bool? _explicitNullValueDefaultGateway = default!;
         /// <summary>The gateway IP address of the VPC NAT gateway.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -66,8 +71,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>
+            return new Dictionary<string, Action<IParseNode>>(4)
             {
+                { "default_gateway", n => { DefaultGateway = n.GetBoolValue(); } },
                 { "gateway_ip", n => { GatewayIp = n.GetStringValue(); } },
                 { "subnet_uuid", n => { SubnetUuid = n.GetGuidValue(); } },
                 { "vpc_uuid", n => { VpcUuid = n.GetGuidValue(); } },
@@ -80,6 +86,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("default_gateway", DefaultGateway);
             writer.WriteStringValue("gateway_ip", GatewayIp);
             writer.WriteGuidValue("subnet_uuid", SubnetUuid);
             writer.WriteGuidValue("vpc_uuid", VpcUuid);

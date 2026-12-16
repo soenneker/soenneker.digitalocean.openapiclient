@@ -32,6 +32,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("network") is { } nullNodeNetwork && nullNodeNetwork.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Network = null;
             if (parseNode.GetChildNode("policy") is null) { _explicitNullValuePolicy = default!; _explicitNullProperties?.Remove("policy"); }
             else if (parseNode.GetChildNode("policy") is { } nullNodePolicy && nullNodePolicy.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Policy = null;
+            if (parseNode.GetChildNode("selected_connection_ids") is null) { _explicitNullValueSelectedConnectionIds = default!; _explicitNullProperties?.Remove("selected_connection_ids"); }
+            else if (parseNode.GetChildNode("selected_connection_ids") is { } nullNodeSelectedConnectionIds && nullNodeSelectedConnectionIds.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) SelectedConnectionIds = null;
             if (parseNode.GetChildNode("tools") is null) { _explicitNullValueTools = default!; _explicitNullProperties?.Remove("tools"); }
             else if (parseNode.GetChildNode("tools") is { } nullNodeTools && nullNodeTools.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Tools = null;
         }
@@ -46,7 +48,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string ActorId { get => _explicitNullValueActorId; set { _explicitNullValueActorId = value; AdditionalData?.Remove("actor_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("actor_id"); else _explicitNullProperties?.Remove("actor_id"); } }
         private string _explicitNullValueActorId = default!;
 #endif
-        /// <summary>Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor&apos;s own connections. Requires `actor_id` and multiple connections enabled.</summary>
+        /// <summary>Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor&apos;s own connections. Requires `actor_id` and multiple connections enabled. Cannot be combined with `selected` mode.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? AdditionalConnectionIds { get => _explicitNullValueAdditionalConnectionIds; set { _explicitNullValueAdditionalConnectionIds = value; AdditionalData?.Remove("additional_connection_ids"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("additional_connection_ids"); else _explicitNullProperties?.Remove("additional_connection_ids"); } }
@@ -68,7 +70,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointConfig Config { get => _explicitNullValueConfig; set { _explicitNullValueConfig = value; AdditionalData?.Remove("config"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("config"); else _explicitNullProperties?.Remove("config"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointConfig _explicitNullValueConfig = default!;
 #endif
-        /// <summary>Account selection mode: `single` (default) or `multiple`. Requires `actor_id` and multiple connections enabled on your account.</summary>
+        /// <summary>Account selection mode. `single` (default when omitted) runs a call that names no connection on the actor&apos;s default connection for the provider. `multiple` requires the call to name a connection when the version can use several for the provider. `selected` limits the version to `selected_connection_ids`. Setting a mode requires `actor_id` and multiple connections enabled on your account. When the endpoint&apos;s current version uses `selected`, the request must set this field.</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionSpecConnectionSelection? ConnectionSelection { get => _explicitNullValueConnectionSelection; set { _explicitNullValueConnectionSelection = value; AdditionalData?.Remove("connection_selection"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("connection_selection"); else _explicitNullProperties?.Remove("connection_selection"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionSpecConnectionSelection? _explicitNullValueConnectionSelection = default!;
         /// <summary>Deprecated: accepted and ignored. Versions do not carry Insights consent; set the endpoint&apos;s insights when creating the endpoint or with PATCH /v2/action-gateway/endpoints/{endpoint_id}.</summary>
@@ -101,6 +103,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointPolicy Policy { get => _explicitNullValuePolicy; set { _explicitNullValuePolicy = value; AdditionalData?.Remove("policy"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("policy"); else _explicitNullProperties?.Remove("policy"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointPolicy _explicitNullValuePolicy = default!;
+#endif
+        /// <summary>Complete list of connection IDs a `selected` version can use, across all providers. Include the actor&apos;s own connections. Each ID must be a connection in your team that you hold or that is shared with your team. With one ID for a provider, calls for that provider run on it. With several, every call for that provider must name one with `connection_id`. An empty list blocks tools that need a connection. Allowed only with `selected` mode.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? SelectedConnectionIds { get => _explicitNullValueSelectedConnectionIds; set { _explicitNullValueSelectedConnectionIds = value; AdditionalData?.Remove("selected_connection_ids"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("selected_connection_ids"); else _explicitNullProperties?.Remove("selected_connection_ids"); } }
+        private List<string>? _explicitNullValueSelectedConnectionIds = default!;
+#nullable restore
+#else
+        public List<string> SelectedConnectionIds { get => _explicitNullValueSelectedConnectionIds; set { _explicitNullValueSelectedConnectionIds = value; AdditionalData?.Remove("selected_connection_ids"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("selected_connection_ids"); else _explicitNullProperties?.Remove("selected_connection_ids"); } }
+        private List<string> _explicitNullValueSelectedConnectionIds = default!;
 #endif
         /// <summary>Omitted enables every tool; an explicit empty array enables no tools. Direct tools use provider-qualified slugs, optionally pinned as tool@version. Toolbelts must be pinned as toolbelt:name@version. Floating pins are rejected.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -135,7 +147,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(8)
+            return new Dictionary<string, Action<IParseNode>>(9)
             {
                 { "actor_id", n => { ActorId = n.GetStringValue(); } },
                 { "additional_connection_ids", n => { AdditionalConnectionIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
@@ -144,6 +156,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "insights", n => { Insights = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionSpecInsights>(global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionSpecInsights.CreateFromDiscriminatorValue); } },
                 { "network", n => { Network = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointNetwork>(global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointNetwork.CreateFromDiscriminatorValue); } },
                 { "policy", n => { Policy = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointPolicy>(global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointPolicy.CreateFromDiscriminatorValue); } },
+                { "selected_connection_ids", n => { SelectedConnectionIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "tools", n => { Tools = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
             };
         }
@@ -161,6 +174,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointVersionSpecInsights>("insights", Insights);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointNetwork>("network", Network);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.EndpointPolicy>("policy", Policy);
+            writer.WriteCollectionOfPrimitiveValues<string>("selected_connection_ids", SelectedConnectionIds);
             writer.WriteCollectionOfPrimitiveValues<string>("tools", Tools);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);

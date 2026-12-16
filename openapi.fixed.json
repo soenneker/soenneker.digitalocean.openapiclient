@@ -83359,7 +83359,7 @@
           },
           "is_default": {
             "type": "boolean",
-            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "description": "True for your default connection for this provider and \u0060user_id\u0060, which \u0060single\u0060 endpoint versions use when a call names no connection. Your first active connection becomes the default until you set another with \u0060update_mask\u0060 \u0060is_default\u0060. Deleting the default does not promote another connection. Never true for team-shared connections.",
             "readOnly": true,
             "example": true
           },
@@ -83615,6 +83615,11 @@
             "type": "string",
             "description": "Replacement label. Requires \u0060name\u0060 in \u0060update_mask\u0060 and multiple connections enabled for your account (400 otherwise).",
             "example": "Work Jira"
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "Set to \u0060true\u0060 with \u0060is_default\u0060 as the only \u0060update_mask\u0060 path to make this active connection your default for its provider and \u0060user_id\u0060. The new default applies to every \u0060single\u0060 endpoint version for that actor. Clearing the default is not supported. Requires a connection you own and multiple connections enabled for your account. Team-shared connections cannot be the default.",
+            "example": true
           },
           "connection_parameters": {
             "$ref": "#/components/schemas/ConnectionUpdateConnectionParametersProperty"
@@ -84540,6 +84545,14 @@
             "description": "Extra connection IDs explicitly added alongside the actor\u0027s own connections.",
             "example": []
           },
+          "selected_connection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Complete list of connection IDs a \u0060selected\u0060 version can use, including the actor\u0027s own.",
+            "example": []
+          },
           "connection_access_contract_version": {
             "minimum": 0,
             "type": "integer",
@@ -84737,8 +84750,20 @@
             "items": {
               "type": "string"
             },
-            "description": "Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor\u0027s own connections. Requires \u0060actor_id\u0060 and multiple connections enabled.",
+            "description": "Extra connection IDs in your team (owned by you or shared with your team) added alongside the actor\u0027s own connections. Requires \u0060actor_id\u0060 and multiple connections enabled. Cannot be combined with \u0060selected\u0060 mode.",
             "example": []
+          },
+          "selected_connection_ids": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Complete list of connection IDs a \u0060selected\u0060 version can use, across all providers. Include the actor\u0027s own connections. Each ID must be a connection in your team that you hold or that is shared with your team. With one ID for a provider, calls for that provider run on it. With several, every call for that provider must name one with \u0060connection_id\u0060. An empty list blocks tools that need a connection. Allowed only with \u0060selected\u0060 mode.",
+            "example": [
+              "39f9f768-a7f9-4c91-9557-3328c53dd054",
+              "6c0e2f1a-8b4d-4c3e-9f7a-1d2e3f4a5b6c"
+            ]
           },
           "policy": {
             "$ref": "#/components/schemas/EndpointPolicy"
@@ -86257,6 +86282,11 @@
             "type": "string",
             "description": "Known workflow inputs as one string of comma-separated \u0060key:value\u0060 pairs, such as identifiers or settings. Used as context, not for keyword matching.",
             "example": "project:checkout"
+          },
+          "connection_id": {
+            "type": "string",
+            "description": "Limits the query to tools that run on this connection, which the endpoint version must be able to use. Excludes tools that need no connection. Endpoints only.",
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
           }
         }
       },
@@ -86365,6 +86395,47 @@
         },
         "description": "Present when this tool accepts cache controls in the session. Unlike the catalog\u0027s cache.ttlSeconds, this describes the session\u0027s caching opt-in."
       },
+      "SearchConnection": {
+        "type": "object",
+        "properties": {
+          "connection_id": {
+            "type": "string",
+            "description": "Pass as \u0060connection_id\u0060 on the call to run it on this connection.",
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
+          },
+          "name": {
+            "type": "string",
+            "description": "The connection\u0027s label. Names can repeat.",
+            "example": "Work Jira"
+          },
+          "actor_id": {
+            "type": "string",
+            "description": "The actor that holds the connection, which can differ from the endpoint\u0027s actor.",
+            "example": "alice"
+          },
+          "status": {
+            "type": "string",
+            "example": "active"
+          },
+          "default": {
+            "type": "boolean",
+            "description": "True for the connection a call that names no connection runs on. No connection is marked when the call must name one.",
+            "example": true
+          },
+          "credential_kind": {
+            "$ref": "#/components/schemas/SearchConnectionCredentialKind"
+          },
+          "reusable_by_team": {
+            "type": "boolean",
+            "description": "True when the connection is shared with your team. Absent on a query that sets \u0060connection_id\u0060.",
+            "example": false
+          },
+          "provider_data": {
+            "$ref": "#/components/schemas/SearchConnectionProviderDataProperty"
+          }
+        },
+        "description": "A connection a tool call can run on."
+      },
       "SearchToolsResult": {
         "type": "object",
         "properties": {
@@ -86395,6 +86466,13 @@
             "type": "number",
             "description": "The relevance score. Higher is more relevant.",
             "example": 0.92
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchConnection"
+            },
+            "description": "For a tool that needs a connection, the connections a call can run on. Present on endpoint versions that use \u0060multiple\u0060 or \u0060selected\u0060 mode or list \u0060additional_connection_ids\u0060, and on a query that sets \u0060connection_id\u0060. Empty before the actor connects an account. Omits connections the policy denies for the tool. Absent for tools that need no connection or when the lookup fails."
           }
         },
         "description": "A tool that matched a query."
@@ -86489,6 +86567,11 @@
           },
           "arguments": {
             "$ref": "#/components/schemas/ToolCallArgumentsProperty"
+          },
+          "connection_id": {
+            "type": "string",
+            "description": "Runs the call on this connection, or fails if the endpoint version cannot use it. Omit or send \u0060null\u0060 to use the version\u0027s selection for the provider. Required when the version can use several connections for the tool\u0027s provider in \u0060multiple\u0060 or \u0060selected\u0060 mode. Invalid for tools that need no connection. Endpoints only.",
+            "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
           }
         }
       },
@@ -86569,7 +86652,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "Python source to run. The sandbox provides \u0060invoke_digitalocean_tool(name: str, arguments: dict) -\u003E dict\u0060, which calls a catalog tool under the session\u0027s policy and returns a tool result.",
+            "description": "Python source to run. The sandbox provides \u0060invoke_digitalocean_tool(name: str, arguments: dict, *, connection_id: str | None = None) -\u003E dict\u0060, which calls a catalog tool under the session\u0027s policy and returns a tool result. Pass \u0060connection_id\u0060 to run the call on a specific connection.",
             "example": "print(\u0022hello from Action Gateway\u0022)"
           }
         }
@@ -104843,6 +104926,11 @@
             "default": false,
             "example": false
           },
+          "disable_managed_gateway_api": {
+            "type": "boolean",
+            "description": "A boolean value indicating whether the managed Gateway API is disabled for the cluster. Set to \u0060true\u0060 to opt out of the managed Gateway API. Once a cluster has opted out, DOKS stops reconciling the Gateway API CRDs, and you become responsible for installing, upgrading, and maintaining them. While you run your own versions of the Gateway API CRDs, using Gateway API with the \u0060cilium\u0060 GatewayClass is not supported. This cannot be set back to \u0060false\u0060; attempting to do so returns a \u0060422\u0060 error. When omitted, the current value is left unchanged.",
+            "example": true
+          },
           "status": {
             "$ref": "#/components/schemas/ClusterReadStatus"
           },
@@ -105181,6 +105269,11 @@
             "type": "boolean",
             "description": "A boolean value indicating whether GPU nodes in the cluster are launched with images that do not include pre-installed GPU drivers, allowing GPU drivers to be managed by a GPU operator instead. Mutually exclusive with other GPU-related cluster options, such as \u0060nvidia_gpu_dra_driver\u0060 and \u0060amd_gpu_dra_driver\u0060. When omitted, the current value is left unchanged.",
             "example": false
+          },
+          "disable_managed_gateway_api": {
+            "type": "boolean",
+            "description": "A boolean value indicating whether the managed Gateway API is disabled for the cluster. Set to \u0060true\u0060 to opt out of the managed Gateway API. Once a cluster has opted out, DOKS stops reconciling the Gateway API CRDs, and you become responsible for installing, upgrading, and maintaining them. While you run your own versions of the Gateway API CRDs, using Gateway API with the \u0060cilium\u0060 GatewayClass is not supported. This cannot be set back to \u0060false\u0060. When omitted, the current value is left unchanged.",
+            "example": true
           },
           "control_plane_firewall": {
             "$ref": "#/components/schemas/ControlPlaneFirewall"
@@ -112530,7 +112623,7 @@
             "items": {
               "$ref": "#/components/schemas/VpcNatGatewayUpdateVpcsItem"
             },
-            "description": "An array of VPCs associated with the VPC NAT gateway."
+            "description": "An array of VPCs associated with the VPC NAT gateway. An update applies the default route setting to every VPC attached to the NAT gateway, not only the VPCs in this array. Any attached VPC that isn\u0027t sent with \u0060default_gateway: true\u0060 loses its default route if that route points to this NAT gateway. This includes updates that omit \u0060vpcs\u0060, such as a rename. To keep this NAT gateway as a VPC\u0027s default gateway, include the VPC with \u0060default_gateway: true\u0060 in every update."
           },
           "udp_timeout_seconds": {
             "type": "integer",
@@ -131837,7 +131930,7 @@
         ],
         "type": "object",
         "properties": {
-          "vpc_subnet": {
+          "vpc_subnets": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/VpcSubnet"
@@ -132398,7 +132491,7 @@
           },
           "is_default": {
             "type": "boolean",
-            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "description": "True for your default connection for this provider and \u0060user_id\u0060, which \u0060single\u0060 endpoint versions use when a call names no connection. Your first active connection becomes the default until you set another with \u0060update_mask\u0060 \u0060is_default\u0060. Deleting the default does not promote another connection. Never true for team-shared connections.",
             "readOnly": true,
             "example": true
           },
@@ -132558,7 +132651,7 @@
           },
           "is_default": {
             "type": "boolean",
-            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "description": "True for your default connection for this provider and \u0060user_id\u0060, which \u0060single\u0060 endpoint versions use when a call names no connection. Your first active connection becomes the default until you set another with \u0060update_mask\u0060 \u0060is_default\u0060. Deleting the default does not promote another connection. Never true for team-shared connections.",
             "readOnly": true,
             "example": true
           },
@@ -132718,7 +132811,7 @@
           },
           "is_default": {
             "type": "boolean",
-            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "description": "True for your default connection for this provider and \u0060user_id\u0060, which \u0060single\u0060 endpoint versions use when a call names no connection. Your first active connection becomes the default until you set another with \u0060update_mask\u0060 \u0060is_default\u0060. Deleting the default does not promote another connection. Never true for team-shared connections.",
             "readOnly": true,
             "example": true
           },
@@ -132785,7 +132878,7 @@
             "$ref": "#/components/schemas/ConnectionUpdateUpdateMaskOneOf3"
           }
         ],
-        "description": "Fields to update: \u0060connection_parameters\u0060, \u0060network\u0060, \u0060deletion_protected\u0060, \u0060name\u0060, or \u0060api_key\u0060 (comma-separated string, array of strings, or \u0060{\u0022paths\u0022: [...]}\u0060). Omitted defaults to \u0060connection_parameters\u0060. Pass \u0060\u0022status\u0022\u0060 alone with no other fields to check credential health."
+        "description": "Fields to update: \u0060connection_parameters\u0060, \u0060network\u0060, \u0060deletion_protected\u0060, \u0060name\u0060, \u0060api_key\u0060, or \u0060is_default\u0060 (comma-separated string, array of strings, or \u0060{\u0022paths\u0022: [...]}\u0060). Omitted defaults to \u0060connection_parameters\u0060. Pass \u0060\u0022status\u0022\u0060 alone with no other fields to check credential health. Pass \u0060is_default\u0060 alone."
       },
       "ConnectionUpdateNetwork": {
         "type": "object",
@@ -132872,7 +132965,7 @@
           },
           "is_default": {
             "type": "boolean",
-            "description": "True for your oldest active connection for this provider and \u0060user_id\u0060 (used when no specific connection is selected). Never true for team-shared connections.",
+            "description": "True for your default connection for this provider and \u0060user_id\u0060, which \u0060single\u0060 endpoint versions use when a call names no connection. Your first active connection becomes the default until you set another with \u0060update_mask\u0060 \u0060is_default\u0060. Deleting the default does not promote another connection. Never true for team-shared connections.",
             "readOnly": true,
             "example": true
           },
@@ -133468,6 +133561,14 @@
               "type": "string"
             },
             "description": "Extra connection IDs explicitly added alongside the actor\u0027s own connections.",
+            "example": []
+          },
+          "selected_connection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Complete list of connection IDs a \u0060selected\u0060 version can use, including the actor\u0027s own.",
             "example": []
           },
           "connection_access_contract_version": {
@@ -139295,7 +139396,7 @@
           },
           "connectionId": {
             "type": "string",
-            "description": "Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or \u0060additional_connection_ids\u0060). \u0060tool\u0060 may be \u0060*\u0060 for all tools on that connection\u0027s provider. Requires multiple connections enabled.",
+            "description": "Optional, endpoint versions only. Narrows the rule to calls through this connection (must belong to the endpoint actor or \u0060additional_connection_ids\u0060, or be listed in \u0060selected_connection_ids\u0060 on a \u0060selected\u0060 version). \u0060tool\u0060 may be \u0060*\u0060 for all tools on that connection\u0027s provider. Requires multiple connections enabled.",
             "example": "39f9f768-a7f9-4c91-9557-3328c53dd054"
           },
           "connectionProvider": {
@@ -139564,7 +139665,7 @@
             "$ref": "#/components/schemas/CacheStatus"
           }
         },
-        "description": "Additional result metadata. Keys include:\n\n- \u0060status\u0060: \u0060requires_approval\u0060, \u0060requires_authorization\u0060, or\n  \u0060requires_connection_configuration\u0060 when the call stopped before\n  running.\n\n- \u0060approval_id\u0060, \u0060tool_name\u0060, \u0060expires_at\u0060, and \u0060decide\u0060: present with\n  \u0060requires_approval\u0060. \u0060decide\u0060 gives the \u0060method\u0060, \u0060path\u0060, and \u0060body\u0060\n  of the approval request to send. Approve the call, then repeat it\n  with the same arguments before \u0060expires_at\u0060.\n\n- \u0060retry\u0060: \u0060{\u0022attempt_count\u0022: N, \u0022exhausted\u0022: bool}\u0060 when the gateway\n  retried the call.\n\n- \u0060output_view\u0060: the output view applied to the result.\n- \u0060cache\u0060: whether the result came from cache, with its age on a hit.",
+        "description": "Additional result metadata. Keys include:\n\n- \u0060status\u0060: \u0060requires_approval\u0060, \u0060requires_authorization\u0060, or\n  \u0060requires_connection_configuration\u0060 when the call stopped before\n  running.\n\n- \u0060approval_id\u0060, \u0060tool_name\u0060, \u0060expires_at\u0060, and \u0060decide\u0060: present with\n  \u0060requires_approval\u0060. \u0060decide\u0060 gives the \u0060method\u0060, \u0060path\u0060, and \u0060body\u0060\n  of the approval request to send. Approve the call, then repeat it\n  with the same arguments before \u0060expires_at\u0060.\n\n- \u0060retry\u0060: \u0060{\u0022attempt_count\u0022: N, \u0022exhausted\u0022: bool}\u0060 when the gateway\n  retried the call.\n\n- \u0060output_view\u0060: the output view applied to the result.\n- \u0060cache\u0060: whether the result came from cache, with its age on a hit.\n- \u0060connections\u0060: when a call must name a connection and did not, the\n  connections the policy permits, each with \u0060connection_id\u0060, \u0060name\u0060,\n  \u0060actor_id\u0060, and \u0060status\u0060. Repeat the call with one as \u0060connection_id\u0060.",
         "example": {
           "status": "requires_approval",
           "approval_id": "7d3c2b1a-9e8f-4a6b-8c5d-4e3f2a1b0c9d",
@@ -141074,6 +141175,11 @@
             "type": "string",
             "description": "The gateway IP address of the VPC NAT gateway.",
             "example": "10.118.0.35"
+          },
+          "default_gateway": {
+            "type": "boolean",
+            "description": "Whether the VPC NAT gateway is the default gateway for the VPC. When \u0060true\u0060, the VPC\u0027s default route (\u00600.0.0.0/0\u0060) sends traffic through this NAT gateway.",
+            "example": true
           }
         }
       },
@@ -141110,7 +141216,8 @@
           },
           "default_gateway": {
             "type": "boolean",
-            "description": "The classification of the NAT gateway as the default egress route for the VPC traffic.",
+            "description": "Whether to make the VPC NAT gateway the default gateway for the VPC. When \u0060true\u0060, the VPC\u0027s default route (\u00600.0.0.0/0\u0060) is set to send traffic through this NAT gateway, replacing a default route to another NAT gateway.",
+            "default": false,
             "example": true
           }
         }
@@ -141145,7 +141252,8 @@
           },
           "default_gateway": {
             "type": "boolean",
-            "description": "The classification of the NAT gateway as the default egress route for the VPC traffic.",
+            "description": "Whether to make the VPC NAT gateway the default gateway for the VPC. When \u0060true\u0060, the VPC\u0027s default route (\u00600.0.0.0/0\u0060) is set to send traffic through this NAT gateway, replacing a default route to another NAT gateway. When \u0060false\u0060 or omitted, the default route is removed if it points to this NAT gateway.",
+            "default": false,
             "example": false
           }
         }
@@ -146337,6 +146445,13 @@
           ]
         }
       },
+      "SearchConnectionProviderDataProperty": {
+        "type": "object",
+        "description": "Account or workspace details the provider returned when the account was connected, such as an account email or workspace name, to help the agent choose between accounts. Fields depend on the provider. Credentials are removed. Absent when the provider returned none.",
+        "example": {
+          "workspace_name": "Acme"
+        }
+      },
       "SearchToolsResultInputSchemaProperty": {
         "type": "object",
         "description": "The JSON Schema for the tool\u0027s \u0060arguments\u0060.",
@@ -147845,10 +147960,11 @@
         "enum": [
           "connectionSelectionUnspecified",
           "single",
-          "multiple"
+          "multiple",
+          "selected"
         ],
         "type": "string",
-        "description": "Account selection mode for this version (\u0060single\u0060 or \u0060multiple\u0060).",
+        "description": "Account selection mode for this version (\u0060single\u0060, \u0060multiple\u0060, or \u0060selected\u0060).",
         "example": "single",
         "x-ms-enum": {
           "name": "EndpointVersionConnectionSelection",
@@ -147865,6 +147981,10 @@
             {
               "value": "multiple",
               "name": "Multiple"
+            },
+            {
+              "value": "selected",
+              "name": "Selected"
             }
           ]
         }
@@ -147872,10 +147992,11 @@
       "EndpointVersionSpecConnectionSelection": {
         "enum": [
           "single",
-          "multiple"
+          "multiple",
+          "selected"
         ],
         "type": "string",
-        "description": "Account selection mode: \u0060single\u0060 (default) or \u0060multiple\u0060. Requires \u0060actor_id\u0060 and multiple connections enabled on your account.",
+        "description": "Account selection mode. \u0060single\u0060 (default when omitted) runs a call that names no connection on the actor\u0027s default connection for the provider. \u0060multiple\u0060 requires the call to name a connection when the version can use several for the provider. \u0060selected\u0060 limits the version to \u0060selected_connection_ids\u0060. Setting a mode requires \u0060actor_id\u0060 and multiple connections enabled on your account. When the endpoint\u0027s current version uses \u0060selected\u0060, the request must set this field.",
         "example": "single",
         "x-ms-enum": {
           "name": "EndpointVersionSpecConnectionSelection",
@@ -147888,6 +148009,10 @@
             {
               "value": "multiple",
               "name": "Multiple"
+            },
+            {
+              "value": "selected",
+              "name": "Selected"
             }
           ]
         }
@@ -148271,6 +148396,39 @@
             {
               "value": "failed",
               "name": "Failed"
+            }
+          ]
+        }
+      },
+      "SearchConnectionCredentialKind": {
+        "enum": [
+          "digitalocean_oauth",
+          "private_oauth",
+          "team_api_key",
+          "none"
+        ],
+        "type": "string",
+        "description": "\u0060digitalocean_oauth\u0060, \u0060private_oauth\u0060, \u0060team_api_key\u0060, or \u0060none\u0060. Absent on a query that sets \u0060connection_id\u0060.",
+        "example": "private_oauth",
+        "x-ms-enum": {
+          "name": "SearchConnectionCredentialKind",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "digitalocean_oauth",
+              "name": "DigitaloceanOAuth"
+            },
+            {
+              "value": "private_oauth",
+              "name": "PrivateOAuth"
+            },
+            {
+              "value": "team_api_key",
+              "name": "TeamApiKey"
+            },
+            {
+              "value": "none",
+              "name": "None"
             }
           ]
         }
@@ -189640,7 +189798,7 @@
       },
       "all_vpc_subnets": {
         "value": {
-          "vpc_subnet": [
+          "vpc_subnets": [
             {
               "id": "4de7ac8b-495b-4884-9a69-1050c6793cd6",
               "urn": "do:vpc_subnet:4de7ac8b-495b-4884-9a69-1050c6793cd6",
@@ -189702,7 +189860,8 @@
                 {
                   "vpc_uuid": "0eb1752f-807b-4562-a077-8018e13ab1fb",
                   "subnet_uuid": "cbd79771-23eb-49be-b5ea-59cc56222622",
-                  "gateway_ip": "10.118.0.35"
+                  "gateway_ip": "10.118.0.35",
+                  "default_gateway": true
                 }
               ],
               "egresses": {
@@ -189830,7 +189989,8 @@
               {
                 "vpc_uuid": "0eb1752f-807b-4562-a077-8018e13ab1fb",
                 "subnet_uuid": "cbd79771-23eb-49be-b5ea-59cc56222622",
-                "gateway_ip": "10.118.0.35"
+                "gateway_ip": "10.118.0.35",
+                "default_gateway": false
               }
             ],
             "egresses": {
@@ -195646,7 +195806,7 @@
     "AllVpcSubnetsResponseAllOf1": {
       "type": "object",
       "properties": {
-        "vpc_subnet": {
+        "vpc_subnets": {
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/VpcSubnet"
@@ -196074,6 +196234,13 @@
             "url": "https://www.digitalocean.com/"
           }
         ]
+      }
+    },
+    "SearchConnectionProviderData": {
+      "type": "object",
+      "description": "Account or workspace details the provider returned when the account was connected, such as an account email or workspace name, to help the agent choose between accounts. Fields depend on the provider. Credentials are removed. Absent when the provider returned none.",
+      "example": {
+        "workspace_name": "Acme"
       }
     },
     "SearchToolsResultInputSchema": {
