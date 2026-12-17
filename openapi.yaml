@@ -104603,6 +104603,13 @@ components:
             Whether an HTTP request, command, or console session resumes the
             MicroVM when it is paused.
           example: true
+        privileged:
+          type: boolean
+          description: >-
+            Whether the workload runs under the privileged profile, which an
+            image that runs its own container engine, such as Docker, needs.
+            Fixed at create.
+          example: false
         http_protocol:
           type: string
           enum:
@@ -104799,6 +104806,40 @@ components:
             the same rules and limits as `entrypoint`.
           example:
             - exec nginx -g 'daemon off;'
+        privileged:
+          type: boolean
+          description: >
+            Whether the workload runs under the privileged profile, which an
+            image
+
+            that runs its own container engine, such as Docker, needs. A
+            privileged
+
+            workload has every Linux capability, access to the MicroVM's
+            devices,
+
+            and a writable `/sys`. Fixed at create.
+
+
+            Omit it to use your team's default: privileged when Docker workloads
+
+            are enabled for your team, and unprivileged otherwise. Set it to
+
+            `false` to run this MicroVM unprivileged on a team that has Docker
+
+            workloads enabled. `true` is rejected for a team that does not.
+
+
+            Only valid with `source.oci_ref`. With `source.checkpoint_id`,
+            setting
+
+            it at all is rejected: a MicroVM restored from a checkpoint captured
+
+            from a MicroVM keeps its origin's value, and a MicroVM created from
+            a
+
+            checkpoint prepared from an image is unprivileged.
+          example: false
         tags:
           type: array
           items:
@@ -127051,6 +127092,9 @@ components:
                   If a backup is currently in progress, this attribute shows the
                   percentage of completion. If no backup is in progress, this
                   attribute will be hidden.
+
+                  **Note**: This attribute is not available for PostgreSQL and
+                  MySQL Advanced Edition clusters.
             required:
               - backups
           example:
@@ -132465,6 +132509,14 @@ components:
                 message: >-
                   auto_pause.enabled cannot be false; omit it to keep the 5
                   minute default, or set idle_timeout up to the account maximum
+            Privileged Without an Image Source:
+              value:
+                code: INVALID_PRIVILEGED
+                message: privileged may only be set when source.oci_ref is set
+            Privileged Not Available:
+              value:
+                code: FAILED_PRECONDITION
+                message: privileged is not available for this account
             Invalid Idle Timeout:
               value:
                 code: INVALID_IDLE_TIMEOUT

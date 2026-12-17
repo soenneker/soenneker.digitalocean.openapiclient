@@ -106290,6 +106290,11 @@
             "default": true,
             "example": true
           },
+          "privileged": {
+            "type": "boolean",
+            "description": "Whether the workload runs under the privileged profile, which an image that runs its own container engine, such as Docker, needs. Fixed at create.",
+            "example": false
+          },
           "http_protocol": {
             "$ref": "#/components/schemas/MicrovmBaseHttpProtocol"
           },
@@ -106372,6 +106377,11 @@
             "description": "Whether an HTTP request, command, or console session resumes the MicroVM when it is paused.",
             "default": true,
             "example": true
+          },
+          "privileged": {
+            "type": "boolean",
+            "description": "Whether the workload runs under the privileged profile, which an image that runs its own container engine, such as Docker, needs. Fixed at create.",
+            "example": false
           },
           "http_protocol": {
             "$ref": "#/components/schemas/MicrovmBaseHttpProtocol"
@@ -106526,6 +106536,11 @@
             "example": [
               "exec nginx -g \u0027daemon off;\u0027"
             ]
+          },
+          "privileged": {
+            "type": "boolean",
+            "description": "Whether the workload runs under the privileged profile, which an image\nthat runs its own container engine, such as Docker, needs. A privileged\nworkload has every Linux capability, access to the MicroVM\u0027s devices,\nand a writable \u0060/sys\u0060. Fixed at create.\n\nOmit it to use your team\u0027s default: privileged when Docker workloads\nare enabled for your team, and unprivileged otherwise. Set it to\n\u0060false\u0060 to run this MicroVM unprivileged on a team that has Docker\nworkloads enabled. \u0060true\u0060 is rejected for a team that does not.\n\nOnly valid with \u0060source.oci_ref\u0060. With \u0060source.checkpoint_id\u0060, setting\nit at all is rejected: a MicroVM restored from a checkpoint captured\nfrom a MicroVM keeps its origin\u0027s value, and a MicroVM created from a\ncheckpoint prepared from an image is unprivileged.\n",
+            "example": false
           },
           "tags": {
             "type": "array",
@@ -127537,7 +127552,7 @@
           },
           "backup_progress": {
             "type": "string",
-            "description": "If a backup is currently in progress, this attribute shows the percentage of completion. If no backup is in progress, this attribute will be hidden.",
+            "description": "If a backup is currently in progress, this attribute shows the percentage of completion. If no backup is in progress, this attribute will be hidden.\n**Note**: This attribute is not available for PostgreSQL and MySQL Advanced Edition clusters.",
             "example": "36"
           }
         }
@@ -172220,6 +172235,18 @@
                 "value": {
                   "code": "INVALID_AUTO_PAUSE",
                   "message": "auto_pause.enabled cannot be false; omit it to keep the 5 minute default, or set idle_timeout up to the account maximum"
+                }
+              },
+              "Privileged Without an Image Source": {
+                "value": {
+                  "code": "INVALID_PRIVILEGED",
+                  "message": "privileged may only be set when source.oci_ref is set"
+                }
+              },
+              "Privileged Not Available": {
+                "value": {
+                  "code": "FAILED_PRECONDITION",
+                  "message": "privileged is not available for this account"
                 }
               },
               "Invalid Idle Timeout": {

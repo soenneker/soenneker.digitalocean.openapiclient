@@ -27,7 +27,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>If a backup is currently in progress, this attribute shows the percentage of completion. If no backup is in progress, this attribute will be hidden.</summary>
+        /// <summary>If a backup is currently in progress, this attribute shows the percentage of completion. If no backup is in progress, this attribute will be hidden.**Note**: This attribute is not available for PostgreSQL and MySQL Advanced Edition clusters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? BackupProgress { get => _explicitNullValueBackupProgress; set { _explicitNullValueBackupProgress = value; AdditionalData?.Remove("backup_progress"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("backup_progress"); else _explicitNullProperties?.Remove("backup_progress"); } }

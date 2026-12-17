@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "F18E73EF5B6ADC8FE2B51FFF94F75190D81A5E485B696CEAC7234E6F349EF56ED59C62C7824E3E64476EE58429836A12B2965788DF85107E1DBB48408522B089",
+  "descriptionHash": "BB24C344A8A9BF4E6D268556AD869104255FE9FDAFF79B838661B89EF5A9F6CA5F63E527BB358E8BED279745C68541EB8042667D749A4D58D79140F948C62239",
   "descriptionLocation": "../../openapi.fixed.json",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.39.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "DigitalOceanOpenApiClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "Soenneker.DigitalOcean.OpenApiClient",
