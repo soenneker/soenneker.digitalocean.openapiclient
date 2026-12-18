@@ -46,7 +46,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
         {
         }
         /// <summary>
-        /// Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
+        /// Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404. You can reconnect the first connection you created for an actor and provider after deleting it. Deleting any later connection is permanent.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.DeleteConnectionResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -145,7 +145,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.UpdateConnectionResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.UpdateConnectionResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
+        /// Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404. You can reconnect the first connection you created for an actor and provider after deleting it. Deleting any later connection is permanent.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -214,7 +214,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.ActionGateway.Connections.Item.ConnectionsItemRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404.
+        /// Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can delete a connection; otherwise returns 404. You can reconnect the first connection you created for an actor and provider after deleting it. Deleting any later connection is permanent.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ConnectionsItemRequestBuilderDeleteQueryParameters 

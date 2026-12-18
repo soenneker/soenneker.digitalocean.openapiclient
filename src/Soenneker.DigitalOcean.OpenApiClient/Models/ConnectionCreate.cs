@@ -75,7 +75,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Protect this connection from deletion unless `force=true` is passed.</summary>
         public bool? DeletionProtected { get => _explicitNullValueDeletionProtected; set { _explicitNullValueDeletionProtected = value; AdditionalData?.Remove("deletion_protected"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("deletion_protected"); else _explicitNullProperties?.Remove("deletion_protected"); } }
         private bool? _explicitNullValueDeletionProtected = default!;
-        /// <summary>Optional editable label (1-128 characters after trimming). Requires multiple connections to be enabled for your account (400 otherwise).</summary>
+        /// <summary>Optional editable label (1-128 characters after trimming).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name { get => _explicitNullValueName; set { _explicitNullValueName = value; AdditionalData?.Remove("name"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("name"); else _explicitNullProperties?.Remove("name"); } }

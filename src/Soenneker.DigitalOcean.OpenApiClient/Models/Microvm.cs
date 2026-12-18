@@ -25,6 +25,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("egress_policy") is { } nullNodeEgressPolicy && nullNodeEgressPolicy.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) EgressPolicy = null;
             if (parseNode.GetChildNode("http_protocol") is null) { _explicitNullValueHttpProtocol = default!; _explicitNullProperties?.Remove("http_protocol"); }
             else if (parseNode.GetChildNode("http_protocol") is { } nullNodeHttpProtocol && nullNodeHttpProtocol.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) HttpProtocol = null;
+            if (parseNode.GetChildNode("image_mounts") is null) { _explicitNullValueImageMounts = default!; _explicitNullProperties?.Remove("image_mounts"); }
+            else if (parseNode.GetChildNode("image_mounts") is { } nullNodeImageMounts && nullNodeImageMounts.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ImageMounts = null;
             if (parseNode.GetChildNode("name") is null) { _explicitNullValueName = default!; _explicitNullProperties?.Remove("name"); }
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
             if (parseNode.GetChildNode("networking") is null) { _explicitNullValueNetworking = default!; _explicitNullProperties?.Remove("networking"); }
@@ -62,7 +64,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         private bool? _explicitNullValueAutoResume = default!;
         /// <summary>When the MicroVM was created, in ISO 8601 format.</summary>
         public DateTimeOffset? CreatedAt { get; private set; }
-        /// <summary>An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image are allowed automatically. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.</summary>
+        /// <summary>An outbound allow list. A destination that matches any rule is allowed; `default_action` decides every other destination. Only valid with `public` networking, and fixed at create: there is no way to change it later. With a policy set, direct connections out of the MicroVM are dropped; only HTTP and HTTPS through the platform proxy to the allowed destinations works, so clients must honor the injected `HTTP_PROXY` / `HTTPS_PROXY` environment. The registries needed to pull the workload image and any `image_mounts` are allowed automatically. A mount in the same registry as the workload adds no extra hosts. On a MicroVM this is the policy set at create, as supplied, except that credential secrets are never returned. On a checkpoint it is the policy a restored MicroVM inherits; a restore cannot change it. Omitted when egress is unrestricted.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmEgressPolicy? EgressPolicy { get => _explicitNullValueEgressPolicy; set { _explicitNullValueEgressPolicy = value; AdditionalData?.Remove("egress_policy"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("egress_policy"); else _explicitNullProperties?.Remove("egress_policy"); } }
@@ -85,6 +87,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmBaseHttpProtocol? _explicitNullValueHttpProtocol = default!;
         /// <summary>The unique ID of the MicroVM.</summary>
         public Guid? Id { get; private set; }
+        /// <summary>The read-only OCI images mounted into the workload container at create, in canonical form. Omitted when the MicroVM has no image mounts. Fixed at create. A checkpoint restore keeps the origin&apos;s mounts.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmImageMount>? ImageMounts { get => _explicitNullValueImageMounts; set { _explicitNullValueImageMounts = value; AdditionalData?.Remove("image_mounts"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("image_mounts"); else _explicitNullProperties?.Remove("image_mounts"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmImageMount>? _explicitNullValueImageMounts = default!;
+#nullable restore
+#else
+        public List<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmImageMount> ImageMounts { get => _explicitNullValueImageMounts; set { _explicitNullValueImageMounts = value; AdditionalData?.Remove("image_mounts"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("image_mounts"); else _explicitNullProperties?.Remove("image_mounts"); } }
+        private List<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmImageMount> _explicitNullValueImageMounts = default!;
+#endif
         /// <summary>The name of the MicroVM. Must be unique in the region and contain 1 to 63 lowercase letters, digits, and hyphens.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -188,7 +200,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(18)
+            return new Dictionary<string, Action<IParseNode>>(19)
             {
                 { "auto_pause", n => { AutoPause = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmAutoPause>(global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmAutoPause.CreateFromDiscriminatorValue); } },
                 { "auto_resume", n => { AutoResume = n.GetBoolValue(); } },
@@ -197,6 +209,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "failure_reason", n => { FailureReason = n.GetStringValue(); } },
                 { "http_protocol", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmBaseHttpProtocol>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueHttpProtocol = default; _explicitNullProperties?.Remove("http_protocol"); AdditionalData["http_protocol"] = unknown; } else { HttpProtocol = parsed; AdditionalData.Remove("http_protocol"); } } },
                 { "id", n => { Id = n.GetGuidValue(); } },
+                { "image_mounts", n => { ImageMounts = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmImageMount>(global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmImageMount.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "networking", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmBaseNetworking>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueNetworking = default; _explicitNullProperties?.Remove("networking"); AdditionalData["networking"] = unknown; } else { Networking = parsed; AdditionalData.Remove("networking"); } } },
                 { "ports", n => { Ports = n.GetCollectionOfPrimitiveValues<int?>()?.AsList(); } },
@@ -221,6 +234,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteBoolValue("auto_resume", AutoResume);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmEgressPolicy>("egress_policy", EgressPolicy);
             writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmBaseHttpProtocol>("http_protocol", HttpProtocol);
+            writer.WriteCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmImageMount>("image_mounts", ImageMounts);
             writer.WriteStringValue("name", Name);
             writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.MicrovmBaseNetworking>("networking", Networking);
             writer.WriteCollectionOfPrimitiveValues<int?>("ports", Ports);

@@ -2,7 +2,7 @@
 #pragma warning disable CS0618
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
-using Soenneker.DigitalOcean.OpenApiClient.V2.Billing.Item;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Billing.My;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -15,17 +15,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Billing
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class BillingRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>Gets an item from the Soenneker.DigitalOcean.OpenApiClient.v2.billing.item collection</summary>
-        /// <param name="position">URN of the customer account, can be a team (do:team:uuid) or an organization (do:teamgroup:uuid)</param>
-        /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Billing.Item.WithAccountUrnItemRequestBuilder"/></returns>
-        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Billing.Item.WithAccountUrnItemRequestBuilder this[string position]
+        /// <summary>The my property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Billing.My.MyRequestBuilder My
         {
-            get
-            {
-                var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("accountUrn", position);
-                return new global::Soenneker.DigitalOcean.OpenApiClient.V2.Billing.Item.WithAccountUrnItemRequestBuilder(urlTplParams, RequestAdapter);
-            }
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Billing.My.MyRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Billing.BillingRequestBuilder"/> and sets the default values.

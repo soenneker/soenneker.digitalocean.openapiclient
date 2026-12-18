@@ -59,10 +59,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>Enables or disables deletion protection when `deletion_protected` is in `update_mask`. Omitting it with the path in `update_mask` disables protection.</summary>
         public bool? DeletionProtected { get => _explicitNullValueDeletionProtected; set { _explicitNullValueDeletionProtected = value; AdditionalData?.Remove("deletion_protected"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("deletion_protected"); else _explicitNullProperties?.Remove("deletion_protected"); } }
         private bool? _explicitNullValueDeletionProtected = default!;
-        /// <summary>Set to `true` with `is_default` as the only `update_mask` path to make this active connection your default for its provider and `user_id`. The new default applies to every `single` endpoint version for that actor. Clearing the default is not supported. Requires a connection you own and multiple connections enabled for your account. Team-shared connections cannot be the default.</summary>
+        /// <summary>Set to `true` with `is_default` as the only `update_mask` path to make this active connection your default for its provider and `user_id`. The new default applies to every `single` endpoint version for that actor. You can only choose a private connection you own. You cannot clear the default.</summary>
         public bool? IsDefault { get => _explicitNullValueIsDefault; set { _explicitNullValueIsDefault = value; AdditionalData?.Remove("is_default"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("is_default"); else _explicitNullProperties?.Remove("is_default"); } }
         private bool? _explicitNullValueIsDefault = default!;
-        /// <summary>Replacement label. Requires `name` in `update_mask` and multiple connections enabled for your account (400 otherwise).</summary>
+        /// <summary>Replacement label. Include `name` in `update_mask`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name { get => _explicitNullValueName; set { _explicitNullValueName = value; AdditionalData?.Remove("name"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("name"); else _explicitNullProperties?.Remove("name"); } }

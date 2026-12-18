@@ -43,6 +43,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("http_port") is { } nullNodeHttpPort && nullNodeHttpPort.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) HttpPort = null;
             if (parseNode.GetChildNode("image") is null) { _explicitNullValueImage = default!; _explicitNullProperties?.Remove("image"); }
             else if (parseNode.GetChildNode("image") is { } nullNodeImage && nullNodeImage.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Image = null;
+            if (parseNode.GetChildNode("insights") is null) { _explicitNullValueInsights = default!; _explicitNullProperties?.Remove("insights"); }
+            else if (parseNode.GetChildNode("insights") is { } nullNodeInsights && nullNodeInsights.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Insights = null;
             if (parseNode.GetChildNode("instance_count") is null) { _explicitNullValueInstanceCount = default!; _explicitNullProperties?.Remove("instance_count"); }
             else if (parseNode.GetChildNode("instance_count") is { } nullNodeInstanceCount && nullNodeInstanceCount.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) InstanceCount = null;
             if (parseNode.GetChildNode("instance_size_slug") is null) { _explicitNullValueInstanceSizeSlug = default!; _explicitNullProperties?.Remove("instance_size_slug"); }
@@ -193,6 +195,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsImageSourceSpec Image { get => _explicitNullValueImage; set { _explicitNullValueImage = value; AdditionalData?.Remove("image"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("image"); else _explicitNullProperties?.Remove("image"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsImageSourceSpec _explicitNullValueImage = default!;
 #endif
+        /// <summary>Selects which Insights logs a component emits. Omitted means logs are off. Existing apps are unchanged.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.AppInsightsSpec? Insights { get => _explicitNullValueInsights; set { _explicitNullValueInsights = value; AdditionalData?.Remove("insights"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("insights"); else _explicitNullProperties?.Remove("insights"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.AppInsightsSpec? _explicitNullValueInsights = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.AppInsightsSpec Insights { get => _explicitNullValueInsights; set { _explicitNullValueInsights = value; AdditionalData?.Remove("insights"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("insights"); else _explicitNullProperties?.Remove("insights"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.AppInsightsSpec _explicitNullValueInsights = default!;
+#endif
         /// <summary>The amount of instances that this component should be scaled to. Default: 1. Must not be set if autoscaling is used.</summary>
         public long? InstanceCount { get => _explicitNullValueInstanceCount; set { _explicitNullValueInstanceCount = value; AdditionalData?.Remove("instance_count"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("instance_count"); else _explicitNullProperties?.Remove("instance_count"); } }
         private long? _explicitNullValueInstanceCount = default!;
@@ -307,7 +319,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(24)
+            return new Dictionary<string, Action<IParseNode>>(25)
             {
                 { "autoscaling", n => { Autoscaling = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppAutoscalingSpecService>(global::Soenneker.DigitalOcean.OpenApiClient.Models.AppAutoscalingSpecService.CreateFromDiscriminatorValue); } },
                 { "bitbucket", n => { Bitbucket = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsBitbucketSourceSpec>(global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsBitbucketSourceSpec.CreateFromDiscriminatorValue); } },
@@ -322,6 +334,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
                 { "health_check", n => { HealthCheck = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppServiceSpecHealthCheck>(global::Soenneker.DigitalOcean.OpenApiClient.Models.AppServiceSpecHealthCheck.CreateFromDiscriminatorValue); } },
                 { "http_port", n => { HttpPort = n.GetLongValue(); } },
                 { "image", n => { Image = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsImageSourceSpec>(global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsImageSourceSpec.CreateFromDiscriminatorValue); } },
+                { "insights", n => { Insights = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppInsightsSpec>(global::Soenneker.DigitalOcean.OpenApiClient.Models.AppInsightsSpec.CreateFromDiscriminatorValue); } },
                 { "instance_count", n => { InstanceCount = n.GetLongValue(); } },
                 { "instance_size_slug", n => { var parsed = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppComponentInstanceBaseInstanceSizeSlug>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueInstanceSizeSlug = default; _explicitNullProperties?.Remove("instance_size_slug"); AdditionalData["instance_size_slug"] = unknown; } else { InstanceSizeSlug = parsed; AdditionalData.Remove("instance_size_slug"); } } },
                 { "internal_ports", n => { InternalPorts = n.GetCollectionOfPrimitiveValues<long?>()?.AsList(); } },
@@ -355,6 +368,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppServiceSpecHealthCheck>("health_check", HealthCheck);
             writer.WriteLongValue("http_port", HttpPort);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppsImageSourceSpec>("image", Image);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppInsightsSpec>("insights", Insights);
             writer.WriteLongValue("instance_count", InstanceCount);
             writer.WriteEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.AppComponentInstanceBaseInstanceSizeSlug>("instance_size_slug", InstanceSizeSlug);
             writer.WriteCollectionOfPrimitiveValues<long?>("internal_ports", InternalPorts);

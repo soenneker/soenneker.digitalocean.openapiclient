@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
     /// <summary>
-    /// A connection a tool call can run on.
+    /// A connection for the tool&apos;s provider and its current status.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SearchConnection : IAdditionalDataHolder, IParsable
@@ -61,7 +61,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <summary>`digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`. Absent on a query that sets `connection_id`.</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SearchConnectionCredentialKind? CredentialKind { get => _explicitNullValueCredentialKind; set { _explicitNullValueCredentialKind = value; AdditionalData?.Remove("credential_kind"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("credential_kind"); else _explicitNullProperties?.Remove("credential_kind"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.SearchConnectionCredentialKind? _explicitNullValueCredentialKind = default!;
-        /// <summary>True for the connection a call that names no connection runs on. No connection is marked when the call must name one.</summary>
+        /// <summary>True for the connection a call that names no connection runs on. No connection is marked when the call must name one. Absent on a query that sets `connection_id`.</summary>
         public bool? Default { get => _explicitNullValueDefault; set { _explicitNullValueDefault = value; AdditionalData?.Remove("default"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("default"); else _explicitNullProperties?.Remove("default"); } }
         private bool? _explicitNullValueDefault = default!;
         /// <summary>The connection&apos;s label. Names can repeat.</summary>

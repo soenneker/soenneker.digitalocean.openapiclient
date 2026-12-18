@@ -34,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Tools.Search
         {
         }
         /// <summary>
-        /// Finds the catalog tools that fit one or more use cases. This is the REST form of the `action_search` MCP tool. Each query is searched independently and returns its own result group, so you can see which tools serve which goal. Results include each tool&apos;s `inputSchema`, so you can call a tool with `POST /tools/invoke` without another lookup.Results include only tools that the session can call. If the session policy requires approval for `action_search`, the response is a failed result with `_meta.status` set to `requires_approval`.
+        /// Finds the catalog tools that fit one or more use cases. This is the REST form of the `action_search` MCP tool. Each query is searched independently and returns its own result group, so you can see which tools serve which goal. Results include each tool&apos;s `inputSchema`, so you can call a tool with `POST /tools/invoke` without another lookup.Search respects the session&apos;s tool selection and policy. A result does not guarantee that the provider still accepts the connection&apos;s credentials. If the session policy requires approval for `action_search`, the response is a failed result with `_meta.status` set to `requires_approval`.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.DataPlaneSearchToolsResponse"/></returns>
         /// <param name="body">The request body</param>
@@ -77,7 +77,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Tools.Search
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.DataPlaneSearchToolsResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.DataPlaneSearchToolsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Finds the catalog tools that fit one or more use cases. This is the REST form of the `action_search` MCP tool. Each query is searched independently and returns its own result group, so you can see which tools serve which goal. Results include each tool&apos;s `inputSchema`, so you can call a tool with `POST /tools/invoke` without another lookup.Results include only tools that the session can call. If the session policy requires approval for `action_search`, the response is a failed result with `_meta.status` set to `requires_approval`.
+        /// Finds the catalog tools that fit one or more use cases. This is the REST form of the `action_search` MCP tool. Each query is searched independently and returns its own result group, so you can see which tools serve which goal. Results include each tool&apos;s `inputSchema`, so you can call a tool with `POST /tools/invoke` without another lookup.Search respects the session&apos;s tool selection and policy. A result does not guarantee that the provider still accepts the connection&apos;s credentials. If the session policy requires approval for `action_search`, the response is a failed result with `_meta.status` set to `requires_approval`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

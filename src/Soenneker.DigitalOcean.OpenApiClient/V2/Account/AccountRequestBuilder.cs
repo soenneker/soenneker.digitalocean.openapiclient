@@ -5,6 +5,7 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.Models;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Account.Keys;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Account.Resource_limits;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -22,6 +23,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Account
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Account.Keys.KeysRequestBuilder Keys
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Account.Keys.KeysRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The resource_limits property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Account.Resource_limits.Resource_limitsRequestBuilder Resource_limits
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Account.Resource_limits.Resource_limitsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Account.AccountRequestBuilder"/> and sets the default values.

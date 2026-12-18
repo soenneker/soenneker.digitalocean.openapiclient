@@ -6,6 +6,8 @@ using Microsoft.Kiota.Abstractions;
 using Soenneker.DigitalOcean.OpenApiClient.Models;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Checkpoints;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Item;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Microvm_image_categories;
+using Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Microvm_images;
 using Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Options;
 using System.Collections.Generic;
 using System.IO;
@@ -24,6 +26,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Microvms
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Checkpoints.CheckpointsRequestBuilder Checkpoints
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Checkpoints.CheckpointsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The microvm_image_categories property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Microvm_image_categories.Microvm_image_categoriesRequestBuilder Microvm_image_categories
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Microvm_image_categories.Microvm_image_categoriesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The microvm_images property</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Microvm_images.Microvm_imagesRequestBuilder Microvm_images
+        {
+            get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Microvm_images.Microvm_imagesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The optionsPath property</summary>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Microvms.Options.OptionsRequestBuilder OptionsPath

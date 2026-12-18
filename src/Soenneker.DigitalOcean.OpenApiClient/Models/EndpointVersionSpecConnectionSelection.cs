@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
-    /// <summary>Account selection mode. `single` (default when omitted) runs a call that names no connection on the actor&apos;s default connection for the provider. `multiple` requires the call to name a connection when the version can use several for the provider. `selected` limits the version to `selected_connection_ids`. Setting a mode requires `actor_id` and multiple connections enabled on your account. When the endpoint&apos;s current version uses `selected`, the request must set this field.</summary>
+    /// <summary>Account selection mode. `single` (default when omitted) runs a call that names no connection on the actor&apos;s default connection for the provider. `multiple` requires the call to name a connection when the version can use several for the provider. `selected` limits the version to `selected_connection_ids`. Setting a mode requires `actor_id`. When the endpoint&apos;s current version uses `selected`, the request must set this field.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum EndpointVersionSpecConnectionSelection
     {

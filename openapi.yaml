@@ -1053,22 +1053,13 @@ tags:
       The billing endpoints allow you to retrieve your account balance,
       invoices,
 
-      billing history, insights, and prepayment information.
+      billing history, and insights.
 
 
       **Balance:** By sending requests to the `/v2/customers/my/balance`
       endpoint, you can
 
       retrieve the balance information for the requested customer account.
-
-
-      **Prepayment:** By sending requests to the
-      `/v2/customers/my/prepayment_config`
-
-      and `/v2/customers/my/prepayment_status` endpoints, you can retrieve
-      prepayment
-
-      gate configuration and status for the requested customer account.
 
 
       **Invoices:**
@@ -1082,7 +1073,9 @@ tags:
 
       invoices, you will generally send requests to the invoices endpoint at
 
-      `/v2/customers/my/invoices`.
+      `/v2/customers/my/invoices`. For an on-demand month-to-date preview with
+
+      totals, use `/v2/billing/my/invoices/preview`.
 
 
       **Billing History:** Billing history is a record of billing events for
@@ -1108,11 +1101,9 @@ tags:
 
       a given month as nightly invoice items do not necessarily encompass all
       invoicing factors for the entire month.
-        `v2/billing/{account_urn}/insights/{start_date}/{end_date}` where account_urn is the URN of the customer
-      account, can be a team (do:team:uuid) or an organization
-      (do:teamgroup:uuid). The date range specified by
-
-      start_date and end_date must be in YYYY-MM-DD format.
+        `v2/billing/my/insights/{start_date}/{end_date}`. The account is the one that owns the token.
+      The date range specified by start_date and end_date must be in YYYY-MM-DD
+      format.
   - name: Block Storage
     description: >-
       [DigitalOcean Block Storage
@@ -3134,26 +3125,25 @@ paths:
         become active immediately.
 
 
-        By default, each DigitalOcean user holds one connection per provider and
-        `user_id`; creating
+        Each DigitalOcean user can have up to 10 connections per provider and
+        `user_id` in a team.
 
-        another while one exists (including `pending` or `expired`) returns 409.
-        Use the existing
+        You can share only one connection per provider and `user_id` with your
+        team.
+
+
+        Creating another private connection gives it a new ID. To restore
+        access, use the existing
 
         connection ID with `POST /v2/action-gateway/connections/{id}/reconnect`
         for DigitalOcean-hosted
 
-        consent, `POST /v2/action-gateway/connections/{id}/authorization/start`
-        for your own callback,
+        consent or `POST
+        /v2/action-gateway/connections/{id}/authorization/start` for your own
+        callback.
 
-        or `PATCH /v2/action-gateway/connections/{id}` to change configuration.
-        When multiple connections
-
-        are enabled for your account, private connections always create a new
-        record (up to 10 per
-
-        provider and `user_id`); team-shared connections remain one per provider
-        and `user_id`.
+        To change the connection's configuration, use `PATCH
+        /v2/action-gateway/connections/{id}`.
       tags:
         - Action Gateway
       requestBody:
@@ -3527,7 +3517,9 @@ paths:
         Marks the connection revoked and returns it. Stored OAuth tokens and
         per-user MCP API keys are deleted. Protected connections require
         `force=true` (returns 400 otherwise). Only the creator can delete a
-        connection; otherwise returns 404.
+        connection; otherwise returns 404. You can reconnect the first
+        connection you created for an actor and provider after deleting it.
+        Deleting any later connection is permanent.
       tags:
         - Action Gateway
       parameters:
@@ -3599,13 +3591,22 @@ paths:
         DigitalOcean token of the user who owns the connection. Send an empty
         JSON object to resume a
 
-        pending flow or restart an expired or revoked default connection. For
-        DigitalOcean-hosted
+        pending flow or restart an expired or revoked connection. If you deleted
+        a connection, only
 
-        consent, show the returned `authorization.connect_url` and verification
-        code to the user.
+        the first connection you created for that actor and provider can be
+        reconnected.
 
-        An active connection with valid access needs no further authorization.
+
+        If the provider rejects an active direct OAuth grant, send `{"force":
+        true}` to require fresh
+
+        consent without changing the connection ID. Calls that use the
+        connection fail until the user
+
+        grants access again. For DigitalOcean-hosted consent, show the returned
+
+        `authorization.connect_url` and verification code to the user.
 
 
         If your OAuth app hosts the callback, use
@@ -3711,7 +3712,19 @@ paths:
         and redirect the user to `authorization.authorization_url`.
 
 
-        An active connection needs no redirect. To let the user choose
+        If you deleted a connection, you can reconnect only the first connection
+        you created for
+
+        that actor and provider. Deleting a later connection is permanent.
+
+
+        An active connection needs no redirect. If the provider has revoked
+        access, send
+
+        `{"force": true}` to `POST
+        /v2/action-gateway/connections/{id}/reconnect` to request fresh
+
+        consent without changing the connection ID. To let the user choose
         additional Google Drive files,
 
         send `trigger_onepick: true`. Have the user choose files with the Google
@@ -7657,9 +7670,11 @@ paths:
         you can call a tool with `POST /tools/invoke` without another lookup.
 
 
-        Results include only tools that the session can call. If the session
-        policy requires approval for `action_search`, the response is a failed
-        result with `_meta.status` set to `requires_approval`.
+        Search respects the session's tool selection and policy. A result does
+        not guarantee that the provider still accepts the connection's
+        credentials. If the session policy requires approval for
+        `action_search`, the response is a failed result with `_meta.status` set
+        to `requires_approval`.
       tags:
         - Action Gateway Data Plane
       servers:
@@ -8315,6 +8330,115 @@ paths:
       security:
         - bearer_auth:
             - account:read
+  /v2/account/resource_limits:
+    get:
+      operationId: account_list_resource_limits
+      summary: List Team Resource Limits
+      description: >
+        To retrieve the effective resource limits for the authenticated team,
+        send a
+
+        GET request to `/v2/account/resource_limits`.
+
+
+        The team is determined from the authenticated API token, and the caller
+        must
+
+        be a member of that team. By default, the response contains all publicly
+
+        exposed resource limits. Use the `resources` query parameter to filter
+        the
+
+        response to specific limits.
+
+
+        ### Exposed Limits
+
+
+        | Cloud Title | Product | Resource | Unit |
+
+        | --- | --- | --- | --- |
+
+        | Droplet | `droplet` | `droplet_count` | `count` |
+
+        | Droplet GPU | `droplet` | `droplet_gpu_count` | `count` |
+
+        | Volume - Count | `volume` | `volume_count` | `count` |
+
+        | Volume - Global Capacity | `volume` | `volume_global_capacity_bytes` |
+        `bytes` |
+
+        | Load Balancer | `lbaas` | `lbaas_global_count` | `count` |
+
+        | Regional Load Balancer | `lbaas` | `lbaas_regional_count` | `count` |
+
+        | Domain | `domain` | `domain_count` | `count` |
+
+        | Reserved IP | `floating_ip` | `floating_ip_count` | `count` |
+
+        | Reserved IPv6 | `floating_ip` | `floating_ip_reserved_ipv6_count` |
+        `count` |
+
+        | GenAI Agent | `gen_ai` | `gen_ai_agent_count` | `count` |
+
+        | GenAI Guardrail | `gen_ai` | `gen_ai_guardrail_count` | `count` |
+
+        | GenAI Knowledge Base | `gen_ai` | `gen_ai_knowledge_base_count` |
+        `count` |
+
+        | Dedicated Inference Endpoint | `dedicated_inference` |
+        `dedicated_inference_endpoint_count` | `count` |
+
+        | DBaaS Cluster | `dbaas` | `dbaas_cluster_count` | `count` |
+
+        | Insights Dashboard | `insights` | `insights_dashboard_count` | `count`
+        |
+
+        | Insights Alert Rule | `insights` | `insights_alert_rule_count` |
+        `count` |
+      tags:
+        - Account
+      parameters:
+        - $ref: '#/components/parameters/resources'
+        - $ref: '#/components/parameters/parameters_per_page'
+        - $ref: '#/components/parameters/page'
+      responses:
+        '200':
+          $ref: '#/components/responses/resourceLimits_all'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '422':
+          $ref: '#/components/responses/unprocessable_entity'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/account/resource_limits?resources=droplet_count&resources=droplet_gpu_count&resources=volume_count"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.getenv("$DIGITALOCEAN_TOKEN"))
+
+            resource_limits = client.account.list_resource_limits(
+                resources=["droplet_count", "droplet_gpu_count", "volume_count"]
+            )
+      security:
+        - bearer_auth:
+            - limits:read
   /v2/account/keys:
     get:
       operationId: sshKeys_list
@@ -21164,87 +21288,6 @@ paths:
       security:
         - bearer_auth:
             - billing:read
-  /v2/customers/my/prepayment_config:
-    get:
-      operationId: prepaymentConfig_get
-      summary: Get Customer Prepayment Configuration
-      description: >-
-        To retrieve the prepayment configuration and current prepayment status
-        for a customer's account, send a GET request to
-        `/v2/customers/my/prepayment_config`.
-      tags:
-        - Billing
-      responses:
-        '200':
-          $ref: '#/components/responses/prepayment_config'
-        '401':
-          $ref: '#/components/responses/unauthorized'
-        '404':
-          $ref: '#/components/responses/not_found'
-        '429':
-          $ref: '#/components/responses/too_many_requests'
-        '500':
-          $ref: '#/components/responses/server_error'
-        default:
-          $ref: '#/components/responses/unexpected_error'
-      x-codeSamples:
-        - lang: cURL
-          source: |-
-            curl -X GET \
-              -H "Content-Type: application/json" \
-              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
-              "https://api.digitalocean.com/v2/customers/my/prepayment_config"
-        - lang: Python
-          source: |-
-            import os
-            from pydo import Client
-
-            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
-
-            prepayment_config = client.prepayment_config.get()
-      security:
-        - bearer_auth:
-            - billing:read
-  /v2/customers/my/prepayment_status:
-    get:
-      operationId: prepaymentStatus_get
-      summary: Get Customer Prepayment Status
-      description: >-
-        To retrieve the prepayment gate status and balances for a customer's
-        account, send a GET request to `/v2/customers/my/prepayment_status`.
-      tags:
-        - Billing
-      responses:
-        '200':
-          $ref: '#/components/responses/prepayment_status'
-        '401':
-          $ref: '#/components/responses/unauthorized'
-        '404':
-          $ref: '#/components/responses/not_found'
-        '429':
-          $ref: '#/components/responses/too_many_requests'
-        '500':
-          $ref: '#/components/responses/server_error'
-        default:
-          $ref: '#/components/responses/unexpected_error'
-      x-codeSamples:
-        - lang: cURL
-          source: |-
-            curl -X GET \
-              -H "Content-Type: application/json" \
-              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
-              "https://api.digitalocean.com/v2/customers/my/prepayment_status"
-        - lang: Python
-          source: |-
-            import os
-            from pydo import Client
-
-            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
-
-            prepayment_status = client.prepayment_status.get()
-      security:
-        - bearer_auth:
-            - billing:read
   /v2/customers/my/billing_history:
     get:
       operationId: billingHistory_list
@@ -21496,7 +21539,7 @@ paths:
       security:
         - bearer_auth:
             - billing:read
-  /v2/billing/{account_urn}/insights/{start_date}/{end_date}:
+  /v2/billing/my/insights/{start_date}/{end_date}:
     get:
       operationId: billingInsights_list
       summary: List Billing Insights
@@ -21511,7 +21554,6 @@ paths:
       tags:
         - Billing
       parameters:
-        - $ref: '#/components/parameters/account_urn'
         - $ref: '#/components/parameters/start_date'
         - $ref: '#/components/parameters/end_date'
         - $ref: '#/components/parameters/parameters_per_page'
@@ -21535,7 +21577,7 @@ paths:
             curl -X GET \
               -H "Content-Type: application/json" \
               -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
-              "https://api.digitalocean.com/v2/billing/do:team:12345678-1234-1234-1234-123456789012/insights/2025-01-01/2025-01-31?per_page=20&page=1"
+              "https://api.digitalocean.com/v2/billing/my/insights/2025-01-01/2025-01-31?per_page=20&page=1"
         - lang: Python
           source: |-
             import os
@@ -21544,12 +21586,863 @@ paths:
             client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
 
             insights = client.billing.list_insights(
-                account_urn="do:team:12345678-1234-1234-1234-123456789012",
                 start_date="2025-01-01",
                 end_date="2025-01-31",
                 per_page=100,
                 page=1
             )
+      security:
+        - bearer_auth:
+            - billing:read
+  /v2/billing/my/wallets:
+    get:
+      operationId: wallets_list
+      summary: List Wallets
+      description: >-
+        To list the account's prepaid balance, trial credit, and product
+        wallets, send a GET request to `/v2/billing/my/wallets`. Each wallet
+        includes its balance, supported deposit amounts, any products blocked
+        because the wallet ran out of credit, and its automatic reload settings.
+      tags:
+        - Billing
+      responses:
+        '200':
+          $ref: '#/components/responses/wallets'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/wallets"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.wallets.list()
+      security:
+        - bearer_auth:
+            - billing:read
+  /v2/billing/my/wallets/{wallet_type}/auto_reload:
+    patch:
+      operationId: walletAutoReload_patch
+      summary: Update Wallet Automatic Reload Settings
+      description: >-
+        To change a wallet's automatic reload settings, send a PATCH request to
+        `/v2/billing/my/wallets/$WALLET_TYPE/auto_reload`. Only the fields you
+        send are changed. `amount` must match one of the wallet's
+        `supported_deposit_amounts` returned by `GET /v2/billing/my/wallets`,
+        and turning automatic reload on requires a chargeable payment method on
+        the account.
+      tags:
+        - Billing
+      parameters:
+        - $ref: '#/components/parameters/wallet_type'
+      requestBody:
+        required: true
+        description: Send at least one field.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                  description: Turns automatic reload on or off.
+                  example: true
+                amount:
+                  type: string
+                  description: >-
+                    Amount to deposit when automatic reload triggers, in decimal
+                    USD. Must match one of the wallet's
+                    `supported_deposit_amounts` returned by `GET
+                    /v2/billing/my/wallets`.
+                  example: '50.00'
+                threshold:
+                  type: string
+                  description: >-
+                    Wallet balance, in USD, at or below which automatic reload
+                    triggers. Must be `0.00` or more.
+                  example: '10.00'
+            example:
+              enabled: false
+      responses:
+        '200':
+          $ref: '#/components/responses/wallet_auto_reload'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X PATCH \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"enabled": false}' \
+              "https://api.digitalocean.com/v2/billing/my/wallets/agents_and_inference/auto_reload"
+        - lang: Python
+          source: >-
+            import os
+
+            from pydo import Client
+
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+
+            req = {
+              "enabled": False
+            }
+
+
+            resp =
+            client.wallet_auto_reload.patch(wallet_type="agents_and_inference",
+            body=req)
+      security:
+        - bearer_auth:
+            - billing:update
+  /v2/billing/my/wallets/{wallet_type}/deposits:
+    get:
+      operationId: walletDeposits_list
+      summary: List Wallet Deposits
+      description: >-
+        To list a wallet's deposits, including automatic reloads, send a GET
+        request to `/v2/billing/my/wallets/$WALLET_TYPE/deposits`. Deposits are
+        returned newest first, 25 per page by default.
+      tags:
+        - Billing
+      parameters:
+        - $ref: '#/components/parameters/wallet_type'
+        - $ref: '#/components/parameters/parameters_per_page'
+        - $ref: '#/components/parameters/page'
+      responses:
+        '200':
+          $ref: '#/components/responses/wallet_deposits'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/wallets/agents_and_inference/deposits?page=1&per_page=25"
+        - lang: Python
+          source: >-
+            import os
+
+            from pydo import Client
+
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+
+            resp =
+            client.wallet_deposits.list(wallet_type="agents_and_inference")
+      security:
+        - bearer_auth:
+            - billing:read
+    post:
+      operationId: walletDeposits_create
+      summary: Deposit Into a Wallet
+      description: >
+        To buy credit for a wallet, send a POST request to
+
+        `/v2/billing/my/wallets/$WALLET_TYPE/deposits` with the `amount` (valid
+
+        amounts are listed in `supported_deposit_amounts` from
+
+        `GET /v2/billing/my/wallets`). The account's default payment method is
+
+        charged right away. The request fails if the account has an outstanding
+
+        balance or the payment is declined.
+
+
+        Send an `Idempotency-Key` header to make retries safe. Retrying with the
+
+        same key returns the original deposit instead of charging again. Without
+
+        `Idempotency-Key`, retrying a request charges the payment method again
+        as a
+
+        new purchase.
+      tags:
+        - Billing
+      parameters:
+        - $ref: '#/components/parameters/wallet_type'
+        - $ref: '#/components/parameters/idempotency_key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: string
+                  description: >-
+                    Amount to add to the wallet, in decimal USD. Must match one
+                    of the wallet's `supported_deposit_amounts` returned by `GET
+                    /v2/billing/my/wallets`.
+                  example: '50.00'
+              required:
+                - amount
+            example:
+              amount: '50.00'
+      responses:
+        '201':
+          $ref: '#/components/responses/wallet_deposit'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -H "Idempotency-Key: 8b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" \
+              -d '{"amount": "50.00"}' \
+              "https://api.digitalocean.com/v2/billing/my/wallets/agents_and_inference/deposits"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            req = {
+              "amount": "50.00"
+            }
+
+            resp = client.wallet_deposits.create(
+                wallet_type="agents_and_inference",
+                body=req,
+                idempotency_key="8b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+            )
+      security:
+        - bearer_auth:
+            - billing:update
+  /v2/billing/my/wallets/{wallet_type}/deposits/preview:
+    get:
+      operationId: walletDeposits_get_preview
+      summary: Preview a Wallet Deposit
+      description: >-
+        To see what a deposit would cost before making it, send a GET request to
+        `/v2/billing/my/wallets/$WALLET_TYPE/deposits/preview` with the `amount`
+        (valid amounts are listed in `supported_deposit_amounts` from `GET
+        /v2/billing/my/wallets`). The response includes the tax charged with the
+        deposit and the total the default payment method would be charged.
+        Nothing is charged.
+      tags:
+        - Billing
+      parameters:
+        - $ref: '#/components/parameters/wallet_type'
+        - $ref: '#/components/parameters/deposit_amount'
+      responses:
+        '200':
+          $ref: '#/components/responses/wallet_deposit_preview'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/wallets/agents_and_inference/deposits/preview?amount=50.00"
+        - lang: Python
+          source: >-
+            import os
+
+            from pydo import Client
+
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+
+            resp =
+            client.wallet_deposits.get_preview(wallet_type="agents_and_inference",
+            amount="50.00")
+      security:
+        - bearer_auth:
+            - billing:read
+  /v2/billing/my/spend_alerts:
+    get:
+      operationId: spendAlerts_list
+      summary: List Spend Alerts
+      description: >-
+        To list the account's spend alerts, send a GET request to
+        `/v2/billing/my/spend_alerts`.
+      tags:
+        - Billing
+      responses:
+        '200':
+          $ref: '#/components/responses/spend_alerts'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/spend_alerts"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.spend_alerts.list()
+      security:
+        - bearer_auth:
+            - billing:read
+    post:
+      operationId: spendAlerts_create
+      summary: Create a Spend Alert
+      description: >-
+        To create a spend alert, send a POST request to
+        `/v2/billing/my/spend_alerts`. A notification is sent each time spend
+        reaches one of the `milestones_percentages` of `threshold_amount`.
+        `scope` is optional and defaults to `{"type": "account"}` when omitted.
+        An account can have up to 50 spend alerts; creating more returns a 400.
+      tags:
+        - Billing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/spend_alert_request'
+            example:
+              name: Monthly budget
+              threshold_amount: '250.00'
+              milestones_percentages:
+                - 50
+                - 90
+                - 100
+              scope:
+                type: account
+      responses:
+        '201':
+          $ref: '#/components/responses/spend_alert'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X POST \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"name": "Monthly budget", "threshold_amount": "250.00", "milestones_percentages": [50, 90, 100], "scope": {"type": "account"}}' \
+              "https://api.digitalocean.com/v2/billing/my/spend_alerts"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            req = {
+              "name": "Monthly budget",
+              "threshold_amount": "250.00",
+              "milestones_percentages": [50, 90, 100],
+              "scope": {
+                "type": "account"
+              }
+            }
+
+            resp = client.spend_alerts.create(body=req)
+      security:
+        - bearer_auth:
+            - billing:update
+  /v2/billing/my/spend_alerts/{spend_alert_id}:
+    get:
+      operationId: spendAlerts_get
+      summary: Retrieve a Spend Alert
+      description: >-
+        To retrieve a spend alert, send a GET request to
+        `/v2/billing/my/spend_alerts/$SPEND_ALERT_ID`.
+      tags:
+        - Billing
+      parameters:
+        - $ref: '#/components/parameters/spend_alert_id'
+      responses:
+        '200':
+          $ref: '#/components/responses/spend_alert'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/spend_alerts/7"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.spend_alerts.get(spend_alert_id="7")
+      security:
+        - bearer_auth:
+            - billing:read
+    put:
+      operationId: spendAlerts_update
+      summary: Update a Spend Alert
+      description: >-
+        To replace a spend alert, send a PUT request to
+        `/v2/billing/my/spend_alerts/$SPEND_ALERT_ID`. `scope` is optional and
+        defaults to `{"type": "account"}` when omitted. Alerts with a
+        `model_access_key` scope can't be updated through the API yet.
+      tags:
+        - Billing
+      parameters:
+        - $ref: '#/components/parameters/spend_alert_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/spend_alert_request'
+            example:
+              name: Monthly budget
+              threshold_amount: '250.00'
+              milestones_percentages:
+                - 50
+                - 90
+                - 100
+              scope:
+                type: account
+      responses:
+        '200':
+          $ref: '#/components/responses/spend_alert'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X PUT \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              -d '{"name": "Monthly budget", "threshold_amount": "250.00", "milestones_percentages": [50, 90, 100], "scope": {"type": "account"}}' \
+              "https://api.digitalocean.com/v2/billing/my/spend_alerts/7"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            req = {
+              "name": "Monthly budget",
+              "threshold_amount": "250.00",
+              "milestones_percentages": [50, 90, 100],
+              "scope": {
+                "type": "account"
+              }
+            }
+
+            resp = client.spend_alerts.update(spend_alert_id="7", body=req)
+      security:
+        - bearer_auth:
+            - billing:update
+    delete:
+      operationId: spendAlerts_delete
+      summary: Delete a Spend Alert
+      description: >-
+        To delete a spend alert, send a DELETE request to
+        `/v2/billing/my/spend_alerts/$SPEND_ALERT_ID`. A `204` status code with
+        no body is returned when the alert is deleted. Deleting a
+        `model_access_key` alert that paused its key resumes the key.
+      tags:
+        - Billing
+      parameters:
+        - $ref: '#/components/parameters/spend_alert_id'
+      responses:
+        '204':
+          $ref: '#/components/responses/no_content'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X DELETE \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/spend_alerts/7"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.spend_alerts.delete(spend_alert_id="7")
+      security:
+        - bearer_auth:
+            - billing:update
+  /v2/billing/my/standing:
+    get:
+      operationId: billingStanding_get
+      summary: Retrieve Billing Standing
+      description: >-
+        To check whether the account is in good standing, send a GET request to
+        `/v2/billing/my/standing`. When a payment is past due, the response says
+        how much to pay to return to good standing.
+      tags:
+        - Billing
+      responses:
+        '200':
+          $ref: '#/components/responses/billing_standing'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/standing"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.billing_standing.get()
+      security:
+        - bearer_auth:
+            - billing:read
+  /v2/billing/my/bandwidth_usage:
+    get:
+      operationId: bandwidthUsage_get
+      summary: Retrieve Droplet Bandwidth Usage
+      description: >-
+        To retrieve the account's pooled Droplet bandwidth usage for the current
+        and previous billing periods, send a GET request to
+        `/v2/billing/my/bandwidth_usage`.
+      tags:
+        - Billing
+      responses:
+        '200':
+          $ref: '#/components/responses/bandwidth_usage'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/bandwidth_usage"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.bandwidth_usage.get()
+      security:
+        - bearer_auth:
+            - billing:read
+  /v2/billing/my/payment_methods:
+    get:
+      operationId: paymentMethods_list
+      summary: List Payment Methods
+      description: >-
+        To list the account's payment methods, send a GET request to
+        `/v2/billing/my/payment_methods`.
+      tags:
+        - Billing
+      responses:
+        '200':
+          $ref: '#/components/responses/payment_methods'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/payment_methods"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.payment_methods.list()
+      security:
+        - bearer_auth:
+            - billing:read
+  /v2/billing/my/invoices/preview:
+    get:
+      operationId: invoices_get_preview
+      summary: Retrieve a Month-to-Date Invoice Preview
+      description: >-
+        To see what this month's invoice looks like so far, send a GET request
+        to `/v2/billing/my/invoices/preview`. The preview is generated on demand
+        from month-to-date usage, so amounts change until the month closes. This
+        endpoint is limited to 10 requests per hour per account.
+
+        This is different from `/v2/customers/my/invoices/preview`, which
+        returns the invoice items from the daily preview, as of the last nightly
+        run. This endpoint generates a fresh preview with the invoice's totals,
+        product charges, credits, discounts, and taxes.
+      tags:
+        - Billing
+      responses:
+        '200':
+          $ref: '#/components/responses/invoice_month_to_date'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/invoices/preview"
+        - lang: Python
+          source: |-
+            import os
+            from pydo import Client
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+            resp = client.invoices.get_preview()
+      security:
+        - bearer_auth:
+            - billing:read
+  /v2/billing/my/costs:
+    get:
+      operationId: billingCosts_list
+      summary: List Costs
+      description: >-
+        To list the account's costs for a date range, send a GET request to
+        `/v2/billing/my/costs` with `start_date` and `end_date`. Each period is
+        broken down by `group_by`, and `filter` limits the response to specific
+        values. Data starts on `2025-12-01`. `daily` granularity covers at most
+        31 days per request.
+      tags:
+        - Billing
+      parameters:
+        - $ref: '#/components/parameters/cost_start_date'
+        - $ref: '#/components/parameters/cost_end_date'
+        - $ref: '#/components/parameters/cost_granularity'
+        - $ref: '#/components/parameters/cost_group_by'
+        - $ref: '#/components/parameters/cost_filter'
+      responses:
+        '200':
+          $ref: '#/components/responses/billing_costs'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/costs?start_date=2026-11-01&end_date=2026-11-30&group_by=project"
+        - lang: Python
+          source: >-
+            import os
+
+            from pydo import Client
+
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+
+            resp = client.billing_costs.list(start_date="2026-11-01",
+            end_date="2026-11-30", group_by="project")
+      security:
+        - bearer_auth:
+            - billing:read
+  /v2/billing/my/costs/dimensions/{type}:
+    get:
+      operationId: billingCostDimensions_list
+      summary: List Cost Dimension Values
+      description: >-
+        To list the values of a dimension that had costs in a date range, send a
+        GET request to `/v2/billing/my/costs/dimensions/$TYPE` with `start_date`
+        and `end_date`. Use these values as `filter` on `/v2/billing/my/costs`.
+      tags:
+        - Billing
+      parameters:
+        - $ref: '#/components/parameters/cost_dimension_type'
+        - $ref: '#/components/parameters/cost_start_date'
+        - $ref: '#/components/parameters/cost_end_date'
+      responses:
+        '200':
+          $ref: '#/components/responses/billing_cost_dimensions'
+        '400':
+          $ref: '#/components/responses/bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/billing/my/costs/dimensions/projects?start_date=2026-11-01&end_date=2026-11-30"
+        - lang: Python
+          source: >-
+            import os
+
+            from pydo import Client
+
+
+            client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+
+            resp = client.billing_cost_dimensions.list(type="projects",
+            start_date="2026-11-01", end_date="2026-11-30")
       security:
         - bearer_auth:
             - billing:read
@@ -41637,6 +42530,20 @@ paths:
                     - '-c'
                   command:
                     - exec nginx -g 'daemon off;'
+              With an Image Mount:
+                value:
+                  name: example-image-mount
+                  region: mkc1
+                  size:
+                    cpu: 1
+                    memory: 2048
+                  source:
+                    oci_ref: docker.io/library/busybox:1.36
+                  image_mounts:
+                    - oci_ref: registry.digitalocean.com/my-registry/supervisor:1.4
+                      target: /opt/supervisor
+                  entrypoint:
+                    - /opt/supervisor/bin/supervisor
               From a Private Registry:
                 value:
                   name: example-private-image
@@ -41843,6 +42750,134 @@ paths:
       security:
         - bearer_auth:
             - microvm:delete
+  /v2/microvms/microvm_image_categories:
+    get:
+      operationId: microvmImageCategories_list
+      summary: List MicroVM image categories
+      description: >
+        To list the categories that group the MicroVM image catalog, in listing
+
+        order, send a GET request to `/v2/microvms/microvm_image_categories`.
+        The list
+
+        is the same for every caller.
+      tags:
+        - MicroVMs
+      responses:
+        '200':
+          $ref: '#/components/responses/all_microvm_image_categories'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/microvms/microvm_image_categories"
+      security:
+        - bearer_auth:
+            - microvm:read
+  /v2/microvms/microvm_images:
+    get:
+      operationId: microvmImages_list
+      summary: List MicroVM images
+      description: >
+        To list the images that DigitalOcean builds and maintains, send a GET
+
+        request to `/v2/microvms/microvm_images`. The list is ordered by
+        category and
+
+        then by name. Each item is the newest published version of one image for
+        one
+
+        architecture, and is the same for every caller. An image with no
+        published
+
+        version is not listed.
+
+
+        To list only one category, add the `category` query parameter with a
+        slug
+
+        from `/v2/microvms/microvm_image_categories`.
+      tags:
+        - MicroVMs
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/microvm_per_page'
+        - $ref: '#/components/parameters/microvm_image_category'
+        - $ref: '#/components/parameters/microvm_image_arch'
+      responses:
+        '200':
+          $ref: '#/components/responses/all_microvm_images'
+        '400':
+          $ref: '#/components/responses/errors_bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/microvms/microvm_images?category=databases"
+      security:
+        - bearer_auth:
+            - microvm:read
+  /v2/microvms/microvm_images/{slug}:
+    get:
+      operationId: microvmImages_get
+      summary: Retrieve a MicroVM image
+      description: >
+        To show information about a MicroVM image, send a GET request to
+
+        `/v2/microvms/microvm_images/{slug}`. The response includes `versions`:
+        the
+
+        versions that you can pin, newest first, each with its changelog.
+      tags:
+        - MicroVMs
+      parameters:
+        - $ref: '#/components/parameters/microvm_image_slug'
+        - $ref: '#/components/parameters/microvm_image_arch'
+      responses:
+        '200':
+          $ref: '#/components/responses/microvm_image'
+        '400':
+          $ref: '#/components/responses/errors_bad_request'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/errors_not_found'
+        '429':
+          $ref: '#/components/responses/too_many_requests'
+        '500':
+          $ref: '#/components/responses/server_error'
+        default:
+          $ref: '#/components/responses/unexpected_error'
+      x-codeSamples:
+        - lang: cURL
+          source: |-
+            curl -X GET \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+              "https://api.digitalocean.com/v2/microvms/microvm_images/postgres-17"
+      security:
+        - bearer_auth:
+            - microvm:read
   /v2/microvms/{microvm_id}:
     get:
       operationId: microvms_get
@@ -52061,7 +53096,7 @@ paths:
       tags:
         - Sandboxes
       parameters:
-        - $ref: '#/components/parameters/idempotency_key'
+        - $ref: '#/components/parameters/parameters_idempotency_key'
       requestBody:
         required: true
         content:
@@ -52264,7 +53299,7 @@ paths:
       tags:
         - Sandboxes
       parameters:
-        - $ref: '#/components/parameters/idempotency_key'
+        - $ref: '#/components/parameters/parameters_idempotency_key'
       requestBody:
         required: true
         content:
@@ -53270,7 +54305,7 @@ paths:
         - Sandboxes
       parameters:
         - $ref: '#/components/parameters/sandbox_id'
-        - $ref: '#/components/parameters/idempotency_key'
+        - $ref: '#/components/parameters/parameters_idempotency_key'
       requestBody:
         required: true
         content:
@@ -53382,7 +54417,7 @@ paths:
         - Sandboxes
       parameters:
         - $ref: '#/components/parameters/sandbox_id'
-        - $ref: '#/components/parameters/idempotency_key'
+        - $ref: '#/components/parameters/parameters_idempotency_key'
       requestBody:
         required: true
         content:
@@ -74468,6 +75503,28 @@ components:
           - droplet
           - kubernetes
       example: kubernetes
+    resources:
+      in: query
+      name: resources
+      required: false
+      style: form
+      explode: true
+      description: >-
+        Restricts the response to the limits whose `resource` matches one of the
+        given values. Repeat the parameter to request limits for multiple
+        resources, for example
+        `?resources=droplet_count&resources=droplet_gpu_count`. If omitted, all
+        exposed limits are returned. An unknown resource value returns a `422`
+        `unprocessable_entity` error. The exposed resources are listed in the
+        operation description.
+      schema:
+        type: array
+        items:
+          type: string
+      example:
+        - droplet_count
+        - droplet_gpu_count
+        - volume_count
     parameters_per_page:
       in: query
       name: per_page
@@ -74736,16 +75793,6 @@ components:
         type: string
       example: 22737513-0ea7-4206-8ceb-98a575af7681
       required: true
-    account_urn:
-      name: account_urn
-      description: >-
-        URN of the customer account, can be a team (do:team:uuid) or an
-        organization (do:teamgroup:uuid)
-      in: path
-      schema:
-        type: string
-      example: do:team:12345678-1234-1234-1234-123456789012
-      required: true
     start_date:
       name: start_date
       description: Start date for billing insights in YYYY-MM-DD format
@@ -74765,6 +75812,136 @@ components:
         type: string
         format: date
       example: '2025-01-31'
+      required: true
+    wallet_type:
+      name: wallet_type
+      description: The wallet type. Only `agents_and_inference` is currently supported.
+      in: path
+      schema:
+        type: string
+        enum:
+          - agents_and_inference
+      example: agents_and_inference
+      required: true
+    idempotency_key:
+      name: Idempotency-Key
+      description: >-
+        Optional key that makes retries safe. Retrying with the same key returns
+        the original deposit instead of charging again, and reusing a key with a
+        different `amount` returns `400`. Up to 176 bytes. Without this header,
+        retrying a request charges the payment method again as a new purchase.
+      in: header
+      schema:
+        type: string
+        maxLength: 176
+      example: 8b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+      required: false
+    deposit_amount:
+      name: amount
+      description: >-
+        The deposit amount in decimal USD. Must match one of the wallet's
+        `supported_deposit_amounts` returned by `GET /v2/billing/my/wallets`.
+      in: query
+      schema:
+        type: string
+      example: '50.00'
+      required: true
+    spend_alert_id:
+      name: spend_alert_id
+      description: >-
+        The ID of the spend alert, as returned in its `id` field. A numeric
+        string.
+      in: path
+      schema:
+        type: string
+        pattern: ^[1-9][0-9]*$
+      example: '7'
+      required: true
+    cost_start_date:
+      name: start_date
+      description: >-
+        First day of the range, in `YYYY-MM-DD` format (UTC). Can't be earlier
+        than `2025-12-01`.
+      in: query
+      schema:
+        type: string
+        format: date
+      example: '2026-11-01'
+      required: true
+    cost_end_date:
+      name: end_date
+      description: >-
+        Last day of the range, inclusive, in `YYYY-MM-DD` format (UTC). Can't be
+        before `start_date`.
+      in: query
+      schema:
+        type: string
+        format: date
+      example: '2026-11-30'
+      required: true
+    cost_granularity:
+      name: granularity
+      description: Size of each period in the response.
+      in: query
+      schema:
+        type: string
+        enum:
+          - daily
+          - weekly
+          - monthly
+          - yearly
+        default: monthly
+      example: daily
+      required: false
+    cost_group_by:
+      name: group_by
+      description: >-
+        Dimension used to break down each period. `tag` and `project` items also
+        include a `resource_count`.
+      in: query
+      schema:
+        type: string
+        enum:
+          - product
+          - tag
+          - project
+          - model
+          - token_type
+          - model_access_key
+        default: product
+      example: project
+      required: false
+    cost_filter:
+      name: filter
+      description: >-
+        Only return items whose `group_by` value matches one of these values.
+        Repeat the parameter for more than one value, up to 10. Get the valid
+        values from `/v2/billing/my/costs/dimensions/{type}`.
+      in: query
+      schema:
+        type: array
+        maxItems: 10
+        items:
+          type: string
+      style: form
+      explode: true
+      example:
+        - Production
+      required: false
+    cost_dimension_type:
+      name: type
+      description: The dimension to list values for.
+      in: path
+      schema:
+        type: string
+        enum:
+          - products
+          - tags
+          - projects
+          - models
+          - token_types
+          - model_access_keys
+      example: projects
       required: true
     sku:
       name: sku
@@ -76060,6 +77237,35 @@ components:
         type: string
         format: uuid
       example: 01a0ed98-0a74-75dd-a625-e4856adbc298
+    microvm_image_category:
+      in: query
+      name: category
+      required: false
+      description: >-
+        Only return the images of this category. Use a slug from
+        `/v2/microvms/microvm_image_categories`. Omit it to list every category.
+      schema:
+        type: string
+      example: databases
+    microvm_image_arch:
+      in: query
+      name: arch
+      required: false
+      description: The CPU architecture of the images. Only `x86_64` is available today.
+      schema:
+        type: string
+        default: x86_64
+      example: x86_64
+    microvm_image_slug:
+      in: path
+      name: slug
+      description: The slug of the MicroVM image.
+      required: true
+      schema:
+        type: string
+        maxLength: 64
+        pattern: ^[a-z0-9]+([.-][a-z0-9]+)*$
+      example: postgres-17
     microvm_id:
       in: path
       name: microvm_id
@@ -76613,7 +77819,7 @@ components:
       schema:
         $ref: '#/components/schemas/sandbox_state'
       example: SANDBOX_STATE_RUNNING
-    idempotency_key:
+    parameters_idempotency_key:
       in: header
       name: Idempotency-Key
       required: false
@@ -78238,9 +79444,7 @@ components:
           type: string
           minLength: 1
           maxLength: 128
-          description: >-
-            Optional editable label (1-128 characters after trimming). Requires
-            multiple connections to be enabled for your account (400 otherwise).
+          description: Optional editable label (1-128 characters after trimming).
           example: Work Jira
         reusable_by_team:
           type: boolean
@@ -78574,9 +79778,7 @@ components:
           type: string
           minLength: 1
           maxLength: 128
-          description: >-
-            Replacement label. Requires `name` in `update_mask` and multiple
-            connections enabled for your account (400 otherwise).
+          description: Replacement label. Include `name` in `update_mask`.
           example: Work Jira
         is_default:
           type: boolean
@@ -78584,9 +79786,8 @@ components:
             Set to `true` with `is_default` as the only `update_mask` path to
             make this active connection your default for its provider and
             `user_id`. The new default applies to every `single` endpoint
-            version for that actor. Clearing the default is not supported.
-            Requires a connection you own and multiple connections enabled for
-            your account. Team-shared connections cannot be the default.
+            version for that actor. You can only choose a private connection you
+            own. You cannot clear the default.
           example: true
         connection_parameters:
           type: object
@@ -79550,8 +80751,7 @@ components:
                   through this connection (must belong to the endpoint actor or
                   `additional_connection_ids`, or be listed in
                   `selected_connection_ids` on a `selected` version). `tool` may
-                  be `*` for all tools on that connection's provider. Requires
-                  multiple connections enabled.
+                  be `*` for all tools on that connection's provider.
                 example: 39f9f768-a7f9-4c91-9557-3328c53dd054
               connectionProvider:
                 type: string
@@ -80026,9 +81226,8 @@ components:
             provider. `multiple` requires the call to name a connection when the
             version can use several for the provider. `selected` limits the
             version to `selected_connection_ids`. Setting a mode requires
-            `actor_id` and multiple connections enabled on your account. When
-            the endpoint's current version uses `selected`, the request must set
-            this field.
+            `actor_id`. When the endpoint's current version uses `selected`, the
+            request must set this field.
           example: single
         additional_connection_ids:
           type: array
@@ -80036,8 +81235,7 @@ components:
           description: >-
             Extra connection IDs in your team (owned by you or shared with your
             team) added alongside the actor's own connections. Requires
-            `actor_id` and multiple connections enabled. Cannot be combined with
-            `selected` mode.
+            `actor_id`. Cannot be combined with `selected` mode.
           items:
             type: string
           example: []
@@ -82039,9 +83237,10 @@ components:
         connection_id:
           type: string
           description: >-
-            Limits the query to tools that run on this connection, which the
-            endpoint version must be able to use. Excludes tools that need no
-            connection. Endpoints only.
+            Limits the query to tools that require this connection's provider.
+            The endpoint version must include the connection. Search can return
+            results for a revoked connection. Check its `status` before calling
+            a tool. Endpoints only.
           example: 39f9f768-a7f9-4c91-9557-3328c53dd054
       required:
         - use_case
@@ -82204,7 +83403,7 @@ components:
         - maxAgeSeconds
     search_connection:
       type: object
-      description: A connection a tool call can run on.
+      description: A connection for the tool's provider and its current status.
       properties:
         connection_id:
           type: string
@@ -82227,7 +83426,8 @@ components:
           type: boolean
           description: >-
             True for the connection a call that names no connection runs on. No
-            connection is marked when the call must name one.
+            connection is marked when the call must name one. Absent on a query
+            that sets `connection_id`.
           example: true
         credential_kind:
           type: string
@@ -82297,12 +83497,12 @@ components:
         connections:
           type: array
           description: >-
-            For a tool that needs a connection, the connections a call can run
-            on. Present on endpoint versions that use `multiple` or `selected`
-            mode or list `additional_connection_ids`, and on a query that sets
-            `connection_id`. Empty before the actor connects an account. Omits
-            connections the policy denies for the tool. Absent for tools that
-            need no connection or when the lookup fails.
+            Connections for a tool that needs an account. Present on endpoint
+            versions that use `multiple` or `selected` mode or list
+            `additional_connection_ids`, and on a query that sets
+            `connection_id`. A query with `connection_id` can return a revoked
+            connection. Omits connections the policy denies for the tool. Absent
+            for tools that need no connection or when the lookup fails.
           items:
             $ref: '#/components/schemas/search_connection'
     search_tools_group:
@@ -82636,49 +83836,38 @@ components:
         - email_verified
         - status
         - status_message
-    ssh_key_id:
-      type: integer
-      description: >-
-        A unique identification number for this key. Can be used to embed a 
-        specific SSH key into a Droplet.
-      readOnly: true
-      example: 512189
-    ssh_key_fingerprint:
-      type: string
-      description: >-
-        A unique identifier that differentiates this key from other keys using 
-        a format that SSH recognizes. The fingerprint is created when the key is
-        added to your account.
-      readOnly: true
-      example: 3b:16:bf:e4:8b:00:8b:b8:59:8c:a9:d3:f0:19:45:fa
-    ssh_key_name:
-      type: string
-      description: >-
-        A human-readable display name for this key, used to easily identify the
-        SSH keys when they are displayed.
-      example: My SSH Public Key
-    sshKeys:
+    resource_limit:
       type: object
       properties:
-        id:
-          $ref: '#/components/schemas/ssh_key_id'
-        fingerprint:
-          $ref: '#/components/schemas/ssh_key_fingerprint'
-        public_key:
-          description: >-
-            The entire public key string that was uploaded. Embedded into the
-            root user's `authorized_keys` file if you include this key during
-            Droplet creation.
+        product:
           type: string
-          example: >-
-            ssh-rsa
-            AEXAMPLEaC1yc2EAAAADAQABAAAAQQDDHr/jh2Jy4yALcK4JyWbVkPRaWmhck3IgCoeOO3z1e2dBowLh64QAM+Qb72pxekALga2oi4GvT+TlWNhzPH4V
-            example
-        name:
-          $ref: '#/components/schemas/ssh_key_name'
+          readOnly: true
+          description: The product the limit belongs to, for example `droplet` or `volume`.
+          example: droplet
+        resource:
+          type: string
+          readOnly: true
+          description: >-
+            The limit's identifier, for example `droplet_count` or
+            `volume_global_capacity_bytes`.
+          example: droplet_gpu_count
+        limit:
+          type: integer
+          format: int64
+          minimum: 0
+          readOnly: true
+          description: The team's limit for the resource.
+          example: 4
+        unit:
+          type: string
+          readOnly: true
+          description: The unit of `limit`. Either `count` or `bytes`.
+          example: count
       required:
-        - public_key
-        - name
+        - product
+        - resource
+        - limit
+        - unit
     link_to_last_page:
       type: object
       properties:
@@ -82750,6 +83939,49 @@ components:
                 - total
       required:
         - meta
+    ssh_key_id:
+      type: integer
+      description: >-
+        A unique identification number for this key. Can be used to embed a 
+        specific SSH key into a Droplet.
+      readOnly: true
+      example: 512189
+    ssh_key_fingerprint:
+      type: string
+      description: >-
+        A unique identifier that differentiates this key from other keys using 
+        a format that SSH recognizes. The fingerprint is created when the key is
+        added to your account.
+      readOnly: true
+      example: 3b:16:bf:e4:8b:00:8b:b8:59:8c:a9:d3:f0:19:45:fa
+    ssh_key_name:
+      type: string
+      description: >-
+        A human-readable display name for this key, used to easily identify the
+        SSH keys when they are displayed.
+      example: My SSH Public Key
+    sshKeys:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/ssh_key_id'
+        fingerprint:
+          $ref: '#/components/schemas/ssh_key_fingerprint'
+        public_key:
+          description: >-
+            The entire public key string that was uploaded. Embedded into the
+            root user's `authorized_keys` file if you include this key during
+            Droplet creation.
+          type: string
+          example: >-
+            ssh-rsa
+            AEXAMPLEaC1yc2EAAAADAQABAAAAQQDDHr/jh2Jy4yALcK4JyWbVkPRaWmhck3IgCoeOO3z1e2dBowLh64QAM+Qb72pxekALga2oi4GvT+TlWNhzPH4V
+            example
+        name:
+          $ref: '#/components/schemas/ssh_key_name'
+      required:
+        - public_key
+        - name
     region:
       type: object
       properties:
@@ -88328,6 +89560,20 @@ components:
           example: 120
           maximum: 600
           minimum: 1
+    app_insights_spec:
+      description: >
+        Selects which Insights logs a component emits. Omitted means logs are
+        off. Existing apps are unchanged.
+      type: object
+      properties:
+        logs:
+          description: Runtime logs shipped to Insights.
+          type: object
+          properties:
+            enabled:
+              type: boolean
+              description: Whether these logs are collected for the component.
+              example: true
     app_service_spec:
       allOf:
         - $ref: '#/components/schemas/app_component_base'
@@ -88395,6 +89641,8 @@ components:
                 $ref: '#/components/schemas/app_route_spec'
             termination:
               $ref: '#/components/schemas/app_service_spec_termination'
+            insights:
+              $ref: '#/components/schemas/app_insights_spec'
           required:
             - name
     app_static_site_spec:
@@ -88489,6 +89737,8 @@ components:
               example: PRE_DEPLOY
             termination:
               $ref: '#/components/schemas/app_job_spec_termination'
+            insights:
+              $ref: '#/components/schemas/app_insights_spec'
           required:
             - name
     app_worker_spec_termination:
@@ -88516,6 +89766,8 @@ components:
               $ref: '#/components/schemas/app_worker_spec_termination'
             liveness_health_check:
               $ref: '#/components/schemas/app_health_check_spec'
+            insights:
+              $ref: '#/components/schemas/app_insights_spec'
       required:
         - name
     app_alert_spec_rule:
@@ -90512,78 +91764,6 @@ components:
           format: date-time
           description: The time at which balances were most recently generated.
           example: '2019-07-09T15:01:12Z'
-    prepayment_config:
-      type: object
-      properties:
-        spend_limit:
-          type: string
-          description: >-
-            Maximum spend allowed before the prepayment gate blocks usage.
-            Decimal dollars, e.g. `"100.00"`.
-          example: '100.00'
-        is_auto_prepay_enabled:
-          type: boolean
-          description: Whether automatic prepayment top-up is enabled.
-          example: true
-        prepay_amount:
-          type: string
-          description: >-
-            Amount to charge when auto top-up triggers. Decimal dollars, e.g.
-            `"50.00"`.
-          example: '50.00'
-        prepay_threshold:
-          type: string
-          description: >-
-            Balance threshold that triggers auto top-up. Decimal dollars, e.g.
-            `"10.00"`.
-          example: '10.00'
-        created_at:
-          type: string
-          format: date-time
-          description: Time at which the prepayment configuration was created.
-          example: '2026-06-22T19:31:51Z'
-        updated_at:
-          type: string
-          format: date-time
-          description: Time at which the prepayment configuration was last updated.
-          example: '2026-06-25T18:40:07Z'
-    prepayment_status:
-      type: object
-      properties:
-        balance:
-          type: string
-          description: Current prepayment balance. Decimal dollars, e.g. `"25.00"`.
-          example: '25.00'
-        is_auto_prepay_enabled:
-          type: boolean
-          description: Whether automatic prepayment top-up is enabled.
-          example: true
-        blocked:
-          type: boolean
-          description: Whether the prepayment gate is currently blocking usage.
-          example: true
-        eligible:
-          type: boolean
-          description: Whether the account is eligible for the prepayment gate experience.
-          example: true
-        month_to_date_balance:
-          type: string
-          description: >-
-            Current account balance including month-to-date usage. Decimal
-            dollars, e.g. `"75.00"`.
-          example: '75.00'
-    prepayment_config_response:
-      type: object
-      properties:
-        config:
-          $ref: '#/components/schemas/prepayment_config'
-        status:
-          $ref: '#/components/schemas/prepayment_status'
-    prepayment_status_response:
-      type: object
-      properties:
-        status:
-          $ref: '#/components/schemas/prepayment_status'
     billing_history:
       type: object
       properties:
@@ -90895,6 +92075,561 @@ components:
             Optional invoice item group name of the billed resource or service,
             blank when not part an invoice item group
           example: kubernetes cluster name
+    trial_credit:
+      type: object
+      description: Trial and promotional credit on the account.
+      properties:
+        balance:
+          type: string
+          description: Spendable trial and promotional credit, in USD.
+          example: '10.00'
+        expires_at:
+          type: string
+          format: date-time
+          description: >-
+            When the earliest active trial or promotional credit expires.
+            Omitted when there is no active credit.
+          example: '2027-01-31T23:59:59Z'
+    wallet_auto_reload:
+      type: object
+      description: Automatic reload settings for a wallet.
+      properties:
+        enabled:
+          type: boolean
+          description: Whether automatic reload is turned on.
+          example: true
+        amount:
+          type: string
+          description: >-
+            Amount deposited when automatic reload triggers, in decimal USD.
+            Matches one of the wallet's `supported_deposit_amounts` returned by
+            `GET /v2/billing/my/wallets`.
+          example: '50.00'
+        threshold:
+          type: string
+          description: Wallet balance, in USD, at or below which automatic reload triggers.
+          example: '10.00'
+    wallet:
+      type: object
+      description: A product wallet that holds prepaid credit for specific products.
+      properties:
+        type:
+          type: string
+          description: The wallet type.
+          enum:
+            - agents_and_inference
+          example: agents_and_inference
+        balance:
+          type: string
+          description: Spendable balance in the wallet, in USD.
+          example: '25.00'
+        blocked_products:
+          type: array
+          description: >-
+            Products currently blocked because the wallet ran out of credit.
+            Empty or omitted when nothing is blocked.
+          items:
+            type: string
+            enum:
+              - inference
+              - agents
+          example:
+            - inference
+        supported_deposit_amounts:
+          type: array
+          description: >-
+            Active deposit and automatic reload pack amounts supported for this
+            wallet, in decimal USD.
+          items:
+            type: string
+          example:
+            - '5.00'
+            - '10.00'
+            - '25.00'
+            - '50.00'
+            - '100.00'
+        auto_reload:
+          $ref: '#/components/schemas/wallet_auto_reload'
+    wallets:
+      type: object
+      properties:
+        account_prepaid_balance:
+          type: string
+          description: >-
+            Account-level prepaid balance left after month-to-date usage, in
+            USD.
+          example: '100.00'
+        trial_credit:
+          $ref: '#/components/schemas/trial_credit'
+        wallets:
+          type: array
+          description: The account's product wallets.
+          items:
+            $ref: '#/components/schemas/wallet'
+    wallet_deposit:
+      type: object
+      description: A deposit into a wallet, made manually or by automatic reload.
+      properties:
+        id:
+          type: string
+          description: The ID of the deposit.
+          example: 3f9a1c2e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
+        amount:
+          type: string
+          description: Amount added to the wallet, in USD.
+          example: '50.00'
+        tax_amount:
+          type: string
+          description: >-
+            Tax charged with the deposit, in USD. `0.00` when the deposit is
+            taxed on the monthly invoice instead.
+          example: '4.00'
+        total_amount:
+          type: string
+          description: Total charged to the payment method, in USD.
+          example: '54.00'
+        status:
+          type: string
+          description: >-
+            The deposit status. `settling` means the payment, such as a bank
+            transfer, hasn't cleared yet.
+          enum:
+            - completed
+            - settling
+            - failed
+          example: completed
+        source:
+          type: string
+          description: Whether the deposit was made manually or by automatic reload.
+          enum:
+            - manual
+            - auto_reload
+          example: manual
+        created_at:
+          type: string
+          format: date-time
+          description: When the deposit was created.
+          example: '2026-12-01T15:04:05Z'
+        completed_at:
+          type: string
+          format: date-time
+          description: When the deposit completed. Omitted until it completes.
+          example: '2026-12-01T15:04:09Z'
+    wallet_deposit_preview:
+      type: object
+      properties:
+        amount:
+          type: string
+          description: Amount that would be added to the wallet, in USD.
+          example: '50.00'
+        tax_amount:
+          type: string
+          description: >-
+            Tax that would be charged with the deposit, in USD. `0.00` when the
+            deposit is taxed on the monthly invoice instead.
+          example: '4.00'
+        total_amount:
+          type: string
+          description: >-
+            Total the default payment method would be charged, in USD. This is
+            `amount` plus `tax_amount`.
+          example: '54.00'
+    spend_alert_scope:
+      type: object
+      description: What spend the alert covers.
+      properties:
+        type:
+          type: string
+          description: >-
+            `account` covers all spend on the account: one team, or the whole
+            organization when the token belongs to an organization owner.
+            `model_access_key` covers one model access key. It's returned for
+            alerts created in the control panel and can't be created or updated
+            through the API yet.
+          enum:
+            - account
+            - model_access_key
+          example: account
+        model_access_key_uuid:
+          type: string
+          description: >-
+            UUID of the model access key. Only present when `type` is
+            `model_access_key`.
+          example: b6622388-ce06-4a91-8e11-961304516382
+        model_access_key_name:
+          type: string
+          description: >-
+            Name of the model access key. Read-only, and only present when
+            `type` is `model_access_key`.
+          example: prod-key
+    spend_alert:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The ID of the spend alert, as a string.
+          example: '7'
+        name:
+          type: string
+          description: The name of the spend alert.
+          example: Monthly budget
+        threshold_amount:
+          type: string
+          description: Spend amount the milestones are measured against, in USD.
+          example: '250.00'
+        milestones_percentages:
+          type: array
+          description: >-
+            Percentages of `threshold_amount` that send a notification, sorted
+            in ascending order.
+          items:
+            type: integer
+            minimum: 1
+            maximum: 100
+          example:
+            - 50
+            - 90
+            - 100
+        scope:
+          $ref: '#/components/schemas/spend_alert_scope'
+        pause_requests_enabled:
+          type: boolean
+          description: >-
+            Whether requests made with the model access key are paused when
+            spend reaches the threshold. Only applies to `model_access_key`
+            alerts. Omitted when `false`.
+          example: false
+        created_at:
+          type: string
+          format: date-time
+          description: When the spend alert was created.
+          example: '2026-12-01T15:04:05Z'
+        updated_at:
+          type: string
+          format: date-time
+          description: When the spend alert was last updated.
+          example: '2026-12-02T09:30:00Z'
+    spend_alert_request:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the spend alert, up to 255 characters.
+          maxLength: 255
+          example: Monthly budget
+        threshold_amount:
+          type: string
+          description: >-
+            Spend amount the milestones are measured against, in USD. Must be
+            more than `0`, with at most 2 decimal places.
+          example: '250.00'
+        milestones_percentages:
+          type: array
+          description: >-
+            Percentages of `threshold_amount` that send a notification. Between
+            1 and 10 unique values, each from 1 to 100.
+          minItems: 1
+          maxItems: 10
+          items:
+            type: integer
+            minimum: 1
+            maximum: 100
+          example:
+            - 50
+            - 90
+            - 100
+        scope:
+          type: object
+          description: >-
+            What spend the alert covers. Optional; defaults to `{"type":
+            "account"}` when omitted. Only `account` is supported.
+          properties:
+            type:
+              type: string
+              enum:
+                - account
+              example: account
+          required:
+            - type
+      required:
+        - name
+        - threshold_amount
+        - milestones_percentages
+    billing_standing:
+      type: object
+      properties:
+        status:
+          type: string
+          description: The account's billing standing.
+          enum:
+            - good_standing
+            - past_due
+            - restricted
+            - suspended
+          example: past_due
+        message:
+          type: string
+          description: >-
+            What the customer needs to do to return to good standing. Omitted
+            when the account is in good standing.
+          example: >-
+            Your account has a past due balance. Please submit a payment of
+            $5.00 before Monday, Dec 7 to prevent account restrictions.
+        min_payment_required:
+          type: string
+          description: >-
+            Minimum payment, in USD, needed to return to good standing. `0.00`
+            when no payment is needed.
+          example: '5.00'
+        has_payment_method:
+          type: boolean
+          description: Whether the account has a payment method on file.
+          example: true
+    bandwidth_usage:
+      type: object
+      description: Droplet bandwidth usage for one billing period.
+      properties:
+        billing_period:
+          type: string
+          description: Billing period in `YYYY-MM` format.
+          example: 2026-12
+        quota_gb:
+          type: string
+          description: Bandwidth included in the account's pool for the period, in GB.
+          example: '2000'
+        projected_quota_gb:
+          type: string
+          description: >-
+            Bandwidth the pool is projected to include by the end of the period,
+            in GB.
+          example: '2000'
+        usage_gb:
+          type: string
+          description: Bandwidth used so far in the period, in GB.
+          example: '412.5'
+        as_of:
+          type: string
+          format: date-time
+          description: When the usage was last measured.
+          example: '2026-12-15T06:00:00Z'
+        updated_at:
+          type: string
+          format: date-time
+          description: When the record was last updated.
+          example: '2026-12-15T06:05:00Z'
+    payment_method:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The ID of the payment method, as a string.
+          example: '12345'
+        description:
+          type: string
+          description: A description of the payment method.
+          example: Visa ending in 4242
+        type:
+          type: string
+          description: The payment method type.
+          example: credit_card
+        expiration_date:
+          type: string
+          description: When the payment method expires, in `MM/YYYY` format, if it does.
+          example: 04/2029
+        is_default:
+          type: boolean
+          description: >-
+            Whether this is the account's default payment method. Omitted when
+            `false`.
+          example: true
+        details:
+          type: object
+          description: >-
+            Type-specific details, such as the card brand and last four digits,
+            or the PayPal email address.
+          additionalProperties:
+            type: string
+          example:
+            brand: visa
+            last_four: '4242'
+        address:
+          type: object
+          description: Billing address on the payment method.
+          properties:
+            name:
+              type: string
+              example: Sammy Shark
+            address_line_1:
+              type: string
+              example: 101 Shark Row
+            address_line_2:
+              type: string
+              example: Suite 2
+            city:
+              type: string
+              example: New York
+            region:
+              type: string
+              example: NY
+            country:
+              type: string
+              example: US
+            postal_code:
+              type: string
+              example: '10001'
+        currency:
+          type: string
+          description: Currency of the payment method, when known.
+          example: usd
+        supported_currencies:
+          type: array
+          description: Currencies the payment method can be charged in.
+          items:
+            type: string
+          example:
+            - usd
+    invoice_month_to_date:
+      type: object
+      properties:
+        invoice_uuid:
+          type: string
+          description: UUID of the month-to-date invoice preview.
+          example: 9c4c2f6e-4f5a-4d3b-8b2a-1e2f3a4b5c6d
+        billing_period:
+          type: string
+          description: The billing period, in `YYYY-MM` format.
+          example: 2026-12
+        issue_date:
+          type: string
+          description: Date the preview was generated, in `YYYY-MM-DD` format.
+          example: '2026-12-15'
+        invoice_generated_at:
+          type: string
+          format: date-time
+          description: When the preview was generated.
+          example: '2026-12-15T14:30:00Z'
+        due_date:
+          type: string
+          description: Date the invoice is due, in `YYYY-MM-DD` format.
+          example: '2027-01-01'
+        amount:
+          type: string
+          description: Total amount due so far this month, in USD.
+          example: '45.67'
+        usage_total:
+          type: string
+          description: >-
+            Usage charges so far this month before credits, discounts, and
+            taxes, in USD.
+          example: '42.00'
+        user_name:
+          type: string
+          description: Name on the invoice.
+          example: Sammy Shark
+        user_email:
+          type: string
+          description: Email address on the invoice.
+          example: sammy@example.com
+        user_company:
+          type: string
+          description: Company name on the invoice.
+          example: DigitalOcean
+        user_billing_address:
+          allOf:
+            - description: Billing address on the invoice.
+            - $ref: '#/components/schemas/billing_address'
+        product_charges:
+          allOf:
+            - description: >-
+                Product usage charges so far this month, grouped by resource
+                type.
+            - $ref: '#/components/schemas/product_usage_charges'
+        overages:
+          allOf:
+            - description: Overages so far this month.
+            - $ref: '#/components/schemas/product_usage_charges'
+        credits:
+          allOf:
+            - description: Credits applied so far this month.
+            - $ref: '#/components/schemas/product_usage_charges'
+        discounts:
+          allOf:
+            - description: Discounts applied so far this month.
+            - $ref: '#/components/schemas/product_usage_charges'
+        credits_and_adjustments:
+          allOf:
+            - description: Credits and adjustments applied so far this month.
+            - $ref: '#/components/schemas/product_usage_charges'
+        taxes:
+          allOf:
+            - description: Taxes so far this month.
+            - $ref: '#/components/schemas/product_usage_charges'
+    billing_cost_period:
+      type: object
+      description: Costs for one period, broken down by the `group_by` dimension.
+      properties:
+        period_start:
+          type: string
+          format: date
+          description: First day of the period.
+          example: '2026-11-01'
+        period_end:
+          type: string
+          format: date
+          description: Last day of the period.
+          example: '2026-11-30'
+        status:
+          type: string
+          description: >-
+            `final` once the period is invoiced. `estimated` while usage can
+            still change.
+          enum:
+            - final
+            - estimated
+          example: final
+        gross_total:
+          type: string
+          description: Total before discounts and credits, in USD.
+          example: '120.00'
+        net_total:
+          type: string
+          description: Total after discounts and credits, in USD.
+          example: '100.00'
+        items:
+          type: array
+          description: One item per `group_by` value with costs in the period.
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                description: >-
+                  The `group_by` value. Costs with no value are grouped under
+                  `Untagged` (tags), `No project` (projects), or `Other usage`
+                  (models, token types, and model access keys).
+                example: Production
+              gross:
+                type: string
+                description: Cost before discounts and credits, in USD.
+                example: '80.00'
+              discount:
+                type: string
+                description: Discounts applied, in USD.
+                example: '-5.00'
+              credit:
+                type: string
+                description: Credits applied, in USD.
+                example: '-10.00'
+              net:
+                type: string
+                description: Cost after discounts and credits, in USD.
+                example: '65.00'
+              resource_count:
+                type: integer
+                description: >-
+                  Number of resources in the group. Only present when `group_by`
+                  is `tag` or `project`.
+                example: 12
     attribute:
       type: object
       description: A property of a SKU, such as its vCPU count or memory.
@@ -104392,10 +106127,12 @@ components:
         dropped; only HTTP and HTTPS through the platform proxy to the allowed
         destinations works, so clients must honor the injected `HTTP_PROXY` /
         `HTTPS_PROXY` environment. The registries needed to pull the workload
-        image are allowed automatically. On a MicroVM this is the policy set at
-        create, as supplied, except that credential secrets are never returned.
-        On a checkpoint it is the policy a restored MicroVM inherits; a restore
-        cannot change it. Omitted when egress is unrestricted.
+        image and any `image_mounts` are allowed automatically. A mount in the
+        same registry as the workload adds no extra hosts. On a MicroVM this is
+        the policy set at create, as supplied, except that credential secrets
+        are never returned. On a checkpoint it is the policy a restored MicroVM
+        inherits; a restore cannot change it. Omitted when egress is
+        unrestricted.
       properties:
         default_action:
           type: string
@@ -104498,6 +106235,38 @@ components:
             `1500ms` is stored as `1s`. Responses show the duration in the form
             `5m0s`.
           example: 5m0s
+    microvm_image_mount:
+      type: object
+      description: >-
+        One read-only OCI image mounted into the workload container before
+        start. The image's `ENTRYPOINT` and `ENV` are ignored.
+      properties:
+        oci_ref:
+          type: string
+          maxLength: 1024
+          description: >-
+            The OCI image to mount. It must be a public image, pulled
+            anonymously, or an image in your team's own DigitalOcean Container
+            Registry. An image in another team's registry returns 403. Private
+            images in other registries are not supported:
+            `source.registry_credential` covers only the workload image. A
+            digest pin (`@sha256:...`) is recommended. Stored and returned in
+            canonical form.
+          example: registry.digitalocean.com/my-registry/supervisor:1.4
+        target:
+          type: string
+          maxLength: 4096
+          description: >-
+            The absolute path inside the workload container where the image's
+            root filesystem is mounted read-only. It must not be `/`, must not
+            overlap `/proc`, `/sys`, `/dev`, `/var/lib/docker`, `/etc/hosts`,
+            `/etc/resolv.conf`, `/etc/mtab`, or platform CA trust paths, and
+            must not equal or nest inside another mount's `target`. File
+            ownership and permissions from the image are preserved.
+          example: /opt/supervisor
+      required:
+        - oci_ref
+        - target
     microvm_url:
       type: object
       description: >-
@@ -104610,6 +106379,19 @@ components:
             image that runs its own container engine, such as Docker, needs.
             Fixed at create.
           example: false
+        image_mounts:
+          type: array
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/microvm_image_mount'
+          description: >-
+            The read-only OCI images mounted into the workload container at
+            create, in canonical form. Omitted when the MicroVM has no image
+            mounts. Fixed at create. A checkpoint restore keeps the origin's
+            mounts.
+          example:
+            - oci_ref: registry.digitalocean.com/my-registry/supervisor:1.4
+              target: /opt/supervisor
         http_protocol:
           type: string
           enum:
@@ -104806,6 +106588,30 @@ components:
             the same rules and limits as `entrypoint`.
           example:
             - exec nginx -g 'daemon off;'
+        image_mounts:
+          type: array
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/microvm_image_mount'
+          description: >-
+            Read-only OCI images mounted into the workload container before
+            start. At most two. Only valid with `source.oci_ref`. A create from
+            `source.checkpoint_id` that sets `image_mounts` at all, an empty
+            list included, returns 400 `INVALID_IMAGE_MOUNTS`: a restore
+            inherits the origin's mounts and cannot change or clear them.
+            Requires the `image_mounts` feature.
+
+            Each `oci_ref` is a public image or an image in your team's own
+            DigitalOcean Container Registry. An image in another team's registry
+            returns 403. Private images in other registries are not supported.
+
+            When `egress_policy` is set, the registry hosts needed to pull each
+            mounted image are allowed automatically, alongside the workload
+            image's registry hosts. A mount in the same registry as the workload
+            adds no extra hosts.
+          example:
+            - oci_ref: registry.digitalocean.com/my-registry/supervisor:1.4
+              target: /opt/supervisor
         privileged:
           type: boolean
           description: >
@@ -104971,7 +106777,8 @@ components:
             on create; `egress_credentials` gates `egress_policy.credentials`
             (requires `egress_policy`, and only in regions that support
             credential injection); `registry_credentials` gates
-            `source.registry_credential` on create.
+            `source.registry_credential` on create; `image_mounts` gates
+            `image_mounts` on create.
           items:
             type: object
             properties:
@@ -105059,6 +106866,265 @@ components:
           readOnly: true
           description: When the checkpoint was created, in ISO 8601 format.
           example: '2026-09-29T14:35:59Z'
+    microvm_image_category:
+      type: object
+      description: A group of the MicroVM image catalog.
+      properties:
+        slug:
+          type: string
+          description: The identifier of the category. Use it as the `category` filter.
+          example: databases
+        name:
+          type: string
+          description: The display name of the category.
+          example: Databases
+        description:
+          type: string
+          description: What the category holds.
+          example: Data stores for agent memory and application state.
+      required:
+        - slug
+        - name
+        - description
+    microvm_image_version:
+      type: object
+      description: A version of a MicroVM image that you can pin.
+      properties:
+        version:
+          type: string
+          description: >-
+            The version of the image, for example `17.4-r3`: the upstream
+            version and the build number. Treat it as opaque.
+          example: 17.4-r3
+        published_at:
+          type: string
+          format: date-time
+          description: When the version was published.
+          example: '2026-12-01T10:00:00Z'
+        changelog:
+          type: object
+          additionalProperties: true
+          description: >-
+            What changed against the version before it. Omitted when the version
+            has no changelog.
+      required:
+        - version
+    microvm_image:
+      type: object
+      description: >-
+        An image that DigitalOcean builds and maintains. `version` is the newest
+        published version. The fields fall in three groups. `details` describes
+        the image. `create.defaults` holds the values a create uses when the
+        request leaves the field out; its keys are keys of the create request,
+        so you can merge them into your request. `create.requirements` holds the
+        rules a create must meet.
+      properties:
+        slug:
+          type: string
+          description: The identifier of the image.
+          example: postgres-17
+        arch:
+          type: string
+          description: The CPU architecture of the image.
+          example: x86_64
+        version:
+          type: string
+          description: The newest published version.
+          example: 17.4-r3
+        published_at:
+          type: string
+          format: date-time
+          description: When the newest version was published.
+          example: '2026-12-01T10:00:00Z'
+        versions:
+          type: array
+          description: >-
+            The versions that you can pin, newest first. Only the response of
+            `GET /v2/microvms/microvm_images/{slug}` carries it.
+          items:
+            $ref: '#/components/schemas/microvm_image_version'
+        details:
+          type: object
+          description: What the image is. These fields are for display.
+          properties:
+            name:
+              type: string
+              description: The display name of the image.
+              example: PostgreSQL 17
+            tagline:
+              type: string
+              description: A one-line summary of the image.
+              example: Relational database for agent memory and app state
+            description:
+              type: string
+              description: A longer description of the image.
+              example: PostgreSQL is an open source relational database.
+            category:
+              type: string
+              description: The slug of the category of the image.
+              example: databases
+            upstream:
+              type: object
+              description: The upstream project of the image.
+              properties:
+                project:
+                  type: string
+                  example: PostgreSQL
+                url:
+                  type: string
+                  example: https://www.postgresql.org
+                license:
+                  type: string
+                  description: The SPDX identifier of the upstream license.
+                  example: PostgreSQL
+            ports:
+              type: array
+              description: >-
+                The ports that the workload listens on. The ports a create opens
+                by default are in `create.defaults.ports`.
+              items:
+                type: object
+                properties:
+                  port:
+                    type: integer
+                    example: 5432
+                  protocol:
+                    type: string
+                    example: tcp
+                  description:
+                    type: string
+                    example: PostgreSQL
+                required:
+                  - port
+                  - protocol
+            default_command:
+              type: string
+              description: What the image runs. It is for display only.
+              example: postgres
+            env:
+              type: array
+              description: >-
+                The environment variables that a create can set. The ones it
+                must set are in `create.requirements.required_env`. Only names
+                and descriptions are listed, never a value.
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    example: POSTGRES_PASSWORD
+                  description:
+                    type: string
+                    example: Superuser password
+                required:
+                  - name
+            docs_url:
+              type: string
+              description: A link to the documentation of the image.
+              example: https://docs.digitalocean.com/products/microvms/
+            icon_url:
+              type: string
+              description: A link to the icon of the image.
+              example: https://example.com/icons/postgres.svg
+          required:
+            - name
+            - category
+        create:
+          type: object
+          description: What a create from this image uses and must meet.
+          properties:
+            defaults:
+              type: object
+              description: >-
+                The values a create uses when the request leaves the field out.
+                Each key is a key of the create request and has the same format.
+              properties:
+                size:
+                  allOf:
+                    - $ref: '#/components/schemas/microvm_size'
+                  description: The size that the image recommends.
+                http_port:
+                  type: integer
+                  description: >-
+                    The port on which the workload speaks HTTP. Omitted when the
+                    image has no HTTP port.
+                  example: 8080
+                http_protocol:
+                  type: string
+                  enum:
+                    - http
+                    - http2
+                  description: >-
+                    The protocol spoken on `http_port`. Omitted when the image
+                    has no HTTP port.
+                  example: http
+                ports:
+                  type: array
+                  description: The guest ports that a create opens for ingress.
+                  items:
+                    type: integer
+                  example:
+                    - 5432
+                egress_policy:
+                  allOf:
+                    - $ref: '#/components/schemas/microvm_egress_policy'
+                  description: >-
+                    The outbound allow list that a create uses when it sends
+                    none. Omitted when the image has no default.
+              required:
+                - size
+            requirements:
+              type: object
+              description: >-
+                The rules that a create must meet. A create that breaks one is
+                rejected with a 400.
+              properties:
+                min_size:
+                  allOf:
+                    - $ref: '#/components/schemas/microvm_size'
+                  description: The smallest size that a create can use.
+                regions:
+                  type: array
+                  description: >-
+                    The regions where a create from this version can run. A
+                    create in another region is rejected. The list is never
+                    empty.
+                  items:
+                    type: string
+                  example:
+                    - nyc1
+                    - mkc1
+                required_env:
+                  type: array
+                  description: The environment variables that a create must send.
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                        example: POSTGRES_PASSWORD
+                    required:
+                      - name
+                privileged:
+                  type: boolean
+                  description: >-
+                    True when the image needs the privileged profile. A create
+                    is rejected for a team that does not have it enabled.
+                  example: false
+              required:
+                - min_size
+                - regions
+                - required_env
+                - privileged
+          required:
+            - defaults
+            - requirements
+      required:
+        - slug
+        - arch
+        - version
+        - details
+        - create
     microvm_update:
       type: object
       description: >-
@@ -124356,6 +126422,71 @@ components:
             properties:
               account:
                 $ref: '#/components/schemas/account'
+    resourceLimits_all:
+      description: >-
+        A JSON object with a `resource_limits` key containing the effective
+        resource limits for the authenticated team.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            allOf:
+              - type: object
+                properties:
+                  resource_limits:
+                    type: array
+                    readOnly: true
+                    description: >-
+                      The effective limits for the authenticated team, one entry
+                      per exposed limit, sorted by `product` and `resource`.
+                    items:
+                      $ref: '#/components/schemas/resource_limit'
+              - $ref: '#/components/schemas/pages_pagination'
+              - $ref: '#/components/schemas/meta'
+          example:
+            resource_limits:
+              - product: droplet
+                resource: droplet_count
+                limit: 25
+                unit: count
+              - product: droplet
+                resource: droplet_gpu_count
+                limit: 4
+                unit: count
+              - product: volume
+                resource: volume_count
+                limit: 5000
+                unit: count
+              - product: volume
+                resource: volume_global_capacity_bytes
+                limit: 17592186044416
+                unit: bytes
+            links: {}
+            meta:
+              total: 4
+    unprocessable_entity:
+      description: Unprocessable Entity
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error'
+          example:
+            id: unprocessable_entity
+            message: request payload validation failed
+            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
     sshKeys_all:
       description: >-
         A JSON object with the key set to `ssh_keys`. The value is an array of
@@ -125274,57 +127405,6 @@ components:
             account_balance: '12.23'
             month_to_date_usage: '11.21'
             generated_at: '2019-07-09T15:01:12Z'
-    prepayment_config:
-      description: >-
-        The response will be a JSON object with the customer's prepayment
-        configuration and current prepayment status.
-      headers:
-        ratelimit-limit:
-          $ref: '#/components/headers/ratelimit-limit'
-        ratelimit-remaining:
-          $ref: '#/components/headers/ratelimit-remaining'
-        ratelimit-reset:
-          $ref: '#/components/headers/ratelimit-reset'
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/prepayment_config_response'
-          example:
-            config:
-              spend_limit: '100.00'
-              is_auto_prepay_enabled: true
-              prepay_amount: '50.00'
-              prepay_threshold: '10.00'
-              created_at: '2026-06-22T19:31:51Z'
-              updated_at: '2026-06-25T18:40:07Z'
-            status:
-              balance: '25.00'
-              is_auto_prepay_enabled: true
-              blocked: true
-              eligible: true
-              month_to_date_balance: '75.00'
-    prepayment_status:
-      description: >-
-        The response will be a JSON object with the customer's prepayment gate
-        status and balances.
-      headers:
-        ratelimit-limit:
-          $ref: '#/components/headers/ratelimit-limit'
-        ratelimit-remaining:
-          $ref: '#/components/headers/ratelimit-remaining'
-        ratelimit-reset:
-          $ref: '#/components/headers/ratelimit-reset'
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/prepayment_status_response'
-          example:
-            status:
-              balance: '25.00'
-              is_auto_prepay_enabled: true
-              blocked: true
-              eligible: true
-              month_to_date_balance: '75.00'
     billing_history:
       description: >-
         The response will be a JSON object that contains the following
@@ -125620,6 +127700,422 @@ components:
             total_items: 2
             total_pages: 1
             current_page: 1
+    wallets:
+      description: >-
+        The response is a JSON object with the account's prepaid balance, trial
+        credit, and product wallets.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/wallets'
+          example:
+            account_prepaid_balance: '100.00'
+            trial_credit:
+              balance: '10.00'
+              expires_at: '2027-01-31T23:59:59Z'
+            wallets:
+              - type: agents_and_inference
+                balance: '25.00'
+                supported_deposit_amounts:
+                  - '5.00'
+                  - '10.00'
+                  - '25.00'
+                  - '50.00'
+                  - '100.00'
+                auto_reload:
+                  enabled: true
+                  amount: '50.00'
+                  threshold: '10.00'
+    wallet_auto_reload:
+      description: >-
+        The response is a JSON object with the wallet's updated automatic reload
+        settings.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              auto_reload:
+                $ref: '#/components/schemas/wallet_auto_reload'
+          example:
+            auto_reload:
+              enabled: false
+              amount: '50.00'
+              threshold: '10.00'
+    wallet_deposits:
+      description: The response is a JSON object with the wallet's deposits, newest first.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            allOf:
+              - type: object
+                properties:
+                  deposits:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/wallet_deposit'
+              - $ref: '#/components/schemas/pages_pagination'
+              - $ref: '#/components/schemas/meta'
+          example:
+            deposits:
+              - id: 3f9a1c2e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
+                amount: '50.00'
+                tax_amount: '4.00'
+                total_amount: '54.00'
+                status: completed
+                source: auto_reload
+                created_at: '2026-12-01T15:04:05Z'
+                completed_at: '2026-12-01T15:04:09Z'
+            links:
+              pages:
+                next: >-
+                  https://api.digitalocean.com/v2/billing/my/wallets/agents_and_inference/deposits?page=2&per_page=1
+                last: >-
+                  https://api.digitalocean.com/v2/billing/my/wallets/agents_and_inference/deposits?page=3&per_page=1
+            meta:
+              total: 3
+    wallet_deposit:
+      description: The response is a JSON object with the new deposit.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              deposit:
+                $ref: '#/components/schemas/wallet_deposit'
+          example:
+            deposit:
+              id: 3f9a1c2e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
+              amount: '50.00'
+              tax_amount: '4.00'
+              total_amount: '54.00'
+              status: completed
+              source: manual
+              created_at: '2026-12-01T15:04:05Z'
+              completed_at: '2026-12-01T15:04:09Z'
+    wallet_deposit_preview:
+      description: The response is a JSON object with what the deposit would cost.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/wallet_deposit_preview'
+          example:
+            amount: '50.00'
+            tax_amount: '4.00'
+            total_amount: '54.00'
+    spend_alerts:
+      description: The response is a JSON object with the account's spend alerts.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              spend_alerts:
+                type: array
+                items:
+                  $ref: '#/components/schemas/spend_alert'
+          example:
+            spend_alerts:
+              - id: '7'
+                name: Monthly budget
+                threshold_amount: '250.00'
+                milestones_percentages:
+                  - 50
+                  - 90
+                  - 100
+                scope:
+                  type: account
+                created_at: '2026-12-01T15:04:05Z'
+                updated_at: '2026-12-01T15:04:05Z'
+    spend_alert:
+      description: The response is a JSON object with the spend alert.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              spend_alert:
+                $ref: '#/components/schemas/spend_alert'
+          example:
+            spend_alert:
+              id: '7'
+              name: Monthly budget
+              threshold_amount: '250.00'
+              milestones_percentages:
+                - 50
+                - 90
+                - 100
+              scope:
+                type: account
+              created_at: '2026-12-01T15:04:05Z'
+              updated_at: '2026-12-01T15:04:05Z'
+    billing_standing:
+      description: The response is a JSON object with the account's billing standing.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              standing:
+                $ref: '#/components/schemas/billing_standing'
+          example:
+            standing:
+              status: past_due
+              message: >-
+                Your account has a past due balance. Please submit a payment of
+                $5.00 before Monday, Dec 7 to prevent account restrictions.
+              min_payment_required: '5.00'
+              has_payment_method: true
+    bandwidth_usage:
+      description: >-
+        The response is a JSON object with Droplet bandwidth usage for the
+        current and previous billing periods.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              current:
+                $ref: '#/components/schemas/bandwidth_usage'
+              previous:
+                $ref: '#/components/schemas/bandwidth_usage'
+          example:
+            current:
+              billing_period: 2026-12
+              quota_gb: '2000'
+              projected_quota_gb: '2000'
+              usage_gb: '412.5'
+              as_of: '2026-12-15T06:00:00Z'
+              updated_at: '2026-12-15T06:05:00Z'
+            previous:
+              billing_period: 2026-11
+              quota_gb: '1000'
+              projected_quota_gb: '1000'
+              usage_gb: '150.25'
+              as_of: '2026-11-30T23:00:00Z'
+              updated_at: '2026-12-01T00:05:00Z'
+    payment_methods:
+      description: The response is a JSON object with the account's payment methods.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              payment_methods:
+                type: array
+                items:
+                  $ref: '#/components/schemas/payment_method'
+          example:
+            payment_methods:
+              - id: '12345'
+                description: Visa ending in 4242
+                type: credit_card
+                expiration_date: 04/2029
+                is_default: true
+                details:
+                  brand: visa
+                  last_four: '4242'
+                address:
+                  name: Sammy Shark
+                  address_line_1: 101 Shark Row
+                  city: New York
+                  region: NY
+                  country: US
+                  postal_code: '10001'
+                currency: usd
+    invoice_month_to_date:
+      description: The response is a JSON object with the month-to-date invoice preview.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/invoice_month_to_date'
+          example:
+            invoice_uuid: 9c4c2f6e-4f5a-4d3b-8b2a-1e2f3a4b5c6d
+            billing_period: 2026-12
+            issue_date: '2026-12-15'
+            invoice_generated_at: '2026-12-15T14:30:00Z'
+            due_date: '2027-01-01'
+            amount: '45.67'
+            usage_total: '42.00'
+            user_name: Sammy Shark
+            user_email: sammy@example.com
+            product_charges:
+              name: Product charges
+              amount: '37.00'
+              items:
+                - name: Droplets
+                  amount: '25.00'
+                  count: '2'
+                - name: Serverless Inference
+                  amount: '12.00'
+                  count: '1'
+            overages:
+              name: Overages
+              amount: '5.00'
+              items:
+                - name: Droplet bandwidth
+                  amount: '5.00'
+                  count: '1'
+            credits:
+              name: Credits
+              amount: '-4.00'
+            discounts:
+              name: Discounts
+              amount: '-2.00'
+            taxes:
+              name: Taxes
+              amount: '9.67'
+    billing_costs:
+      description: The response is a JSON object with one entry per period in the range.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              periods:
+                type: array
+                items:
+                  $ref: '#/components/schemas/billing_cost_period'
+          example:
+            periods:
+              - period_start: '2026-11-01'
+                period_end: '2026-11-30'
+                status: final
+                gross_total: '120.00'
+                net_total: '100.00'
+                items:
+                  - name: Production
+                    gross: '80.00'
+                    discount: '-5.00'
+                    credit: '-10.00'
+                    net: '65.00'
+                    resource_count: 12
+                  - name: No project
+                    gross: '40.00'
+                    discount: '0.00'
+                    credit: '-5.00'
+                    net: '35.00'
+                    resource_count: 3
+    billing_cost_dimensions:
+      description: >-
+        The response is a JSON object with the values of the dimension that had
+        costs in the range.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              type:
+                type: string
+                description: The requested dimension.
+                example: projects
+              values:
+                type: array
+                description: >-
+                  Values that had costs in the range. Costs with no value appear
+                  as `Untagged`, `No project`, or `Other usage`.
+                items:
+                  type: string
+                example:
+                  - Production
+                  - No project
+          example:
+            type: projects
+            values:
+              - Production
+              - Staging
+              - No project
     unexpected_error-2:
       description: There was an unexpected error.
       content:
@@ -127035,23 +129531,6 @@ components:
               service_cnames:
                 - db.example.com
                 - api.myapp.io
-    unprocessable_entity:
-      description: Unprocessable Entity
-      headers:
-        ratelimit-limit:
-          $ref: '#/components/headers/ratelimit-limit'
-        ratelimit-remaining:
-          $ref: '#/components/headers/ratelimit-remaining'
-        ratelimit-reset:
-          $ref: '#/components/headers/ratelimit-reset'
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/error'
-          example:
-            id: unprocessable_entity
-            message: request payload validation failed
-            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
     database_backups:
       description: A JSON object with a key of `backups`.
       headers:
@@ -132529,6 +135008,10 @@ components:
                 message: >-
                   checkpoint 01a11cd5-25dd-790f-a77c-3677f24bca85 is still being
                   captured; retry delete once the capture completes
+            Invalid Image Mounts:
+              value:
+                code: INVALID_IMAGE_MOUNTS
+                message: image_mounts may only be set when source.oci_ref is set
             Invalid Port:
               value:
                 code: INVALID_ARGUMENT
@@ -132625,6 +135108,8 @@ components:
                   - name: microvm
                     enabled: true
                   - name: exec_pty
+                    enabled: true
+                  - name: image_mounts
                     enabled: true
     all_checkpoints:
       description: >-
@@ -132723,6 +135208,181 @@ components:
           example:
             code: NOT_FOUND
             message: MicroVM not found
+    all_microvm_image_categories:
+      description: >-
+        The response will be a JSON object with a key called `categories`. The
+        value will be an array of category objects, in listing order.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              categories:
+                type: array
+                items:
+                  $ref: '#/components/schemas/microvm_image_category'
+            required:
+              - categories
+          examples:
+            All Categories:
+              value:
+                categories:
+                  - slug: databases
+                    name: Databases
+                    description: Data stores for agent memory and application state.
+    all_microvm_images:
+      description: >-
+        The response will be a JSON object with a key called `microvm_images`.
+        The value will be an array of MicroVM image objects, ordered by category
+        and then by name. Each item is the newest published version of one
+        image.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            allOf:
+              - type: object
+                properties:
+                  microvm_images:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/microvm_image'
+                required:
+                  - microvm_images
+              - $ref: '#/components/schemas/pages_pagination'
+              - $ref: '#/components/schemas/meta'
+          examples:
+            All MicroVM Images:
+              value:
+                microvm_images:
+                  - slug: postgres-17
+                    arch: x86_64
+                    version: 17.4-r3
+                    published_at: '2026-12-01T10:00:00Z'
+                    details:
+                      name: PostgreSQL 17
+                      tagline: Relational database for agent memory and app state
+                      category: databases
+                      upstream:
+                        project: PostgreSQL
+                        url: https://www.postgresql.org
+                        license: PostgreSQL
+                      ports:
+                        - port: 5432
+                          protocol: tcp
+                          description: PostgreSQL
+                      default_command: postgres
+                      env:
+                        - name: POSTGRES_PASSWORD
+                          description: Superuser password
+                    create:
+                      defaults:
+                        size:
+                          cpu: 2
+                          memory: 4096
+                        ports:
+                          - 5432
+                      requirements:
+                        min_size:
+                          cpu: 1
+                          memory: 2048
+                          disk: 50
+                        regions:
+                          - nyc1
+                          - mkc1
+                        required_env:
+                          - name: POSTGRES_PASSWORD
+                        privileged: false
+                links: {}
+                meta:
+                  page: 1
+                  per_page: 25
+                  total: 1
+    microvm_image:
+      description: >-
+        The response will be a JSON object with a key called `microvm_image`.
+        The value will be an object containing the attributes of the image,
+        including the `versions` that you can pin.
+      headers:
+        ratelimit-limit:
+          $ref: '#/components/headers/ratelimit-limit'
+        ratelimit-remaining:
+          $ref: '#/components/headers/ratelimit-remaining'
+        ratelimit-reset:
+          $ref: '#/components/headers/ratelimit-reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              microvm_image:
+                $ref: '#/components/schemas/microvm_image'
+            required:
+              - microvm_image
+          examples:
+            MicroVM Image:
+              value:
+                microvm_image:
+                  slug: postgres-17
+                  arch: x86_64
+                  version: 17.4-r3
+                  published_at: '2026-12-01T10:00:00Z'
+                  versions:
+                    - version: 17.4-r3
+                      published_at: '2026-12-01T10:00:00Z'
+                      changelog:
+                        upstream_version:
+                          from: 17.4-r2
+                          to: 17.4-r3
+                    - version: 17.4-r2
+                      published_at: '2026-11-20T10:00:00Z'
+                  details:
+                    name: PostgreSQL 17
+                    tagline: Relational database for agent memory and app state
+                    category: databases
+                    upstream:
+                      project: PostgreSQL
+                      url: https://www.postgresql.org
+                      license: PostgreSQL
+                    ports:
+                      - port: 5432
+                        protocol: tcp
+                        description: PostgreSQL
+                    default_command: postgres
+                    env:
+                      - name: POSTGRES_PASSWORD
+                        description: Superuser password
+                  create:
+                    defaults:
+                      size:
+                        cpu: 2
+                        memory: 4096
+                      ports:
+                        - 5432
+                    requirements:
+                      min_size:
+                        cpu: 1
+                        memory: 2048
+                        disk: 50
+                      regions:
+                        - nyc1
+                        - mkc1
+                      required_env:
+                        - name: POSTGRES_PASSWORD
+                      privileged: false
     microvm:
       description: >-
         The response will be a JSON object with a key called `microvm`. The
