@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.DigitalOcean.OpenApiClient.Models
 {
     /// <summary>
-    /// A running PTY exec started with `keep_alive`.
+    /// A background exec, or a running PTY exec started with `keep_alive`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SandboxExecSession : IAdditionalDataHolder, IParsable
@@ -30,7 +30,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public List<string> Argv { get; private set; }
 #endif
-        /// <summary>The ID of the keep-alive exec.</summary>
+        /// <summary>True for an exec started with `background`.</summary>
+        public bool? Background { get; private set; }
+        /// <summary>When the exec exited. Absent while it is running.</summary>
+        public DateTimeOffset? EndedAt { get; private set; }
+        /// <summary>The ID of the exec.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ExecId { get; private set; }
@@ -38,8 +42,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public string ExecId { get; private set; }
 #endif
+        /// <summary>The exit code. Present only once the exec has exited, so `0` differs from still running.</summary>
+        public int? ExitCode { get; private set; }
+        /// <summary>True when the exec runs on a PTY.</summary>
+        public bool? Pty { get; private set; }
         /// <summary>When the exec started.</summary>
         public DateTimeOffset? StartedAt { get; private set; }
+        /// <summary>Whether the exec is still running.</summary>
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecSessionState? State { get; private set; }
+        /// <summary>True when a background exec was killed by its timeout.</summary>
+        public bool? TimedOut { get; private set; }
         /// <summary>Working directory of the exec.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -71,11 +83,17 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(4)
+            return new Dictionary<string, Action<IParseNode>>(10)
             {
                 { "argv", n => { Argv = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "background", n => { Background = n.GetBoolValue(); } },
+                { "ended_at", n => { EndedAt = n.GetDateTimeOffsetValue(); } },
                 { "exec_id", n => { ExecId = n.GetStringValue(); } },
+                { "exit_code", n => { ExitCode = n.GetIntValue(); } },
+                { "pty", n => { Pty = n.GetBoolValue(); } },
                 { "started_at", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
+                { "state", n => { State = n.GetEnumValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecSessionState>(); } },
+                { "timed_out", n => { TimedOut = n.GetBoolValue(); } },
                 { "workdir", n => { Workdir = n.GetStringValue(); } },
             };
         }

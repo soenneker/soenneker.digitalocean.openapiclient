@@ -20,6 +20,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if (parseNode.GetChildNode("argv") is null) { _explicitNullValueArgv = default!; _explicitNullProperties?.Remove("argv"); }
             else if (parseNode.GetChildNode("argv") is { } nullNodeArgv && nullNodeArgv.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Argv = null;
+            if (parseNode.GetChildNode("background") is null) { _explicitNullValueBackground = default!; _explicitNullProperties?.Remove("background"); }
+            else if (parseNode.GetChildNode("background") is { } nullNodeBackground && nullNodeBackground.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Background = null;
             if (parseNode.GetChildNode("env_vars") is null) { _explicitNullValueEnvVars = default!; _explicitNullProperties?.Remove("env_vars"); }
             else if (parseNode.GetChildNode("env_vars") is { } nullNodeEnvVars && nullNodeEnvVars.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) EnvVars = null;
             if (parseNode.GetChildNode("keep_alive") is null) { _explicitNullValueKeepAlive = default!; _explicitNullProperties?.Remove("keep_alive"); }
@@ -48,6 +50,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public List<string> Argv { get => _explicitNullValueArgv; set { _explicitNullValueArgv = value; AdditionalData?.Remove("argv"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("argv"); else _explicitNullProperties?.Remove("argv"); } }
         private List<string> _explicitNullValueArgv = default!;
 #endif
+        /// <summary>When true, the command keeps running after the stream closes. The stream begins with event `started` containing `exec_id` and then carries the output. Reattach with `GET .../exec/{exec_id}/stream`, read its state with `GET .../exec/{exec_id}` and end it with `POST .../exec/{exec_id}/kill`. `timeout_seconds`, when set, is the command&apos;s lifetime (at most 4 hours); zero means 4 hours. Cannot be combined with `pty`, `keep_alive`, `keep_stdin_open` or `stdin`.</summary>
+        public bool? Background { get => _explicitNullValueBackground; set { _explicitNullValueBackground = value; AdditionalData?.Remove("background"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("background"); else _explicitNullProperties?.Remove("background"); } }
+        private bool? _explicitNullValueBackground = default!;
         /// <summary>Environment variables for the exec.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -127,9 +132,10 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(8)
+            return new Dictionary<string, Action<IParseNode>>(9)
             {
                 { "argv", n => { Argv = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "background", n => { Background = n.GetBoolValue(); } },
                 { "env_vars", n => { EnvVars = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartEnvVarsProperty>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartEnvVarsProperty.CreateFromDiscriminatorValue); } },
                 { "keep_alive", n => { KeepAlive = n.GetBoolValue(); } },
                 { "keep_stdin_open", n => { KeepStdinOpen = n.GetBoolValue(); } },
@@ -147,6 +153,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfPrimitiveValues<string>("argv", Argv);
+            writer.WriteBoolValue("background", Background);
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStartEnvVarsProperty>("env_vars", EnvVars);
             writer.WriteBoolValue("keep_alive", KeepAlive);
             writer.WriteBoolValue("keep_stdin_open", KeepStdinOpen);

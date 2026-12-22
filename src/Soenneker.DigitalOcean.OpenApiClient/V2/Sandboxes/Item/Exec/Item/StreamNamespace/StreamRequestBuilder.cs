@@ -34,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Strea
         {
         }
         /// <summary>
-        /// Stream output of a PTY exec started with `keep_alive` as Server-SentEvents, from now on (output written while detached is not replayed). Thestream begins with event `started` containing `exec_id` and ends with`exit` when the process ends. A newer attach on the same `exec_id` endsthis stream without an exit event.
+        /// Stream the output of an exec as Server-Sent Events.For a background exec the stream replays the retained output from the start(the last 1 MiB; a `truncated` event says how much was dropped), then followsit live and ends with `exit`. Any number of clients can attach, also afterthe exec has exited while it is retained (5 minutes).For a PTY started with `keep_alive` the stream carries output from now on(output written while detached is not replayed), begins with event `started`containing `exec_id` and ends with `exit` when the process ends. A newerattach on the same `exec_id` ends this stream without an exit event.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStreamResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -71,7 +71,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Strea
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStreamResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStreamResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Stream output of a PTY exec started with `keep_alive` as Server-SentEvents, from now on (output written while detached is not replayed). Thestream begins with event `started` containing `exec_id` and ends with`exit` when the process ends. A newer attach on the same `exec_id` endsthis stream without an exit event.
+        /// Stream the output of an exec as Server-Sent Events.For a background exec the stream replays the retained output from the start(the last 1 MiB; a `truncated` event says how much was dropped), then followsit live and ends with `exit`. Any number of clients can attach, also afterthe exec has exited while it is retained (5 minutes).For a PTY started with `keep_alive` the stream carries output from now on(output written while detached is not replayed), begins with event `started`containing `exec_id` and ends with `exit` when the process ends. A newerattach on the same `exec_id` ends this stream without an exit event.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

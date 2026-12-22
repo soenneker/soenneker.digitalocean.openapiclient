@@ -47,7 +47,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
         {
         }
         /// <summary>
-        /// List running commands. Returns `pid`, `cmd`, and `cwd` only.
+        /// **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec` instead.List running commands. Returns `pid`, `cmd`, and `cwd` only.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxCommandsResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -58,6 +58,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 429 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 500 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
+        [Obsolete("")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxCommandsResponse?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -80,7 +81,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxCommandsResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxCommandsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
+        /// **Deprecated:** use `POST /v2/sandboxes/{sandbox_id}/exec` with `background` set instead.Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse"/></returns>
         /// <param name="body">The body of a start-sandbox-command request.</param>
@@ -93,6 +94,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 429 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 500 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
+        [Obsolete("")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse?> PostAsync(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder.CommandsRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -117,10 +119,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStartedResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List running commands. Returns `pid`, `cmd`, and `cwd` only.
+        /// **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec` instead.List running commands. Returns `pid`, `cmd`, and `cwd` only.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        [Obsolete("")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
@@ -136,11 +139,12 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
             return requestInfo;
         }
         /// <summary>
-        /// Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
+        /// **Deprecated:** use `POST /v2/sandboxes/{sandbox_id}/exec` with `background` set instead.Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The body of a start-sandbox-command request.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        [Obsolete("")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public RequestInformation ToPostRequestInformation(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStart body, Action<RequestConfiguration<global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder.CommandsRequestBuilderPostQueryParameters>>? requestConfiguration = default)
@@ -162,12 +166,13 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
+        [Obsolete("")]
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
+        /// **Deprecated:** use `POST /v2/sandboxes/{sandbox_id}/exec` with `background` set instead.Start a command and return its `pid`. By default the process keeps runningafter this call returns; use the attach stream to read output.Pass `wait=true` to block until the process exits. The response then alsoincludes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class CommandsRequestBuilderPostQueryParameters 

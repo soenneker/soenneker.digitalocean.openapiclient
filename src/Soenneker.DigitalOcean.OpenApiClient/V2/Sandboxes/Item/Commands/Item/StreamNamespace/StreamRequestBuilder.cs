@@ -34,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.S
         {
         }
         /// <summary>
-        /// Stream output from a running command by `pid`. Unknown or exited pids return`404`. Each streamed chunk is a JSON object with either `result` (a commandevent) or `error` (a stream transport error).
+        /// **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stream` instead.Stream output from a running command by `pid`. Unknown or exited pids return`404`. Each streamed chunk is a JSON object with either `result` (a commandevent) or `error` (a stream transport error).
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStreamResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -45,6 +45,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.S
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 429 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 500 status code</exception>
         /// <exception cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.Error">When receiving a 4XX or 5XX status code</exception>
+        [Obsolete("")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStreamResponse?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -67,10 +68,11 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.S
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStreamResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCommandStreamResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Stream output from a running command by `pid`. Unknown or exited pids return`404`. Each streamed chunk is a JSON object with either `result` (a commandevent) or `error` (a stream transport error).
+        /// **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stream` instead.Stream output from a running command by `pid`. Unknown or exited pids return`404`. Each streamed chunk is a JSON object with either `result` (a commandevent) or `error` (a stream transport error).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        [Obsolete("")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
@@ -90,6 +92,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.S
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.StreamNamespace.StreamRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
+        [Obsolete("")]
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.StreamNamespace.StreamRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.StreamNamespace.StreamRequestBuilder(rawUrl, RequestAdapter);

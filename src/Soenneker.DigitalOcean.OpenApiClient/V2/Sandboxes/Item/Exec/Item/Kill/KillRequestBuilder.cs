@@ -34,7 +34,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Kill
         {
         }
         /// <summary>
-        /// Send `SIGKILL` to a PTY exec started with `keep_alive` and free its PTYslot. An attached stream ends with `exit`.
+        /// Send `SIGKILL` to a background exec, or to a PTY exec started with`keep_alive` and free its PTY slot. An attached stream ends with `exit`.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecKilledResponseContent"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -71,7 +71,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.Kill
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecKilledResponseContent>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecKilledResponseContent.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Send `SIGKILL` to a PTY exec started with `keep_alive` and free its PTYslot. An attached stream ends with `exit`.
+        /// Send `SIGKILL` to a background exec, or to a PTY exec started with`keep_alive` and free its PTY slot. An attached stream ends with `exit`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

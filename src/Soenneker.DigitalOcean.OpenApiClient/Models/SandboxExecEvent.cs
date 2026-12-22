@@ -28,6 +28,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("stderr") is { } nullNodeStderr && nullNodeStderr.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Stderr = null;
             if (parseNode.GetChildNode("stdout") is null) { _explicitNullValueStdout = default!; _explicitNullProperties?.Remove("stdout"); }
             else if (parseNode.GetChildNode("stdout") is { } nullNodeStdout && nullNodeStdout.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Stdout = null;
+            if (parseNode.GetChildNode("truncated") is null) { _explicitNullValueTruncated = default!; _explicitNullProperties?.Remove("truncated"); }
+            else if (parseNode.GetChildNode("truncated") is { } nullNodeTruncated && nullNodeTruncated.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Truncated = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -82,6 +84,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public byte[] Stdout { get => _explicitNullValueStdout; set { _explicitNullValueStdout = value; AdditionalData?.Remove("stdout"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stdout"); else _explicitNullProperties?.Remove("stdout"); } }
         private byte[] _explicitNullValueStdout = default!;
 #endif
+        /// <summary>Sent first on a background attach when the exec wrote more than the retained output (the last 1 MiB). The output that follows starts after the dropped bytes.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecTruncated? Truncated { get => _explicitNullValueTruncated; set { _explicitNullValueTruncated = value; AdditionalData?.Remove("truncated"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("truncated"); else _explicitNullProperties?.Remove("truncated"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecTruncated? _explicitNullValueTruncated = default!;
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecTruncated Truncated { get => _explicitNullValueTruncated; set { _explicitNullValueTruncated = value; AdditionalData?.Remove("truncated"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("truncated"); else _explicitNullProperties?.Remove("truncated"); } }
+        private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecTruncated _explicitNullValueTruncated = default!;
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecEvent"/> and sets the default values.
         /// </summary>
@@ -105,13 +117,14 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(5)
+            return new Dictionary<string, Action<IParseNode>>(6)
             {
                 { "exit", n => { Exit = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecExit>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecExit.CreateFromDiscriminatorValue); } },
                 { "keepalive", n => { Keepalive = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecEventKeepalive>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecEventKeepalive.CreateFromDiscriminatorValue); } },
                 { "started", n => { Started = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStarted>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStarted.CreateFromDiscriminatorValue); } },
                 { "stderr", n => { Stderr = n.GetByteArrayValue(); } },
                 { "stdout", n => { Stdout = n.GetByteArrayValue(); } },
+                { "truncated", n => { Truncated = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecTruncated>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecTruncated.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -126,6 +139,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStarted>("started", Started);
             writer.WriteByteArrayValue("stderr", Stderr);
             writer.WriteByteArrayValue("stdout", Stdout);
+            writer.WriteObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecTruncated>("truncated", Truncated);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

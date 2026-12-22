@@ -28,6 +28,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.Stdin.StdinRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The stream property</summary>
+        [Obsolete("")]
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.StreamNamespace.StreamRequestBuilder Stream
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.Item.StreamNamespace.StreamRequestBuilder(PathParameters, RequestAdapter);

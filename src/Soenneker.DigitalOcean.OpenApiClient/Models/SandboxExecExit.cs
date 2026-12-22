@@ -25,6 +25,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             else if (parseNode.GetChildNode("exit_code") is { } nullNodeExitCode && nullNodeExitCode.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ExitCode = null;
             if (parseNode.GetChildNode("status") is null) { _explicitNullValueStatus = default!; _explicitNullProperties?.Remove("status"); }
             else if (parseNode.GetChildNode("status") is { } nullNodeStatus && nullNodeStatus.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Status = null;
+            if (parseNode.GetChildNode("timed_out") is null) { _explicitNullValueTimedOut = default!; _explicitNullProperties?.Remove("timed_out"); }
+            else if (parseNode.GetChildNode("timed_out") is { } nullNodeTimedOut && nullNodeTimedOut.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) TimedOut = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -62,6 +64,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public string Status { get => _explicitNullValueStatus; set { _explicitNullValueStatus = value; AdditionalData?.Remove("status"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("status"); else _explicitNullProperties?.Remove("status"); } }
         private string _explicitNullValueStatus = default!;
 #endif
+        /// <summary>True when a background exec was killed by its timeout.</summary>
+        public bool? TimedOut { get => _explicitNullValueTimedOut; set { _explicitNullValueTimedOut = value; AdditionalData?.Remove("timed_out"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("timed_out"); else _explicitNullProperties?.Remove("timed_out"); } }
+        private bool? _explicitNullValueTimedOut = default!;
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecExit"/> and sets the default values.
         /// </summary>
@@ -85,12 +90,13 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(4)
+            return new Dictionary<string, Action<IParseNode>>(5)
             {
                 { "duration_ms", n => { DurationMs = n.GetStringValue(); } },
                 { "error", n => { Error = n.GetStringValue(); } },
                 { "exit_code", n => { ExitCode = n.GetIntValue(); } },
                 { "status", n => { Status = n.GetStringValue(); } },
+                { "timed_out", n => { TimedOut = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -104,6 +110,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
             writer.WriteStringValue("error", Error);
             writer.WriteIntValue("exit_code", ExitCode);
             writer.WriteStringValue("status", Status);
+            writer.WriteBoolValue("timed_out", TimedOut);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

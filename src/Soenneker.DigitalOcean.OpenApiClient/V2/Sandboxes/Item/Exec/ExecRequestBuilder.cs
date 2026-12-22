@@ -19,7 +19,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec
     public partial class ExecRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Soenneker.DigitalOcean.OpenApiClient.v2.sandboxes.item.exec.item collection</summary>
-        /// <param name="position">The ID of the exec session returned by the start stream.</param>
+        /// <param name="position">The ID of the exec returned by the `started` event of the start stream.</param>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.WithExecItemRequestBuilder"/></returns>
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec.Item.WithExecItemRequestBuilder this[string position]
         {
@@ -47,7 +47,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec
         {
         }
         /// <summary>
-        /// List the PTY execs started with `keep_alive` that are still running. Execsstarted without `keep_alive` are not listed.
+        /// List the background execs (running, or exited within the last 5 minutes) andthe PTY execs started with `keep_alive` that are still running. Execs startedwith neither are not listed.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxExecsResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -84,7 +84,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxExecsResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.AllSandboxExecsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.
+        /// Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.Set `background` to leave the command running when the stream closes. Thestream then begins with event `started` containing `exec_id` and carries theoutput from the start. List background execs with `GET .../exec`, read onewith `GET .../exec/{exec_id}`, reattach with `GET .../exec/{exec_id}/stream`and end it with `POST .../exec/{exec_id}/kill`.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStreamResponse"/></returns>
         /// <param name="body">The body of a start-sandbox-exec request.</param>
@@ -123,7 +123,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec
             return await RequestAdapter.SendAsync<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStreamResponse>(requestInfo, global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxExecStreamResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List the PTY execs started with `keep_alive` that are still running. Execsstarted without `keep_alive` are not listed.
+        /// List the background execs (running, or exited within the last 5 minutes) andthe PTY execs started with `keep_alive` that are still running. Execs startedwith neither are not listed.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -142,7 +142,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Exec
             return requestInfo;
         }
         /// <summary>
-        /// Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.
+        /// Start a command in a sandbox and stream output as Server-Sent Events. Set`pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,the stream begins with event `started` containing `exec_id` for laterresize and stdin writes. With `pty` and `keep_alive`, closing the streamdetaches instead of ending the PTY; reattach with`GET .../exec/{exec_id}/stream` and end it with`POST .../exec/{exec_id}/kill`.Set `background` to leave the command running when the stream closes. Thestream then begins with event `started` containing `exec_id` and carries theoutput from the start. List background execs with `GET .../exec`, read onewith `GET .../exec/{exec_id}`, reattach with `GET .../exec/{exec_id}/stream`and end it with `POST .../exec/{exec_id}/kill`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The body of a start-sandbox-exec request.</param>

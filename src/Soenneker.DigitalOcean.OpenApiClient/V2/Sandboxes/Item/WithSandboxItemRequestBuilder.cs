@@ -33,6 +33,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Agent.AgentRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The commands property</summary>
+        [Obsolete("")]
         public global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder Commands
         {
             get => new global::Soenneker.DigitalOcean.OpenApiClient.V2.Sandboxes.Item.Commands.CommandsRequestBuilder(PathParameters, RequestAdapter);
