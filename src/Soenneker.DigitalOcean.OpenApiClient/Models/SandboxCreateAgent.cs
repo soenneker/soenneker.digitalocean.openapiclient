@@ -44,6 +44,16 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>False when the sandbox can reach only the platform file-transfer host. True otherwise, within the limits of `egress`. Set it at create with `allow_internet_access` on the sandbox.</summary>
+        public bool? AllowInternetAccess { get; private set; }
+        /// <summary>The current allow lists and VPC. Omitted when there are none. Set it at create with `network`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentEgress? Egress { get; private set; }
+#nullable restore
+#else
+        public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentEgress Egress { get; private set; }
+#endif
         /// <summary>Required for harness `crewai` and `langgraph`, refused for any other: the repository holding the agent&apos;s code, cloned into the sandbox at boot.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -74,6 +84,8 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentInputsComposed Inputs { get => _explicitNullValueInputs; set { _explicitNullValueInputs = value; AdditionalData?.Remove("inputs"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("inputs"); else _explicitNullProperties?.Remove("inputs"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentInputsComposed _explicitNullValueInputs = default!;
 #endif
+        /// <summary>Whether the sandbox is exempt from the automatic pause when idle. Change it with `PATCH /v2/sandboxes/{sandbox_id}/agent`.</summary>
+        public bool? KeepWarm { get; private set; }
         /// <summary>The model the agent uses, as a model id from the inference catalog (for example `anthropic-claude-sonnet-4`). Empty uses the agent&apos;s default.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -83,6 +95,14 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
 #else
         public string Model { get => _explicitNullValueModel; set { _explicitNullValueModel = value; AdditionalData?.Remove("model"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("model"); else _explicitNullProperties?.Remove("model"); } }
         private string _explicitNullValueModel = default!;
+#endif
+        /// <summary>The name of the agent session. Change it with `PATCH /v2/sandboxes/{sandbox_id}/agent`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Name { get; private set; }
+#nullable restore
+#else
+        public string Name { get; private set; }
 #endif
         /// <summary>For harness `codex-agentapi` only. The id (`sess_...`) of the OpenAI Agents API session you created for this sandbox.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -104,7 +124,9 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentPermissionsComposed Permissions { get => _explicitNullValuePermissions; set { _explicitNullValuePermissions = value; AdditionalData?.Remove("permissions"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("permissions"); else _explicitNullProperties?.Remove("permissions"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentPermissionsComposed _explicitNullValuePermissions = default!;
 #endif
-        /// <summary>For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged.</summary>
+        /// <summary>Whether the sandbox resumes automatically when the team&apos;s prepayment balance is restored. Change it with `PATCH /v2/sandboxes/{sandbox_id}/agent`.</summary>
+        public bool? ResumeOnTopoff { get; private set; }
+        /// <summary>For harness `codex-agentapi` only. The OpenAI Agents API create-session body (`agent`, `environment`, `input`), stored and passed on unchanged. Never returned.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgentRuntimeConfig? RuntimeConfig { get => _explicitNullValueRuntimeConfig; set { _explicitNullValueRuntimeConfig = value; AdditionalData?.Remove("runtime_config"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("runtime_config"); else _explicitNullProperties?.Remove("runtime_config"); } }
@@ -114,7 +136,7 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgentRuntimeConfig RuntimeConfig { get => _explicitNullValueRuntimeConfig; set { _explicitNullValueRuntimeConfig = value; AdditionalData?.Remove("runtime_config"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("runtime_config"); else _explicitNullProperties?.Remove("runtime_config"); } }
         private global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgentRuntimeConfig _explicitNullValueRuntimeConfig = default!;
 #endif
-        /// <summary>Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned.</summary>
+        /// <summary>Credentials for the agent, keyed by the environment variable that holds each one (uppercase letters, digits and `_`, starting with a letter). A name cannot also be in `env_vars`. Values are stored in Secrets Manager and never returned: a read lists each name, `env_vars` names included, with its `oauth`, `url` and `scheme` when set.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgentSecrets? Secrets { get => _explicitNullValueSecrets; set { _explicitNullValueSecrets = value; AdditionalData?.Remove("secrets"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("secrets"); else _explicitNullProperties?.Remove("secrets"); } }
@@ -177,14 +199,19 @@ namespace Soenneker.DigitalOcean.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(11)
+            return new Dictionary<string, Action<IParseNode>>(16)
             {
+                { "allow_internet_access", n => { AllowInternetAccess = n.GetBoolValue(); } },
+                { "egress", n => { Egress = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentEgress>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentEgress.CreateFromDiscriminatorValue); } },
                 { "framework", n => { Framework = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentFrameworkComposed>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentFrameworkComposed.CreateFromDiscriminatorValue); } },
                 { "harness", n => { Harness = n.GetStringValue(); } },
                 { "inputs", n => { Inputs = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentInputsComposed>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentInputsComposed.CreateFromDiscriminatorValue); } },
+                { "keep_warm", n => { KeepWarm = n.GetBoolValue(); } },
                 { "model", n => { Model = n.GetStringValue(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
                 { "openai_session_id", n => { OpenaiSessionId = n.GetStringValue(); } },
                 { "permissions", n => { Permissions = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentPermissionsComposed>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentPermissionsComposed.CreateFromDiscriminatorValue); } },
+                { "resume_on_topoff", n => { ResumeOnTopoff = n.GetBoolValue(); } },
                 { "runtime_config", n => { RuntimeConfig = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgentRuntimeConfig>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgentRuntimeConfig.CreateFromDiscriminatorValue); } },
                 { "secrets", n => { Secrets = n.GetObjectValue<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgentSecrets>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxCreateAgentSecrets.CreateFromDiscriminatorValue); } },
                 { "skills", n => { Skills = n.GetCollectionOfObjectValues<global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentSkill>(global::Soenneker.DigitalOcean.OpenApiClient.Models.SandboxAgentSkill.CreateFromDiscriminatorValue)?.AsList(); } },
